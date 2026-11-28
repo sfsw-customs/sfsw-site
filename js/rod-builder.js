@@ -320,7 +320,8 @@
   function gsOn() { var g = call('getGrip') || {}; return g.id === 'cork-split' || g.id === 'eva-split'; }
   function gsSplit() { return S.gSplit === 2.5 ? 2.5 : 2; }
   function gsFore() { return S.gFore === 2.5 || S.gFore === 3.5 || S.gFore === 5 ? S.gFore : 2; }   // starts at 2 in
-  function gsFee() { if (!gsOn()) return 0; var f = GS_FORE.find(function (x) { return x[0] === gsFore(); }); return f ? f[1] : 0; }
+  function gsEva() { return ((call('getGrip') || {}).id) === 'eva-split'; }   // foam: every fore grip length included
+  function gsFee() { if (!gsOn() || gsEva()) return 0; var f = GS_FORE.find(function (x) { return x[0] === gsFore(); }); return f ? f[1] : 0; }
   var gsBox = (function () { var sec = $('sec-grip'); if (!sec) return null;
     var b = el('div', 'rb-loc rb-gs', '<div class="rb-loc-row"><span class="rb-loc-l">Split pieces</span><div class="rb-seg" data-g="split"><button type="button" data-v="2">2 in</button><button type="button" data-v="2.5">2.5 in</button></div><small class="rb-loc-n">butt and rear pieces · included</small></div>' +
       '<div class="rb-loc-row"><span class="rb-loc-l">Fore grip</span><div class="rb-seg" data-g="fore">' + GS_FORE.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[0] + ' in' + (x[1] ? ' <small>+$' + x[1] + '</small>' : '') + '</button>'; }).join('') + '</div><small class="rb-loc-n">2 and 2.5 in included</small></div>');
@@ -330,7 +331,8 @@
   function gsSync() { if (!gsBox) return; gsBox.style.display = gsOn() ? '' : 'none';
     var selG = $('sec-grip') && $('sec-grip').querySelector('.option-item.selected'); if (gsOn() && selG && selG.nextSibling !== gsBox) selG.parentNode.insertBefore(gsBox, selG.nextSibling);   // opens right under the picked grip
     [].forEach.call(gsBox.querySelectorAll('[data-g="split"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsSplit()); });
-    [].forEach.call(gsBox.querySelectorAll('[data-g="fore"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsFore()); }); }
+    [].forEach.call(gsBox.querySelectorAll('[data-g="fore"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsFore()); var sm = x.querySelector('small'); if (sm) sm.style.display = gsEva() ? 'none' : ''; });
+    var fn = gsBox.querySelectorAll('.rb-loc-n')[1]; if (fn) fn.textContent = gsEva() ? 'all lengths included' : '2 and 2.5 in included'; }
   var cur = 0, reached = 0;
   // the site menu only counts when it really stays pinned to the top of the window while the page scrolls
   function navH() { var n = document.querySelector('.nav'); if (!n) return 0; var pos = getComputedStyle(n).position;
