@@ -2080,6 +2080,8 @@ const sfswBoot = (async () => {
     if (p.gw && await setGuideWrap(p.gw)) reguide = true;
     if (reguide) await readGuideWraps();
     await build(); window.__sfswBuilt = true;
+    // SFSW: the split's size comes from this build (grip lengths); refit a copied wrap to it if it changed
+    if (p.split && p.split.full && st.splitOn && st.style === 'split' && L.split && await setWrap('split', p.split)) await build();
     // SFSW: make the 3D blank as thick as the wrap's butt diameter where the wrap starts, so the wrap looks just like the designer
     if (p.wrapD && L.wrap) { const base = 2 * blankR(L.wrap[0]) * IN / (st.rScale || 1), s = p.wrapD / base;
       if (isFinite(s) && s > 0 && Math.abs(s - (st.rScale || 1)) > 0.005) { st.rScale = s; await build(); } }
