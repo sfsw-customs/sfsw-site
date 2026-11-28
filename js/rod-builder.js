@@ -315,15 +315,15 @@
     var opt = (val('SPLIT_WRAP_OPTIONS') || []).find(function (o) { return o.id === S.wrapId; }), pr = locBar.querySelector('.rb-loc-p'); if (pr) pr.textContent = opt && opt.price > 50 ? '+$' + (opt.price - 50) : '';   // Both is +$50; a pricier wrap type adds its own upcharge here
     var sw = $('split-wrap-cfg-section'); if (sw && on) sw.style.display = lc === 'both' && !same ? '' : 'none';
     document.documentElement.classList.toggle('rb-loc-split', lc === 'split'); }
-  // ── grip lengths on the Split cork and Split foam grips: split pieces 2 or 2.5 in (included); fore grip 2.5 in (included), 3.5 in +$5 or 5 in +$10 ──
-  var GS_FORE = [[2.5, 0], [3.5, 5], [5, 10]];
+  // ── grip lengths on the Split cork and Split foam grips: split pieces 2 or 2.5 in (included); fore grip 2 or 2.5 in (included), 3.5 in +$5 or 5 in +$10 ──
+  var GS_FORE = [[2, 0], [2.5, 0], [3.5, 5], [5, 10]];
   function gsOn() { var g = call('getGrip') || {}; return g.id === 'cork-split' || g.id === 'eva-split'; }
   function gsSplit() { return S.gSplit === 2.5 ? 2.5 : 2; }
-  function gsFore() { return S.gFore === 3.5 || S.gFore === 5 ? S.gFore : 2.5; }
+  function gsFore() { return S.gFore === 2.5 || S.gFore === 3.5 || S.gFore === 5 ? S.gFore : 2; }   // starts at 2 in
   function gsFee() { if (!gsOn()) return 0; var f = GS_FORE.find(function (x) { return x[0] === gsFore(); }); return f ? f[1] : 0; }
   var gsBox = (function () { var sec = $('sec-grip'); if (!sec) return null;
     var b = el('div', 'rb-loc rb-gs', '<div class="rb-loc-row"><span class="rb-loc-l">Split pieces</span><div class="rb-seg" data-g="split"><button type="button" data-v="2">2 in</button><button type="button" data-v="2.5">2.5 in</button></div><small class="rb-loc-n">butt and rear pieces · included</small></div>' +
-      '<div class="rb-loc-row"><span class="rb-loc-l">Fore grip</span><div class="rb-seg" data-g="fore">' + GS_FORE.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[0] + ' in' + (x[1] ? ' <small>+$' + x[1] + '</small>' : '') + '</button>'; }).join('') + '</div><small class="rb-loc-n">2.5 in included</small></div>');
+      '<div class="rb-loc-row"><span class="rb-loc-l">Fore grip</span><div class="rb-seg" data-g="fore">' + GS_FORE.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[0] + ' in' + (x[1] ? ' <small>+$' + x[1] + '</small>' : '') + '</button>'; }).join('') + '</div><small class="rb-loc-n">2 and 2.5 in included</small></div>');
     sec.appendChild(b);
     b.addEventListener('click', function (e) { var x = e.target.closest('button[data-v]'); if (!x) return; if (x.parentNode.dataset.g === 'split') S.gSplit = +x.dataset.v; else S.gFore = +x.dataset.v; view('handle'); updateAll(); });
     return b; })();
