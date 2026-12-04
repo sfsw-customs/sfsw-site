@@ -1432,6 +1432,9 @@ function pickHookKeeper(id) {
   renderAccessories(); updateAll();
   });
 }
+// where the hook keeper goes: on the trim band closest to the fore grip, or (split grips) closest to the butt grip
+const hookKeeperAt = () => isSplitGrip() && (S.hookKeeperAt === 'split' || S.wrapLoc === 'split') ? 'split' : 'main';
+function pickHookKeeperAt(at) { S.hookKeeperAt = at; renderAccessories(); updateAll(); }
 function pickHookKeeperColor(id, color) {
   requestAnimationFrame(() => {
     S.hookKeeperColor[id] = color;
@@ -1657,6 +1660,7 @@ function renderAccessories() {
       <div class="option-item-body">
         <span class="option-item-name">${h.name}</span>
         ${h.colors ? `<div class="trim-color-row">${colorSwatches}</div><div class="trim-color-name">Color: ${selectedColor || '—'}</div>` : ''}
+        ${sel && isSplitGrip() ? `<div class="hk-at" onclick="event.stopPropagation()"><span>Placement</span><button type="button" class="${hookKeeperAt()==='main'?'on':''}" onclick="pickHookKeeperAt('main')">Above the fore grip</button><button type="button" class="${hookKeeperAt()==='split'?'on':''}" onclick="pickHookKeeperAt('split')">Split, by the butt grip</button></div>` : ''}
       </div>
       <span class="option-item-price">+$${h.adder}</span>
     </div>`;
@@ -1671,7 +1675,7 @@ function accessoriesSummaryText() {
     const qty = S.trimRingQty[t.id] || 0;
     if (qty > 0) parts.push(`${qty}× ${t.name} (${S.trimRingColor[t.id]||'—'}) +$${qty * t.adder}`);
   });
-  const hk = hookKeeperItem(); if (hk) parts.push(`${hk.name} (${S.hookKeeperColor[hk.id]||'—'}) +$${hk.adder}`);
+  const hk = hookKeeperItem(); if (hk) parts.push(`${hk.name} (${S.hookKeeperColor[hk.id]||'—'}${isSplitGrip() ? ', ' + (hookKeeperAt() === 'split' ? 'on the split' : 'above the fore grip') : ''}) +$${hk.adder}`);
   return parts.length ? parts.join(' · ') : 'None';
 }
 

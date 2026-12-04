@@ -507,6 +507,14 @@ function photoTex(img, repeat) {
 // photos carry their own light, so they glow a little to keep the product's look in the shade
 const photoMat = (t, rough = 0.5) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22, envMapIntensity: 0.55 });
 const metal = (c, rough = 0.3) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.85, roughness: rough });
+function hookKeeper(x0, side, hex) {   // SFSW: a wire hook keeper: a flat foot under the trim, an eye, then two arms down to the long back foot (toward the tip)
+  const grp = new THREE.Group(), mat = metal(hex || '#c8ccd1', 0.28), R = t => blankR(t) + 0.022;
+  for (const sg of [-1, 1]) {
+    const pts = [[0, 0, 0.03], [0.2, 0, 0.03], [0.28, 0.04, 0.035], [0.33, 0.12, 0.04], [0.4, 0.2, 0.045], [0.5, 0.23, 0.05], [0.62, 0.19, 0.055], [0.85, 0.09, 0.05], [1.05, 0.02, 0.035], [1.18, 0, 0.02], [1.32, 0, 0.012]];
+    const v = pts.map(([dx, h, z]) => new THREE.Vector3(x0 + dx, side * (R(x0 + dx) + h), sg * z));
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), 60, 0.017, 8, false), mat)); }
+  const eye = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 24), mat); eye.position.set(x0 + 0.3, side * (R(x0 + 0.3) + 0.085), 0); grp.add(eye);
+  return grp; }
 const rubber = () => new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.85 });
 const blankR = x => { const r0 = st.type === 'conventional' ? 0.29 : st.type === 'baitcaster' ? 0.26 : 0.25, r1 = 0.04; return (st.rScale || 1) * (r0 + (r1 - r0) * Math.min(1, Math.max(0, x / st.len))); };   // SFSW: rScale sets the blank to the wrap's diameter
 // a thread sleeve on the blank: u runs along the rod from x0 to x1, v once around
@@ -794,6 +802,8 @@ async function build() {
   if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] + 0.02, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;
     if (sl0 > gap + 0.01) L.splitNote = `Shortened to fit the ${gap.toFixed(2)} in gap between the grips. Set the length in the designer to ${gap.toFixed(2)} in or less.`;
     if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] - 0.01, sp); putWrap('split', L.split[1] + 0.01 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
+  if (window.__sfswHK && !GRIP) { const hk = window.__sfswHK, side = st.type === 'spinning' ? -1 : 1, x0 = hk.at === 'split' && L.split ? L.split[0] + 0.05 : L.wrap ? L.wrap[0] + 0.05 : null;   // SFSW: the hook keeper
+    if (x0 != null) g.add(tag(hookKeeper(x0, side, hk.col), 's-wrap')); }
   // guides and their wraps from the Guide Wrap Designer
   const gd = guideDef(), sizes = guideSizes(), colHex = (() => { const ti = isTi(gRing(gd)) && gd.id !== 'tihf', fuji = gd.slug.startsWith('fuji');   /* SFSW frame finishes */
     globalThis.__sfswGFin = null;
@@ -2045,7 +2055,8 @@ const sfswBoot = (async () => {
     if (p.len && p.len !== st.len) { st.len = p.len; autoGuides(); reguide = true; }
     if (p.gcount) st.gcount[T] = p.gcount;
     ['finish', 'blank', 'mat', 'style', 'eva', 'shrink', 'lockOn', 'lockCol', 'chkFore', 'chkSplit', 'checkType', 'mainOn', 'splitOn', 'gButt', 'gRear', 'gFore', 'seatAt', 'gripSpan'].forEach(k => { if (p[k] !== undefined && p[k] !== null) st[k] = p[k]; });
-    window.__sfswSplitPair = !!p.splitPair;   // SFSW: a Trim Band on each side of the split
+    window.__sfswSplitPair = !!p.splitPair;
+    window.__sfswHK = p.hk || null;   // SFSW: the hook keeper and where it goes   // SFSW: a Trim Band on each side of the split
     if (!SHRINK[st.shrink]) st.shrink = 'none';
     if (st.shrink !== 'none' && p.shrinkCol && SHRINK[st.shrink].colors[p.shrinkCol]) st.shrinkCol[st.shrink] = p.shrinkCol;
     if (!EVA.some(e => e[0] === st.eva)) st.eva = 'black';
