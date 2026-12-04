@@ -906,10 +906,10 @@ const TRIM_COLOR_DEFS = {
 const TRIM_RINGS = [
   {id:"at-trim",   name:"ALPS TRC Trim Ring",   adder:5,  desc:"",  photo:"../preview/trim-rings/ALPS-TRC-Trim.png",
     colors:['Gunsmoke','Silver','Pale Gold','Gold','Black','Green','Blue','Purple','Red']},
-  {id:"alps-trim", name:"ALPS Trim Ring", adder:10, desc:"Made to fit ALPS Aluminum seat but also works as a trim ring.", photo:"../preview/trim-rings/alps-trim-ring.png",
-    colors:['Black','Blue','Gold','Green','Purple','Red','Silver','Gunmetal']},
   {id:"matagi-trim", name:"Matagi Trim Ring", adder:5, desc:"", photo:"../preview/trim-rings/matagi-trim.png",
-    colors:['Gold','Purple','Red','Silver','Dark Gunmetal','Blue','Black']}
+    colors:['Gold','Purple','Red','Silver','Dark Gunmetal','Blue','Black']},
+  {id:"alps-trim", name:"ALPS Trim Ring", adder:10, desc:"Made to fit ALPS Aluminum seat but also works as a trim ring.", photo:"../preview/trim-rings/alps-trim-ring.png",
+    colors:['Black','Blue','Gold','Green','Purple','Red','Silver','Gunmetal']}
 ];
 
 const HOOK_KEEPERS = [
@@ -2327,6 +2327,12 @@ document.getElementById('discuss-btn').addEventListener('click', () => {
     const btn = document.getElementById('order-btn');
     if (btn) btn.textContent = 'Update Cart →';
   }
+})();
+(function restoreFromDraft() {   // a refresh (or coming back later) keeps the build in progress
+  const q = new URLSearchParams(window.location.search);
+  if (q.get('edit') || q.get('similar') || q.get('build')) return;
+  try { const d = JSON.parse(localStorage.getItem('sfswDraft:' + location.pathname) || 'null');
+    if (d && typeof d === 'object' && Date.now() - (d.__at || 0) < 30 * 86400000) Object.assign(S, d); } catch (e) {}
 })();
 (function restoreFromSimilar() {
   if (new URLSearchParams(window.location.search).get('edit')) return;

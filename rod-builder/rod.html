@@ -787,13 +787,13 @@ async function build() {
     const m = tag(sleeve(at, at + lenIn, 0.011, wrapMat(r.canvas)), 's-wrap'); if (flip) { m.material.map.wrapS = THREE.RepeatWrapping; m.material.map.repeat.x = -1; sfswMetSet(m.material, r.canvas); } m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.offset.y = window.__sfswWrapTurn != null ? window.__sfswWrapTurn : 0.0;   /* SFSW: a diamond faces the viewer, like the designer */ g.add(m); return [at, at + lenIn]; };
   // with a trim band, the butt-side trim fills the space from the wrap down to the foregrip
   if (window.__sfswHoldMain === undefined) window.__sfswHoldMain = !!window.frameElement;   // SFSW: inside the site, wait for the page's wrap before drawing one
-  L.wrap = st.mainOn && !GRIP && !window.__sfswHoldMain ? putWrap('main', st.chkFore && unrolled.main && unrolled.main.trimMM ? x - 0.01 :   /* SFSW: the trim band butts right up to the trim ring */ x + (unrolled.main && unrolled.main.trimMM ? 0.02 : 0.6)) : null;
+  L.wrap = st.mainOn && !GRIP && !window.__sfswHoldMain ? putWrap('main', st.chkFore && unrolled.main && unrolled.main.trimMM ? x - 0.01 :   /* SFSW: the trim band butts right up to the trim ring */ x + (unrolled.main && unrolled.main.trimMM ? -0.01 : 0.6)) : null;
   if (!L.wrap) L.wrap = [x + 0.6, x + 4.6];
   // split wrap: centered in the gap between the rear grips, never longer than the gap (an eighth of an inch clear at each end)
   L.splitNote = '';
-  if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] - 0.04, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;
+  if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] + 0.02, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;
     if (sl0 > gap + 0.01) L.splitNote = `Shortened to fit the ${gap.toFixed(2)} in gap between the grips. Set the length in the designer to ${gap.toFixed(2)} in or less.`;
-    if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] + 0.02, sp); putWrap('split', L.split[1] - 0.02 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
+    if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] - 0.01, sp); putWrap('split', L.split[1] + 0.01 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
   // guides and their wraps from the Guide Wrap Designer
   const gd = guideDef(), sizes = guideSizes(), colHex = (() => { const ti = isTi(gRing(gd)) && gd.id !== 'tihf', fuji = gd.slug.startsWith('fuji');   /* SFSW frame finishes */
     globalThis.__sfswGFin = null;
@@ -1358,15 +1358,15 @@ function buttCap(g, img) {
 // ---------- camera ----------
 let camSet = false, anim = null, curView = 'handle';
 function viewSpan(v) { return { all: [GRIP ? L.buttStart - 0.3 : 0, RL()], butt: [L.buttStart - 0.6, L.butt + 3], handle: [0, L.handle1 + 1], wrap: [L.wrap[0] - 0.45, L.wrap[1] + 0.8],
-  trim: [L.wrap[0] - 0.9, L.wrap[0] + 1.5], guides: [L.guides - 3, L.guides + 14], tip: [st.len - 14, st.len + 0.6] }[v]; }
+  trim: [L.wrap[0] - 0.9, L.wrap[0] + 1.5], splitwrap: L.split ? [L.split[0] - 1.2, L.split[1] + 1.2] : [0, L.handle1 + 1], both: [L.split ? L.split[0] - 0.6 : 0, L.wrap ? L.wrap[1] + 0.8 : L.handle1 + 6], guides: [L.guides - 3, L.guides + 14], tip: [st.len - 14, st.len + 0.6] }[v]; }
 function goView(v, now) {
   curView = v; [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   const span = viewSpan(v === 'grips' ? 'handle' : v), off = -RL() / 2,   /* SFSW: grips = a closer look at the handle */ asp = camera.aspect || 1.5, fovT = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const cx = (span[0] + span[1]) / 2 + off, w = span[1] - span[0];
-  const dist = v === 'wrap' ? Math.max(2.2, Math.max(w, 6) / 2 / (fovT * asp)) : Math.max(2.2, (w * (v === 'all' ? 0.42 : v === 'handle' ? 0.62 : v === 'grips' ? 0.4 : 0.5)) / (fovT * Math.min(asp, 2.4)));
+  const dist = v === 'wrap' ? Math.max(2.2, Math.max(w, 6) / 2 / (fovT * asp)) : Math.max(2.2, (w * (v === 'all' ? 0.42 : v === 'handle' ? 0.62 : v === 'grips' ? 0.4 : v === 'splitwrap' ? 0.55 : v === 'both' ? 0.44 : 0.5)) / (fovT * Math.min(asp, 2.4)));
   const target = new THREE.Vector3(cx, v === 'guides' || v === 'tip' ? 0.45 * (st.type === 'spinning' ? -1 : 1) : 0.1, 0);
   // every view looks at the rod straight from the side, a little from above, so the rod lies level across the screen
-  const dir = { all: [0, 0.16, 1], butt: [0, 0.22, 1], handle: [0, 0.22, 1], grips: [0, 0.3, 1], wrap: [0, 1, 0.02], wrapside: [0, 0.24, 1], trim: [0, 0.26, 1], guides: [0, 0.2, 1], tip: [0, 0.2, 1] }[v];
+  const dir = { all: [0, 0.16, 1], butt: [0, 0.22, 1], handle: [0, 0.22, 1], grips: [0, 0.3, 1], splitwrap: [0, 0.24, 1], both: [0, 0.2, 1], wrap: [0, 1, 0.02], wrapside: [0, 0.24, 1], trim: [0, 0.26, 1], guides: [0, 0.2, 1], tip: [0, 0.2, 1] }[v];
   rod.rotation.x = 0;   // undo any spin, so the rod is upright again
   const pos = target.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));
   $('along').value = Math.round((cx - off) / RL() * 1000);
@@ -1971,7 +1971,7 @@ const sfswBoot = (async () => {
       const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); w.__wlFitted = true;
       const full = clone(spec.full);
       if (k === 'split' && L.split) {   // SFSW: the same wrap on the split, sized to the gap between the rear grips and its blank there
-        const gap = Math.max(0.5, Math.floor((L.split[1] - L.split[0] - 0.04) * 100) / 100), a = (L.split[0] + L.split[1]) / 2 - gap / 2;   // grip to grip
+        const gap = Math.max(0.5, Math.round((L.split[1] - L.split[0] + 0.02) * 100) / 100), a = (L.split[0] + L.split[1]) / 2 - gap / 2;   // grip to grip
         full.unit = 'in'; full.len = gap.toFixed(2); full.dB = (2 * blankR(a) * IN).toFixed(1); full.dM = (2 * blankR(a + gap / 2) * IN).toFixed(1); full.dT = (2 * blankR(a + gap) * IN).toFixed(1); }
       try { w.wlApply(full); } catch (e) { console.warn('design', k, e); }
       try { if (w.WL_runNow) w.WL_runNow(); } catch (e) {} await wait(20); await readWrap(k); return true;

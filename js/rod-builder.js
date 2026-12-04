@@ -293,15 +293,18 @@
     var ws = STEPS.find(function (x) { return x.view === 'wrap' && /^Wrap$/.test(x.tab || x.title); }); if (!ws) return null;
     var b = el('div', 'rb-loc', '<div class="rb-loc-row"><span class="rb-loc-l">Wrap location</span><div class="rb-seg" data-g="loc"><button type="button" data-v="main">Main</button><button type="button" data-v="split">Split</button><button type="button" data-v="both">Both <small>+$50</small></button></div><small class="rb-loc-n"></small></div>' +
       '<div class="rb-loc-row rb-loc-both"><span class="rb-loc-l">Split wrap</span><div class="rb-seg" data-g="same"><button type="button" data-v="same">Same as main <small class="rb-loc-p"></small></button><button type="button" data-v="diff">Different wrap</button></div></div>' +
+      '<div class="rb-loc-row rb-loc-edit"><span class="rb-loc-l">Designing</span><div class="rb-seg" data-g="slot"><button type="button" data-v="main">Main wrap</button><button type="button" data-v="split">Split wrap</button></div><small class="rb-loc-n">tap to switch between the two</small></div>' +
       '<div class="rb-loc-row rb-loc-pair"><span class="rb-loc-l">Trim band on split</span><div class="rb-seg" data-g="pair"><button type="button" data-v="center">1 in the center</button><button type="button" data-v="sides">1 on each side <small>+$25</small></button></div></div>');
     var sub = ws.panel.querySelector('.rb-step-sub'); sub.parentNode.insertBefore(b, sub.nextSibling);
     b.addEventListener('click', function (e) { var x = e.target.closest('button[data-v]'); if (!x) return; var g = x.parentNode.dataset.g;
-      if (g === 'loc') { S.wrapLoc = x.dataset.v; view(S.wrapLoc === 'split' ? 'handle' : 'wrap'); }
+      if (g === 'slot') { slotSwap(x.dataset.v); return; }
+      if (g === 'loc') S.wrapLoc = x.dataset.v;
       else if (g === 'pair') S.splitPair = x.dataset.v === 'sides';
-      else { S.splitSame = x.dataset.v === 'same'; S.splitWrapId = null; }   // a different wrap starts with none picked
-      if (!(S.wrapLoc === 'both' && S.splitSame === false)) S.splitWrapId = null;
-      if (S.wrapLoc === 'both' && S.splitSame === false) setTimeout(function () { var sw = $('split-wrap-cfg-section'); if (sw) sw.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
-      updateAll(); });
+      else S.splitSame = x.dataset.v === 'same';
+      S.splitWrapId = null;
+      if (!slotDiff() && S.wrapSlot === 'split') { slotSwap('main'); }   // only one wrap to design again: back to the main one
+      else if (slotDiff() && !S.splitDesign && S.wrapSlot !== 'split') S.splitDesign = slotGet();   // the split starts as a copy of the main wrap; the main wrap is kept as is
+      lastView = null; view('wrap'); updateAll(); });
     return b; })();
   function locSync() { if (!locBar) return; var on = !!call('isSplitGrip'), lc = wrapLoc(), same = S.splitSame !== false;
     locBar.style.display = on ? '' : 'none';
@@ -313,8 +316,26 @@
     locBar.querySelector('.rb-loc-n').textContent = lc === 'split' ? 'between the rear grips · sized to fit the split' : lc === 'both' ? 'above the fore grip and on the split' : 'above the fore grip';
     if (lc === 'both' && same && S.wrapId) S.splitWrapId = S.wrapId;   // the same wrap again: priced as that wrap's split wrap
     var opt = (val('SPLIT_WRAP_OPTIONS') || []).find(function (o) { return o.id === S.wrapId; }), pr = locBar.querySelector('.rb-loc-p'); if (pr) pr.textContent = opt && opt.price > 50 ? '+$' + (opt.price - 50) : '';   // Both is +$50; a pricier wrap type adds its own upcharge here
-    var sw = $('split-wrap-cfg-section'); if (sw && on) sw.style.display = lc === 'both' && !same ? '' : 'none';
-    document.documentElement.classList.toggle('rb-loc-split', lc === 'split'); }
+    var sw = $('split-wrap-cfg-section'); if (sw && on) sw.style.display = 'none';   // a different split wrap is designed right here (Designing: Split wrap)
+    if (lc === 'both' && !same) S.splitWrapId = null;   // priced below, from the split wrap's own design
+    locBar.querySelector('.rb-loc-edit').style.display = slotDiff() ? '' : 'none';
+    [].forEach.call(locBar.querySelectorAll('[data-g="slot"] button'), function (x) { x.classList.toggle('on', x.dataset.v === (S.wrapSlot || 'main')); });
+    document.documentElement.classList.toggle('rb-loc-split', lc === 'split' || (slotDiff() && S.wrapSlot === 'split')); }
+  // ── Both + Different wrap: two wraps, each designed on its own; the one not on screen waits in S.mainDesign / S.splitDesign ──
+  var SLOT_KEYS = ['wrapId', 'wrapMode', 'customDesign', 'mainIdx', 'supportIdxs', 'wrapUserSelected', 'wrapPhotoIdx', 'abaloneColorIdx', 'dragonAx', 'bcScale', 'abTrim', 'under', 'wrapLen'];
+  function slotDiff() { return wrapLoc() === 'both' && S.splitSame === false; }
+  function slotGet() { var o = {}; SLOT_KEYS.forEach(function (k) { o[k] = S[k] === undefined ? undefined : JSON.parse(JSON.stringify(S[k] === undefined ? null : S[k])); }); return o; }
+  function slotPut(o) { SLOT_KEYS.forEach(function (k) { if (o && k in o) S[k] = o[k] === undefined ? undefined : JSON.parse(JSON.stringify(o[k])); }); }
+  function withSlot(o, slot, fn) { var keep = slotGet(), ws = S.wrapSlot; slotPut(o); S.wrapSlot = slot; try { return fn(); } finally { slotPut(keep); S.wrapSlot = ws; } }
+  function otherSlot() { return S.wrapSlot === 'split' ? S.mainDesign : S.splitDesign; }
+  function slotSwap(to) { to = to === 'split' ? 'split' : 'main'; if ((S.wrapSlot || 'main') === to) { locSync(); return; }
+    try { if (dzBusy) { var w0 = dw(); if (w0 && w0.wlCapture) readDesign(); } } catch (e) {}
+    var here = slotGet(), there = (to === 'split' ? S.splitDesign : S.mainDesign) || here;
+    if (to === 'split') S.mainDesign = here; else S.splitDesign = here;
+    slotPut(there); S.wrapSlot = to; lastMain = null; modeWrap = S.wrapId;   // (the wrap list sees no 'new wrap picked')
+    call('renderWraps'); renderModes(); updTop();
+    if (S.customDesign && S.customDesign.setup && S.customDesign.sfsw && S.wrapMode === 'build') toDesigner(S.wrapId, S.customDesign); else toDesigner(S.wrapId);
+    updateAll(); }
   // ── grip lengths on the Split cork and Split foam grips: split pieces 2 or 2.5 in (included); fore grip 2 or 2.5 in (included), 3.5 in +$5 or 5 in +$10 ──
   var GS_FORE = [[2, 0], [2.5, 0], [3.5, 5], [5, 10]];
   function gsOn() { var g = call('getGrip') || {}; return g.id === 'cork-split' || g.id === 'eva-split'; }
@@ -349,20 +370,22 @@
     if (skipOn(cur)) go(stepBy(cur, 1));
   }
   // the wrap examples are ideas, not something to order: Add to Cart needs Customize or Builder's Choice
-  function wrapReady() { return S.wrapMode === 'build' || S.wrapMode === 'random' || S.wrapId === 'abalone' || !presetOf(S.wrapId); }
+  function slotReady(o) { return o.wrapMode === 'build' || o.wrapMode === 'random' || o.wrapId === 'abalone' || !presetOf(o.wrapId); }
+  function wrapReady() { var o = slotDiff() ? otherSlot() : null; return slotReady(S) && (!o || slotReady(o)); }   // Both + Different: the split wrap can't be an example either
   function cartGate() { var ob = document.getElementById('order-btn'); if (!ob) return; var ok = wrapReady(), n = document.getElementById('rb-cart-note');
     ob.classList.toggle('rb-blocked', !ok); ob.setAttribute('aria-disabled', String(!ok));
     [].forEach.call(document.querySelectorAll('#rod-wrap-options .rb-exs'), function (b) { b.classList.toggle('rb-exmode', !ok); });   // a hint under the example buttons
     if (!ok && !n) { n = el('div', 'rb-cart-note'); n.id = 'rb-cart-note'; ob.parentNode.insertBefore(n, ob); }
-    if (n) { n.style.display = ok ? 'none' : ''; n.innerHTML = 'The wrap examples are for ideas. To order, go to <a href="#" id="rb-cart-go">Wrap</a> and pick <b>Customize</b> (start from the example and make it yours) or <b>Builder\'s Choice</b>.';
+    if (n) { n.style.display = ok ? 'none' : ''; n.innerHTML = 'The wrap examples are for ideas. To order, go to <a href="#" id="rb-cart-go">Wrap</a> and pick <b>Customize</b>' + (slotDiff() && !slotReady(slotDiff() && S.wrapSlot !== 'split' ? S.splitDesign || S : S) ? ' on the split wrap too' : '') + ' (start from the example and make it yours) or <b>Builder\'s Choice</b>.';
       var g = document.getElementById('rb-cart-go'); if (g) g.onclick = function (e) { e.preventDefault(); toWrapStep(); }; } }
   function toWrapStep() { for (var k = 0; k < STEPS.length; k++) if (STEPS[k].view === 'wrap' && /Wrap/.test(STEPS[k].tab || STEPS[k].title) && !/Guide/.test(STEPS[k].tab || STEPS[k].title)) { go(k, true); return; } }
   (function () { var ob = document.getElementById('order-btn'); if (!ob) return;
-    ob.addEventListener('click', function (e) { if (wrapReady()) return; e.preventDefault(); e.stopImmediatePropagation(); cartGate();
+    ob.addEventListener('click', function (e) { if (S.wrapSlot === 'split') try { slotSwap('main'); } catch (er) {} if (wrapReady()) return; e.preventDefault(); e.stopImmediatePropagation(); cartGate();
       var n = document.getElementById('rb-cart-note'); if (n) { n.classList.remove('rb-flash'); void n.offsetWidth; n.classList.add('rb-flash'); } }, true);
     setInterval(cartGate, 800); })();   /* (cheap: keeps the button in step with the wrap mode) */
   function go(i, scroll) {
     cur = Math.max(0, Math.min(STEPS.length - 1, i)); reached = Math.max(reached, cur);
+    if (S.wrapSlot === 'split' && STEPS[cur].view !== 'wrap') try { slotSwap('main'); } catch (e) {}   // the other steps work on the main wrap
     STEPS.forEach(function (s, k) {
       s.panel.classList.toggle('on', k === cur); s.tabEl.classList.toggle('on', k === cur);
       s.tabEl.classList.toggle('done', k < reached && k !== cur || (k < cur)); s.tabEl.setAttribute('aria-selected', k === cur);
@@ -388,7 +411,8 @@
     var ready = !frame.isConnected || (rod && fw && fw.__sfswDone >= 1 && !fw.__sfswHoldMain && S.customDesign && S.customDesign.sfsw && dw() && dw().wlCapture);
     if (ready || Date.now() - loadAt > 25000) { clearInterval(loadT); loadEl.classList.add('rb-load-out'); document.documentElement.classList.remove('rb-loading', 'rb-loading0'); setTimeout(function () { loadEl.remove(); }, 450); }
   }, 150);
-  function view(v, step) { if (!v || (v === lastView && !step)) return; lastView = v; if (step) stepAt = Date.now(); if (rod) rod.view(v, !!step); }
+  function view(v, step) { if (v === 'wrap' && STEPS[cur] && STEPS[cur].view === 'wrap') { var lc = wrapLoc(); v = lc === 'split' ? 'splitwrap' : lc === 'both' ? 'both' : 'wrap'; }   // the wrap on the split, or both wraps in view
+    if (!v || (v === lastView && !step)) return; lastView = v; if (step) stepAt = Date.now(); if (rod) rod.view(v, !!step); }
   var poll = setInterval(function () {
     try { var w = frame.contentWindow; if (w && w.SFSW_rod) { rod = w.SFSW_rod; clearInterval(poll); clearTimeout(giveUp); lastSent = ''; sync(); var v = lastView; lastView = null; rod.ready.then(function () { setTimeout(function () { view(v || STEPS[cur].view); }, 300); }); } } catch (e) {}
   }, 200);
@@ -484,26 +508,34 @@
     p.ckF = TL.fore ? ck(TL.fore) : null; p.ckS = p.chkSplit ? ck(TL.split) : null;
     var k0 = p.ckF || p.ckS; if (k0) { p.checkType = k0.t; p.check = k0.c; }
     // wraps
+    function slotSpec(live) {
     var main = hexOf(S.mainIdx), sup = (S.supportIdxs || []).map(hexOf);
     var rnd = S.wrapMode === 'random', dc = !rnd && S.customDesign && S.customDesign.colors && S.customDesign.colors.length ? S.customDesign.colors.map(function (c) { return c.hex; }) : null;
     if (dc) { main = dc[0]; sup = dc.slice(1); }
-    p.mainOn = true;
     var ABW = (val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: ['Classic'] };
     var AT = abTrim(), abSpec = function (idx) { var c = ABW.colors[idx || 0] || 'Classic'; return { abalone: { img: BASE + 'rod-parts/abalone/' + c.toLowerCase() + '.jpg' }, pattern: 'diamond', axes: 2, stripes: [{ c: '#141414', t: 6 }], trims: { on: AT.on, mm: AT.mm, c: AT.c, bands: [], ends: [] }, len: CFG.wrap ? wrapLen() : undefined }; };   // abalone under clear coat, thin gold trim
-    if (S.wrapId === 'abalone') p.main = abSpec(S.abaloneColorIdx);
-    else if (dzBusy && !rnd && presetOf(S.wrapId) && lastMain) p.main = lastMain;
-    else if (!rnd && S.customDesign && S.customDesign.setup && S.customDesign.sfsw) p.main = { full: S.customDesign.setup, kind: S.customDesign.sfsw };
-    else if (!rnd && wrapLen() === BASE_LEN() && LOOK[(wrapNamed(S.wrapId) || {}).name]) p.main = { full: Object.assign({}, LOOK[wrapNamed(S.wrapId).name], { unit: 'in', len: wrapLen().toFixed(2) }), kind: 'taper' };   // until the designer is up: the wrap's own design
-    else p.main = wrapSpec(S.wrapId, main, sup, rnd ? null : S.customDesign, notes, 'rod wrap');
-    if (p.main && !p.main.full && CFG.wrap) p.main.len = wrapLen();
-    if (rnd && p.main && !p.main.full && S.wrapId !== 'abalone') p.main.trims = Object.assign({}, p.main.trims || {}, { on: false });   // Builder's Choice: no trim bands shown
-    if (rnd && p.main && !p.main.full && S.wrapId !== 'abalone') p.main.veil = { colors: (bcDragon() && (val('WRAP_COLORS') || [])[bcScaleIdx()] ? [(val('WRAP_COLORS') || [])[bcScaleIdx()].hex] : []).concat([main].concat(sup)).filter(Boolean), name: ((wrapNamed(S.wrapId) || {}).name || '').replace(/\s*\u2014\s*/g, ' - ') };   // Builder's Choice: a sheet over the wrap with their colors
-    lastMain = p.main;
+    var q = {};
+    if (S.wrapId === 'abalone') q.main = abSpec(S.abaloneColorIdx);
+    else if (live && dzBusy && !rnd && presetOf(S.wrapId) && lastMain) q.main = lastMain;
+    else if (!rnd && S.customDesign && S.customDesign.setup && S.customDesign.sfsw) q.main = { full: S.customDesign.setup, kind: S.customDesign.sfsw };
+    else if (!rnd && wrapLen() === BASE_LEN() && LOOK[(wrapNamed(S.wrapId) || {}).name]) q.main = { full: Object.assign({}, LOOK[wrapNamed(S.wrapId).name], { unit: 'in', len: wrapLen().toFixed(2) }), kind: 'taper' };   // until the designer is up: the wrap's own design
+    else q.main = wrapSpec(S.wrapId, main, sup, rnd ? null : S.customDesign, notes, 'rod wrap');
+    if (q.main && !q.main.full && CFG.wrap) q.main.len = wrapLen();
+    if (rnd && q.main && !q.main.full && S.wrapId !== 'abalone') q.main.trims = Object.assign({}, q.main.trims || {}, { on: false });   // Builder's Choice: no trim bands shown
+    if (rnd && q.main && !q.main.full && S.wrapId !== 'abalone') q.main.veil = { colors: (bcDragon() && (val('WRAP_COLORS') || [])[bcScaleIdx()] ? [(val('WRAP_COLORS') || [])[bcScaleIdx()].hex] : []).concat([main].concat(sup)).filter(Boolean), name: ((wrapNamed(S.wrapId) || {}).name || '').replace(/\s*\u2014\s*/g, ' - ') };   // Builder's Choice: a sheet over the wrap with their colors
+    if (live) lastMain = q.main;
+    return { main: q.main, c: main, sup: sup }; }
+    p.mainOn = true;
+    var A = S.wrapSlot === 'split' && slotDiff() ? withSlot(S.mainDesign, 'main', function () { return slotSpec(false); }) : slotSpec(true);   // the main wrap (from its slot when the split one is on screen)
+    p.main = A.main; var main = A.c, sup = A.sup;
+
     var sw = call('isSplitGrip') ? call('getSplitWrap') : null;
     p.splitOn = !!sw; if (sw) p.split = sw.id === 'abalone' ? abSpec(S.splitAbaloneColorIdx) : wrapSpec(sw.id, main, sup, null, notes, 'split wrap');
     var loc = wrapLoc();   // Main / Split / Both: the same wrap on the split copies the main design
     if (loc === 'split' || (loc === 'both' && S.splitSame !== false)) { p.splitOn = true; p.split = JSON.parse(JSON.stringify(p.main)); }
     if (loc === 'split') p.mainOn = false;
+    if (slotDiff()) { var B = S.wrapSlot === 'split' ? slotSpec(true) : S.splitDesign ? withSlot(S.splitDesign, 'split', function () { return slotSpec(false); }) : null;   // the split's own wrap
+      p.splitOn = !!(B && B.main); if (B && B.main) p.split = JSON.parse(JSON.stringify(B.main)); }
     p.splitPair = !!(p.splitOn && splitTB() && S.splitPair);
     p.gw = S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
       : { under: false, underC: '#1a1a1a', footC: '#1a1a1a', bands: [], trims: [{ c: '#dabd66', t: 3 }] };   // black foot wraps with gold trim bands (9130 Metallic Gold) until a guide wrap is picked (wrap examples don't change them)
@@ -536,6 +568,7 @@
     try { locSync(); gsSync(); } catch (e) {}
     var r = _update.apply(this, arguments);
     try { locSync(); } catch (e) {}
+    try { draftSave(); } catch (e) {}
     try {
       if (splitChosen && !S.splitWrapId) splitChosen.textContent = 'Optional · tap to add';
       designerAfterUpdate();
@@ -1163,7 +1196,7 @@
     var paint = function () { var f = sizeFeeOf(sp.value); tag.textContent = f ? '+$' + f : 'Included'; };
     sp.addEventListener('input', paint); sp.addEventListener('change', paint); w.__sfswSzPaint = paint; paint(); } catch (e) {} }
   function tbLenFee() { return S.wrapId === 'trim-band' ? Math.max(0, tbLenQ() - 8) * 2.5 : 0; }
-  function lenFee() { return CFG.wrap && S.wrapId !== 'trim-band' && wrapLoc() !== 'split' ? Math.max(0, wrapLen() - BASE_LEN()) * LEN_RATE() : 0; }   // the Trim Band wrap has no length to pick
+  function lenFee() { return CFG.wrap && S.wrapId !== 'trim-band' && wrapLoc() !== 'split' && !(slotDiff() && S.wrapSlot === 'split') ? Math.max(0, wrapLen() - BASE_LEN()) * LEN_RATE() : 0; }   // the Trim Band wrap has no length to pick
   function setWrapLen(n) {
     S.wrapLen = Math.max(MIN_LEN, Math.min(MAX_LEN(), n)); renderLen();
     var w = dw(); if (w && w.wlCapture && S.wrapMode !== 'random') { try { var c = w.wlCapture(); c.unit = 'in'; c.len = wrapLen().toFixed(2); w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 300); }
@@ -1458,8 +1491,13 @@
   function innerFee() { if (!isCrossWrap()) return INNER_FEE; var d = designOn(), b = d && d.setup && d.setup.between; return b && b.kind === 'pattern' ? 100 : 50; }   // a cross wrap's pattern between: +$50 diamond or chevron, +$100 another cross wrap
   function fillFee() { return isCrossWrap() && innerOn() ? 0 : FILL_FEE; }   // on a cross wrap with a pattern between, Color filler is included
   function fillerOn() { var d = designOn(), c = d && d.setup; return !!(S.wrapMode === 'build' && c && c.arms === 'cover' && (c.pattern === 'diamond' || d.sfsw === 'cross')); }
+  function slotFee() {   // Both + Different wrap: +$50, plus the wrap that isn't on screen (its price, extra colors and add-ons)
+    if (!slotDiff()) return 0; var o = otherSlot(); if (!o) return 50;
+    var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === o.wrapId; }) || {};
+    return 50 + withSlot(o, S.wrapSlot === 'split' ? 'main' : 'split', function () { return (w.adder || 0) + (call('supportExtraFee') || 0) + feeHere() - pairFee() - gsFee(); }); }
   function exView() { return S.wrapMode === 'example' && S.wrapId !== 'abalone' && !!presetOf(S.wrapId); }   // an example is for ideas: only the wrap's own price shows
-  window.calcUVMetallicFee = function () { if (exView()) return pairFee() + gsFee(); return pairFee() + gsFee() + metFee() + lenFee() + (underOn() ? UNDER_FEE : 0) + (fillerOn() ? fillFee() : 0) + (innerOn() ? innerFee() : 0) + dragonFee() + tbLenFee() + tbPartFee() + crossSizeFee() + crossTrimFee() + bcScaleFee(); };   // (the wrap length rides along here)
+  window.calcUVMetallicFee = function () { return slotFee() + feeHere(); };
+  function feeHere() { if (exView()) return pairFee() + gsFee(); return pairFee() + gsFee() + metFee() + lenFee() + (underOn() ? UNDER_FEE : 0) + (fillerOn() ? fillFee() : 0) + (innerOn() ? innerFee() : 0) + dragonFee() + tbLenFee() + tbPartFee() + crossSizeFee() + crossTrimFee() + bcScaleFee(); };   // (the wrap length rides along here)
   var _order = window.buildOrderItem;
   if (typeof _order === 'function') window.buildOrderItem = function () {
     var it = _order.apply(this, arguments), d = designOn();
@@ -1467,6 +1505,8 @@
     if (it.lines && call('isSplitGrip')) { var lc = wrapLoc(); it.lines.push({ label: 'Wrap Location', value: lc === 'split' ? 'Split (between the rear grips)' : lc === 'both' ? 'Both (above the fore grip and on the split)' : 'Main (above the fore grip)' });
       if (lc === 'both' && S.splitSame !== false) it.lines.forEach(function (l) { if (l.label === 'Split Wrap') l.value = l.value.replace(/^([^+]*?)(\s*\+\$|$)/, '$1 (same as the main wrap)$2'); }); }
     if (it.lines && gsOn()) it.lines.push({ label: 'Grip Lengths', value: 'Split pieces ' + gsSplit() + ' in · fore grip ' + gsFore() + ' in' + (gsFee() ? '  +$' + gsFee() : '') });
+    if (it.lines && slotDiff() && S.splitDesign) { var sd = S.splitDesign, sw0 = (val('ROD_WRAPS') || []).find(function (x) { return x.id === sd.wrapId; }) || {};
+      it.lines.push({ label: 'Split Wrap', value: (sw0.name || sd.wrapId) + (sd.wrapMode === 'random' ? " (Builder's Choice)" : sd.customDesign && sd.customDesign.summary ? ' · ' + sd.customDesign.summary : '') + (sd.customDesign && sd.customDesign.colors ? ' · ' + sd.customDesign.colors.map(function (c) { return c.name; }).join(', ') : '') + '  +$' + slotFee() }); }
     if (it.lines && splitTB()) it.lines.push({ label: 'Trim Band on Split', value: S.splitPair ? 'One on each side of the grips  +$25' : 'One in the center' });
     if (it.lines && crossTrimFee()) it.lines.push({ label: 'Cross Wrap Trims', value: crossTrimThreads() + ' thread' + (crossTrimThreads() === 1 ? '' : 's') + '  +$' + crossTrimFee() });
     if (it.lines && crossSizeFee()) it.lines.push({ label: 'Cross Wrap Pattern Size', value: (+S.customDesign.setup.sizePct || 0) + '%  +$' + crossSizeFee() });
@@ -1836,6 +1876,11 @@
   if (typeof _gPrev === 'function') window.renderGuidePreview = function () { var r = _gPrev.apply(this, arguments); call('renderGuides'); return r; };
   call('renderGuides');
 
-  go(0, false);
+  // a refresh keeps their build (wrap, trims, guide wraps, everything): saved as they go, read back by the page before it draws
+  var DRAFT = 'sfswDraft:' + location.pathname, draftT = null, draftOk = false;
+  function draftSave() { if (!draftOk) return; clearTimeout(draftT); draftT = setTimeout(function () { try { var o = JSON.parse(JSON.stringify(S)); o.__step = cur; o.__at = Date.now(); localStorage.setItem(DRAFT, JSON.stringify(o)); } catch (e) {} }, 400); }
+  (function () { var ob = document.getElementById('order-btn'); if (ob) ob.addEventListener('click', function () { if (wrapReady()) try { localStorage.removeItem(DRAFT); draftOk = false; } catch (e) {} }); })();   // in the cart now: the next visit starts fresh
+  var st0 = typeof S.__step === 'number' ? S.__step : 0; delete S.__step; delete S.__at;
+  go(st0, false); draftOk = true;
   window.updateAll();
 })();
