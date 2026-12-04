@@ -736,12 +736,13 @@ async function build() {
   if (st.style === 'split') {
     const a = Math.min(st.gButt, seatX - x - 0.5), b = Math.min(st.gRear, seatX - x - a);
     const m1 = gripMesh(pieces[0], a, D, 'butt'); if (m1) { m1.position.x = x; g.add(m1); }
-    const m2 = gripMesh(pieces[1], b, D * 0.98, 'rear'); if (m2) { m2.position.x = seatX - b + 0.15; g.add(m2); }
-    L.split = [x + a, seatX - b + 0.15];
+    const rl = st.ckR && CHECKS[st.ckR.t] ? CHECKS[st.ckR.t].len + 0.45 : 0;
+    const m2 = gripMesh(pieces[1], b, D * 0.98, 'rear'); if (m2) { m2.position.x = seatX - b + 0.15 - rl; g.add(m2); }
+    L.split = [x + a, seatX - b + 0.15 - rl];
     if (st.gButt + st.gRear > seatX - GRIP0) note = 'The rear pieces are longer than the room below the seat, so they were shortened to fit.';
     else note = `${(L.split[1] - L.split[0]).toFixed(2)} in of bare blank between the rear pieces.`;
   } else {
-    const a = seatX - x + 0.15, m1 = gripMesh(pieces[0], a, D, 'full'); if (m1) { m1.position.x = x; g.add(m1); } L.split = null;
+    const a = seatX - x + 0.15 - (st.ckR && CHECKS[st.ckR.t] ? CHECKS[st.ckR.t].len + 0.45 : 0), m1 = gripMesh(pieces[0], a, D, 'full'); if (m1) { m1.position.x = x; g.add(m1); } L.split = null;
     note = `Rear grip runs ${a.toFixed(2)} in from the butt cap to the seat.`;
   }
   $('gripNote').textContent = note;
@@ -792,6 +793,7 @@ async function build() {
     const m = tag(grp, 's-grip'); m.position.x = x0; if (sc) m.scale.y = m.scale.z = sc;   /* SFSW: as wide as the grip it sits against */ if (dir < 0) { m.scale.x = -1; m.traverse(o => { if (o.material) o.material.side = THREE.DoubleSide; }); } g.add(m); };
   if (st.chkFore) { wcheck(x - 0.02, 1, ckF); x += ckLen - 0.02; }
   if (st.style === 'split' && st.chkSplit && L.split && L.split[1] - L.split[0] > 0.6) { wcheck(L.split[0] - 0.02, 1, ckS, D * 0.36 / 0.335); wcheck(L.split[1] + 0.02, -1, ckS, D * 0.35 / 0.335);   /* SFSW: a little under the grip's width */ }
+  if (st.ckR && CHECKS[st.ckR.t]) wcheck(seatX - 0.3 - CHECKS[st.ckR.t].len, 1, st.ckR, D * 0.36 / 0.335);   // SFSW: the ALPS trim ring below the seat (the ALPS Aluminum seat starts 0.3 in below its mark)
   L.handle1 = x;
   const bEnd = RL(), blank = tag(new THREE.Mesh(AXIS(new THREE.CylinderGeometry(blankR(bEnd), blankR(L.buttStart + 0.3), bEnd - L.buttStart - 0.3, 48, 1)), blankMat), 's-blank');
   blank.position.x = (bEnd + L.buttStart + 0.3) / 2; g.add(blank);
@@ -2085,7 +2087,7 @@ const sfswBoot = (async () => {
     if (gd) { st.guide[T] = gd.id; const gc = gd.colors.includes(p.gCol) ? p.gCol : ({ Grey: 'Gunmetal', Gunmetal: 'Grey' })[p.gCol]; if (gd.colors.includes(gc)) st.gCol[T + gd.id] = gc; if (gd.rings.includes(p.ring)) st.ring[T + gd.id] = p.ring; }
     st.klRun = 0;
     if (p.check && CK[p.check]) st.check = CK[p.check];
-    const ckOf = k => k ? { t: CHECKS[k.t] ? k.t : 'slim', c: CK[k.c] || CK.Silver } : null; st.ckF = ckOf(p.ckF); st.ckS = ckOf(p.ckS);   // each spot has its own trim ring
+    const ckOf = k => k ? { t: CHECKS[k.t] ? k.t : 'slim', c: CK[k.c] || CK.Silver } : null; st.ckF = ckOf(p.ckF); st.ckS = ckOf(p.ckS); st.ckR = ckOf(p.ckR);   // each spot has its own trim ring
     if (p.cork) { st.cork.on = true; st.cork.g = clone(p.cork); } else { st.cork.on = false; st.cork.g = {}; }
     $('len').value = st.len; ['gButt', 'gRear', 'gFore', 'seatAt'].forEach(id => { $(id).value = st[id]; });
     [['mainOn', st.mainOn], ['splitOn', st.splitOn], ['corkOn', st.cork.on], ['chkFore', st.chkFore], ['chkSplit', st.chkSplit]].forEach(([id, v]) => { $(id).checked = !!v; });

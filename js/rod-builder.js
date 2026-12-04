@@ -575,6 +575,7 @@
     var TL = trimLoc(), ck = function (id) { var tc = (S.trimRingColor || {})[id]; return { t: TRIM_AS[id] || 'slim', c: TRIM_COL[tc] || tc || 'Silver' }; };
     p.chkFore = !!TL.fore; p.chkSplit = !!TL.split && p.style === 'split';
     p.ckF = TL.fore ? ck(TL.fore) : null; p.ckS = p.chkSplit ? ck(TL.split) : null;
+    p.ckR = TL.seat && seatSpot() ? ck(TL.seat) : null;   // between the reel seat and the grip below it
     var k0 = p.ckF || p.ckS; if (k0) { p.checkType = k0.t; p.check = k0.c; }
     // wraps
     function slotSpec(live) {
@@ -1883,34 +1884,39 @@
   // Full grips: one on the fore grip (tap the ring). Split grips: the fore grip (1) and/or between the split grips (2).
   // Each spot holds one kind of ring; the count and price follow from the ticks.
   function isSplitGrip() { var g = call('getGrip'); return !!g && g.style !== 'full'; }
+  function seatSpot() { return ((call('getSeat') || {}).id) === 'alps-alum'; }   // the ALPS Trim Ring can also sit between the ALPS Aluminum seat and the grip below it
   function trimLoc() {
     if (!S.trimLoc) { S.trimLoc = { fore: null, split: null }; var q = S.trimRingQty || {};   // from a saved cart item
       Object.keys(q).forEach(function (k) { var n = q[k] || 0; if (n % 2 && !S.trimLoc.fore) S.trimLoc.fore = k; if (n >= 2 && !S.trimLoc.split) S.trimLoc.split = k; }); }
     if (!isSplitGrip()) S.trimLoc.split = null;
+    if (!seatSpot()) S.trimLoc.seat = null;
     return S.trimLoc;
   }
   function syncTrimQty() { var TL = trimLoc(), q = S.trimRingQty || (S.trimRingQty = {});
-    (val('TRIM_RINGS') || []).forEach(function (t) { q[t.id] = (TL.fore === t.id ? 1 : 0) + (TL.split === t.id ? 2 : 0); }); }
+    (val('TRIM_RINGS') || []).forEach(function (t) { q[t.id] = (TL.fore === t.id ? 1 : 0) + (TL.split === t.id ? 2 : 0) + (TL.seat === t.id ? 1 : 0); }); }
   window.SFSW_trim = function (id, spot) { var TL = trimLoc(); TL[spot] = TL[spot] === id ? null : id; syncTrimQty(); call('renderAccessories'); updateAll(); };
   function renderTrims() {
     var host = $('acc-trim-options'), T = val('TRIM_RINGS'), D = val('TRIM_COLOR_DEFS') || {}; if (!host || !T) return;
     var TL = trimLoc(), split = isSplitGrip(); syncTrimQty();
     host.innerHTML = T.map(function (t) {
-      var on = TL.fore === t.id || TL.split === t.id, n = (TL.fore === t.id ? 1 : 0) + (TL.split === t.id ? 2 : 0), col = (S.trimRingColor || {})[t.id];
+      var ss = t.id === 'alps-trim' && seatSpot(), many = split || ss, on = TL.fore === t.id || TL.split === t.id || TL.seat === t.id, n = (TL.fore === t.id ? 1 : 0) + (TL.split === t.id ? 2 : 0) + (TL.seat === t.id ? 1 : 0), col = (S.trimRingColor || {})[t.id];
       var sw = (t.colors || []).map(function (cn) { var c = D[cn] || { name: cn, hex: '#666' };
         return '<div class="trim-swatch ' + (col === c.name ? 'active' : '') + '" style="background:' + c.hex + '" title="' + c.name + '" onclick="event.stopPropagation();pickTrimColor(\'' + t.id + '\',\'' + c.name + '\')"></div>'; }).join('');
-      var spots = split ? '<div class="rb-trim-spots">' +
+      var spots = many ? '<div class="rb-trim-spots">' +
           '<button type="button" class="' + (TL.fore === t.id ? 'on' : '') + '" onclick="event.stopPropagation();SFSW_trim(\'' + t.id + '\',\'fore\')"><i></i>Fore grip</button>' +
-          '<button type="button" class="' + (TL.split === t.id ? 'on' : '') + '" onclick="event.stopPropagation();SFSW_trim(\'' + t.id + '\',\'split\')"><i></i>Split grips</button></div>' : '';
-      return '<div class="option-item has-thumb rb-trim ' + (on ? 'selected' : '') + '"' + (split ? '' : ' onclick="SFSW_trim(\'' + t.id + '\',\'fore\')"') + '>' +
+          (split ? '<button type="button" class="' + (TL.split === t.id ? 'on' : '') + '" onclick="event.stopPropagation();SFSW_trim(\'' + t.id + '\',\'split\')"><i></i>Split grips</button>' : '') +
+          (ss ? '<button type="button" class="' + (TL.seat === t.id ? 'on' : '') + '" onclick="event.stopPropagation();SFSW_trim(\'' + t.id + '\',\'seat\')"><i></i>Below the reel seat</button>' : '') + '</div>' : '';
+      return '<div class="option-item has-thumb rb-trim ' + (on ? 'selected' : '') + '"' + (many ? '' : ' onclick="SFSW_trim(\'' + t.id + '\',\'fore\')"') + '>' +
         (t.photo ? '<div class="acc-thumb" onclick="event.stopPropagation();openLightbox(\'' + t.photo + '\',\'' + t.name + '\')"><img src="' + t.photo + '" alt="' + t.name + '" loading="lazy"></div>' : '') +
         '<div class="option-item-body"><span class="option-item-name">' + t.name + '</span>' + (t.desc ? '<span class="option-item-desc">' + t.desc + '</span>' : '') +
         '<div class="rb-trim-opts" onclick="event.stopPropagation()">' + spots + (sw ? '<div class="trim-color-row">' + sw + '</div><div class="trim-color-name">Color: ' + (col || '—') + '</div>' : '') + '</div></div>' +
-        '<span class="option-item-price">' + (n ? '+$' + n * t.adder : '+$' + t.adder + (split ? ' each' : '')) + '</span></div>';
+        '<span class="option-item-price">' + (n ? '+$' + n * t.adder : '+$' + t.adder + (many ? ' each' : '')) + '</span></div>';
     }).join('');
   }
   var _acc = window.renderAccessories;
   if (typeof _acc === 'function') window.renderAccessories = function () { var r = _acc.apply(this, arguments); renderTrims(); return r; };
+  var _seats2 = window.renderSeats;   // the ALPS Aluminum seat brings the 'below the reel seat' spot for the ALPS Trim Ring
+  if (typeof _seats2 === 'function') window.renderSeats = function () { var r = _seats2.apply(this, arguments); var had = S.trimLoc && S.trimLoc.seat; trimLoc(); syncTrimQty(); renderTrims(); if (had && !S.trimLoc.seat) updateAll(); return r; };
   var _grips2 = window.renderGrips;   // full grips can't have the split rings
   if (typeof _grips2 === 'function') window.renderGrips = function () { var r = _grips2.apply(this, arguments); var had = S.trimLoc && S.trimLoc.split; trimLoc(); syncTrimQty(); renderTrims(); if (had && !S.trimLoc.split) updateAll(); return r; };
   renderTrims();
