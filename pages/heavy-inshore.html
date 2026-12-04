@@ -1436,7 +1436,7 @@ function pickHookKeeper(id) {
   });
 }
 // where the hook keeper goes: on the trim band closest to the fore grip, or (split grips) closest to the butt grip
-const hookKeeperAt = () => isSplitGrip() && (S.hookKeeperAt === 'split' || S.wrapLoc === 'split') ? 'split' : 'main';
+const hookKeeperAt = () => isSplitGrip() && S.hookKeeperAt === 'split' ? 'split' : 'main';   // above the fore grip unless they pick the split
 function pickHookKeeperAt(at) { S.hookKeeperAt = at; renderAccessories(); updateAll(); }
 function pickHookKeeperColor(id, color) {
   requestAnimationFrame(() => {

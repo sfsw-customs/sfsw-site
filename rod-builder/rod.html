@@ -508,7 +508,7 @@ function photoTex(img, repeat) {
 const photoMat = (t, rough = 0.5) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22, envMapIntensity: 0.55 });
 const metal = (c, rough = 0.3) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.85, roughness: rough });
 function hookKeeper(x0, side, hex, type, sc, rough) {   // SFSW: hook keepers, foot toward the grip under the trim, keeper toward the tip
-  sc = sc || 1; const grp = new THREE.Group(), mat = metal(hex || '#c8ccd1', rough == null ? 0.28 : rough), R = t => blankR(t) + 0.022;
+  sc = sc || 1; const grp = new THREE.Group(), mat = metal(hex || '#c8ccd1', rough == null ? 0.28 : rough), R = t => blankR(t) + 0.007;
   const wire = (pts, r) => grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([dx, h, z]) => new THREE.Vector3(x0 + dx * sc, side * (R(x0 + dx * sc) + h * sc), z * sc))), 80, r * sc, 8, false), mat));
   if (type === 'basic') {   // one wire: a foot, an arch up, a foot
     wire([[0, 0, 0], [0.38, 0, 0], [0.46, 0.03, 0], [0.5, 0.13, 0], [0.54, 0.2, 0], [0.62, 0.22, 0], [0.7, 0.2, 0], [0.74, 0.13, 0], [0.78, 0.03, 0], [0.86, 0, 0], [1.24, 0, 0]], 0.02);
@@ -519,6 +519,7 @@ function hookKeeper(x0, side, hex, type, sc, rough) {   // SFSW: hook keepers, f
     wire([[0, 0, 0], [0.3, 0, 0], [0.4, 0.04, 0], [0.44, 0.12, 0], [0.42, 0.22, 0], [0.47, 0.3, 0], [0.56, 0.32, 0], [0.66, 0.27, 0], [1.0, 0.06, 0], [1.12, 0, 0], [1.4, 0, 0]], 0.022);
     wire([[0.44, 0.12, 0], [0.6, 0.1, 0], [0.9, 0.04, 0], [1.06, 0.005, 0]], 0.02);
   }
+  grp.userData.feet = (type === 'basic' ? [[0, 0.38], [0.86, 1.24]] : type === 'dropshot' ? [[0, 0.45]] : [[0, 0.3], [1.06, 1.4]]).map(([a, b]) => [x0 + a * sc, x0 + b * sc]);   // the feet, wrapped in thread
   return grp; }
 const rubber = () => new THREE.MeshStandardMaterial({ color: 0x232427, roughness: 0.85 });
 const blankR = x => { const r0 = st.type === 'conventional' ? 0.29 : st.type === 'baitcaster' ? 0.26 : 0.25, r1 = 0.04; return (st.rScale || 1) * (r0 + (r1 - r0) * Math.min(1, Math.max(0, x / st.len))); };   // SFSW: rScale sets the blank to the wrap's diameter
@@ -810,7 +811,8 @@ async function build() {
     if (sl0 > gap + 0.01) L.splitNote = `Shortened to fit the ${gap.toFixed(2)} in gap between the grips. Set the length in the designer to ${gap.toFixed(2)} in or less.`;
     if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] - 0.01, sp); putWrap('split', L.split[1] + 0.01 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
   if (window.__sfswHK && !GRIP) { const hk = window.__sfswHK, side = st.type === 'spinning' ? -1 : 1, x0 = hk.at === 'split' && L.split ? L.split[0] + 0.05 : L.wrap ? L.wrap[0] + 0.05 : null;   // SFSW: the hook keeper
-    if (x0 != null) g.add(tag(hookKeeper(x0, side, hk.col, hk.type, hk.sc, hk.rough), 's-wrap')); }
+    if (x0 != null) { const k = hookKeeper(x0, side, hk.col, hk.type, hk.sc, hk.rough), tm = new THREE.MeshStandardMaterial({ color: hk.thread || '#141414', roughness: 0.62, metalness: 0 }); g.add(tag(k, 's-wrap'));
+      for (const [a, b] of k.userData.feet) g.add(tag(sleeve(a - 0.03, b + 0.02, 0.024, tm), 's-wrap')); } }   // thread over each foot
   if (window.__sfswDecals && !GRIP) for (const d of window.__sfswDecals) {   // SFSW: decals, facing the viewer: above the main wrap, over the trim band wrap, or on the split
     const len = d.len; let x0 = null;
     if (d.at === 'trim') { if (L.wrap) x0 = (L.wrap[0] + L.wrap[1]) / 2 - len / 2; }
