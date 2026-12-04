@@ -91,14 +91,14 @@
         <div class="tbsub">${mode==='center'?'Center <small>(from the middle of the trim band out; each one after the center goes on both sides)</small>':'End bands <small>(from the outer edges of the trim band in)</small>'}</div>
         ${mode==='center'?`<div class="stripes" data-list="b">${T.bands.map((b,i)=>chip(b,i,'b')).join('')||'<span class="tblab">No center design yet.</span>'}</div>`
           :`<div class="stripes" data-list="e">${T.ends.map((b,i)=>chip(b,i,'e')).join('')||'<span class="tblab">No end bands yet.</span>'}</div>`}`;
-    const sum=()=>{ const el=host.querySelector('#tbsum'); if(!el) return; const t=tw(), n=counts(T,t);
+    const sum=()=>{ const el=host.querySelector('#tbsum'); if(!el) return; const t=tw(), n=counts(T,t); /* sfswGrow */ T.actMM=+(2*n.halfMM).toFixed(2); T.desMM=+(2*(n.dHalfMM+n.endsMM)).toFixed(2); if(T.userMM==null) T.userMM=T.mm||20; if(n.fill===0&&2*n.halfMM>(T.mm||20)+0.3){ T.mm=+(2*n.halfMM).toFixed(2); const mi=host.querySelector('#tbmm'); if(mi) mi.value=(T.mm/25.4).toFixed(2); } else if(T.userMM&&n.fill>0&&(T.mm||20)>T.userMM+0.3&&2*(n.dHalfMM+n.endsMM)<T.userMM){ T.mm=T.userMM; const mi=host.querySelector('#tbmm'); if(mi) mi.value=(T.mm/25.4).toFixed(2); }
       el.innerHTML=`Each trim band: <span class="tbn">${2*n.half}</span> threads = <b>${(2*n.halfMM).toFixed(1)} mm</b>`
         +` \u00b7 trim color <span class="tbn">${n.fill}</span> each side`+(n.dHalf?` \u00b7 center design <span class="tbn">${2*n.dHalf}</span>`:'')+(n.ends?` \u00b7 end bands <span class="tbn">${n.ends}</span> each edge`:'')
         +(n.fill===0&&(2*n.dHalfMM+2*n.endsMM)>(T.mm||20)+t/2?' (the design is wider than the width you set)':''); };
     const ch=()=>{ sum(); changed(); };
     const redo=()=>{ ui(host,T,changed,twFn); changed(); }, g=id=>host.querySelector('#'+id);
     sum(); host._tbsum=sum;
-    const mmIn=g('tbmm'); if(mmIn){ const qOf=()=>Math.max(1,Math.round((T.mm||20)/6.35)), setMM=v=>{ const q=Math.min(36,Math.max(1,Math.round(v*4))); T.mm=q*6.35; mmIn.value=(q/4).toFixed(2); ch(); };
+    const mmIn=g('tbmm'); if(mmIn){ const qOf=()=>Math.max(1,Math.round((T.mm||20)/6.35)), setMM=v=>{ const q=Math.min(36,Math.max(1,Math.round(v*4))); T.mm=q*6.35; T.userMM=T.mm; mmIn.value=(q/4).toFixed(2); ch(); };
       mmIn.addEventListener('change',e=>setMM(parseFloat(e.target.value)||0.75));
       host.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>setMM(qOf()/4 + (+x.dataset.mm)*0.25)); }
     const bc=g('tbbase'); if(bc) bc.addEventListener('input',e=>{ T.c=e.target.value; ch(); }); const nf=g('tbnofill'); if(nf) nf.onchange=e=>{ T.noFill=!e.target.checked; ch(); };
@@ -158,7 +158,7 @@
     :b.saw?{c:String(b.c||'#f0ede5'),t:1,saw:SAW.some(s=>s[0]===b.saw)&&(!center||/^(mid|ends)$/.test(b.saw))?b.saw:'mid',c2:String(b.c2||'#1a1a1a')}:{c:String(b.c||'#f0ede5'),t:Math.max(1,+b.t||1)};
   function clean(o){ if(!o||typeof o!=='object'||Array.isArray(o)) return {on:false,mm:20,c:BLUE,bands:[],ends:[]};
     const bands=(Array.isArray(o.bands)?o.bands:[]).filter(b=>b&&typeof b==='object'); while(bands[0]&&bands[0].fade) bands.shift();
-    return { on:o.on!==false, noFill:!!o.noFill, mm:Math.min(228.6,Math.max(2,+o.mm||20)), c:/^#[0-9a-f]{6}$/i.test(o.c||'')?o.c:BLUE, bands:bands.map((b,i)=>cb(b,i===0)),
+    return { actMM:+o.actMM||0, desMM:+o.desMM||0, userMM:+o.userMM||0, on:o.on!==false, noFill:!!o.noFill, mm:Math.min(228.6,Math.max(2,+o.mm||20)), c:/^#[0-9a-f]{6}$/i.test(o.c||'')?o.c:BLUE, bands:bands.map((b,i)=>cb(b,i===0)),
       ends:(Array.isArray(o.ends)?o.ends:[]).filter(b=>b&&typeof b==='object').map(b=>cb(b,false)) }; }
   window.WLTrim={has,width,at,ui,steps,clean,refresh,counts,blank:()=>({on:true,mm:20,c:BLUE,bands:[],ends:[]})};   // new designs start with a plain blue trim band
 })();

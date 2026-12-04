@@ -1234,7 +1234,8 @@
   var MIN_LEN = 3, lenBox;   // lenBox: the wrap length box (in the designer, or beside the abalone colors)
   function wrapLen() { return Math.min(MAX_LEN(), Math.max(MIN_LEN, +S.wrapLen || BASE_LEN())); }
   // the Trim Band wrap: its band length in quarter inches; 2 in included, +$10 each extra inch ($2.50 a quarter inch)
-  function tbLenQ() { var d = S.customDesign, t = d && d.setup && d.setup.trims; return Math.max(1, Math.round(((t && +t.mm) || 50.8) / 6.35)); }
+  function tbLenQ() { var d = S.customDesign, t = d && d.setup && d.setup.trims; if (t && +t.actMM) return Math.max(Math.round((+t.userMM || 50.8) / 6.35), Math.floor((+(t.desMM || 0) + 0.6) / 6.35), 1);   // the band's real length (threads past the set width make it longer); a part-filled quarter inch isn't charged
+    return Math.max(1, Math.round(((t && +t.mm) || 50.8) / 6.35)); }
   // the Trim Band wrap, counted per side (each one is mirrored on the other side): 2 saw blades and 4 fades included, +$5 each extra
   var TB_SAW = 2, TB_FADE = 4, TB_EACH = 5;
   function tbCount(t) { var o = { saw: 0, fade: 0 }; if (!t) return o; var b = t.bands || [], e = t.ends || [];
