@@ -913,10 +913,10 @@ const TRIM_RINGS = [
 ];
 
 const HOOK_KEEPERS = [
-  {id:"hk-basic", name:"Basic", adder:10, photo:"../preview/hook-keepers/basic.png", colors:['Black']},
+  {id:"hk-basic", name:"Basic", adder:10, photo:"../preview/hook-keepers/basic.png", colors:['Silver','Black','Gunmetal']},
   {id:"hk-dropshot", name:"Drop Shot", adder:10, photo:"../preview/hook-keepers/drop-shot.png", colors:['Silver','Black']},
   {id:"hook-keeper", name:"Deluxe", adder:15, photo:"../preview/hook-keepers/hook-keeper.png",
-    colors:['Black','Silver','Gunmetal','Titanium'], sizes:['Medium','Large']}
+    colors:['Black','Silver','Gunmetal','Titanium'], sizes:['Small','Large']}
 ];
 
 const GIMBAL_OPTIONS = [
@@ -991,8 +991,8 @@ const S = {
   gimbalId: null,             // one of GIMBAL_OPTIONS.id or null
   gimbalColor: {'alps-gimbal':'Silver', 'at-gimbal':'Black'}, // selected color per gimbal
   hookKeeperId: null,         // one of HOOK_KEEPERS.id or null
-  hookKeeperColor: {'hook-keeper':'Black', 'hk-dropshot':'Silver', 'hk-basic':'Black'}, // selected color
-  hookKeeperSize: 'Medium',   // Deluxe: Medium or Large
+  hookKeeperColor: {'hook-keeper':'Black', 'hk-dropshot':'Silver', 'hk-basic':'Silver'}, // selected color
+  hookKeeperSize: 'Small',   // Deluxe: Small or Large
   buttId: 'alps-rubber',
   buttColor: {'alps-aluminum-butt':'Gunmetal', 'alps-aluminum-rubber-butt':'Gunmetal', 'at-gimbal':'Black', 'alps-gimbal':'Silver', 'alps-tri-butt':'Blue', 'at-weighted-butt':'Blue'},
   buttRubberCover: false,
@@ -1663,7 +1663,7 @@ function renderAccessories() {
       <div class="option-item-body">
         <span class="option-item-name">${h.name}</span>
         ${h.colors ? `<div class="trim-color-row">${colorSwatches}</div><div class="trim-color-name">Color: ${selectedColor || '—'}</div>` : ''}
-        ${sel && h.sizes ? `<div class="hk-at" onclick="event.stopPropagation()"><span>Size</span>${h.sizes.map(z => `<button type="button" class="${(S.hookKeeperSize||'Medium')===z?'on':''}" onclick="S.hookKeeperSize='${z}';renderAccessories();updateAll()">${z}</button>`).join('')}</div>` : ''}
+        ${sel && h.sizes ? `<div class="hk-at" onclick="event.stopPropagation()"><span>Size</span>${h.sizes.map(z => `<button type="button" class="${(S.hookKeeperSize||'Small')===z?'on':''}" onclick="S.hookKeeperSize='${z}';renderAccessories();updateAll()">${z}</button>`).join('')}</div>` : ''}
         ${sel && isSplitGrip() ? `<div class="hk-at" onclick="event.stopPropagation()"><span>Placement</span><button type="button" class="${hookKeeperAt()==='main'?'on':''}" onclick="pickHookKeeperAt('main')">Above the fore grip</button><button type="button" class="${hookKeeperAt()==='split'?'on':''}" onclick="pickHookKeeperAt('split')">Split, by the butt grip</button></div>` : ''}
       </div>
       <span class="option-item-price">+$${h.adder}</span>
@@ -1679,7 +1679,7 @@ function accessoriesSummaryText() {
     const qty = S.trimRingQty[t.id] || 0;
     if (qty > 0) parts.push(`${qty}× ${t.name} (${S.trimRingColor[t.id]||'—'}) +$${qty * t.adder}`);
   });
-  const hk = hookKeeperItem(); if (hk) parts.push(`${hk.name} Hook Keeper (${hk.sizes ? (S.hookKeeperSize||'Medium') + ', ' : ''}${S.hookKeeperColor[hk.id]||'—'}${isSplitGrip() ? ', ' + (hookKeeperAt() === 'split' ? 'on the split' : 'above the fore grip') : ''}) +$${hk.adder}`);
+  const hk = hookKeeperItem(); if (hk) parts.push(`${hk.name} Hook Keeper (${hk.sizes ? (S.hookKeeperSize||'Small') + ', ' : ''}${S.hookKeeperColor[hk.id]||'—'}${isSplitGrip() ? ', ' + (hookKeeperAt() === 'split' ? 'on the split' : 'above the fore grip') : ''}) +$${hk.adder}`);
   return parts.length ? parts.join(' · ') : 'None';
 }
 

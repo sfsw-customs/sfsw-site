@@ -85,6 +85,7 @@
     '.rb-wphoto.rb-wph-full{height:150px;background-size:contain;background-color:#07090c}',
     '.rb-top .rb-wphoto{display:none}.rb-top.rb-wtop .rb-wphoto{display:block}',
     '.rb-rbar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;padding:8px;background:var(--c-dark2,#14181d);border:1px solid var(--c-border);border-radius:var(--radius)}.rb-rnd-slot .rb-rbar{display:flex;margin:0 0 10px}.rb-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d1117;transition:opacity .4s}.rb-load-out{opacity:0;pointer-events:none}.rb-load-in{display:flex;flex-direction:column;align-items:center;gap:10px;color:#e6e8eb;font-family:var(--font-body,inherit);text-align:center}.rb-load-in b{font-size:20px;letter-spacing:.02em}.rb-load-in span{font-size:14px;color:#8a94a3}.rb-load-sp{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--c-gold,#d4a73c);animation:rbspin .8s linear infinite;margin-bottom:6px}@keyframes rbspin{to{transform:rotate(360deg)}}html.rb-loading{overflow:hidden}.rb-fbr{flex-basis:100%;height:2px}.rb-fax{display:flex;flex:0 0 auto;gap:0;margin:0;border:1px solid var(--c-border);border-radius:8px;overflow:hidden}.rb-exs .rb-fax button{background:none;border:0;border-right:1px solid var(--c-border);border-radius:0;color:var(--c-muted);padding:8px 14px;font:600 14px var(--font-body,inherit);cursor:pointer}.rb-exs .rb-fax button:last-child{border-right:0}.rb-exs .rb-fax button.on{background:var(--c-gold);color:#111}.rb-fax small{font-size:12px;opacity:.85}.rb-rg-sz.rb-rg-sz2{margin-left:24px;display:flex;align-items:center;gap:10px}.rb-len.rb-len-off{filter:blur(2px);opacity:.45;pointer-events:none;user-select:none}',
+    '.dc-item{cursor:pointer}.dc-item.act{border-color:var(--c-gold)}.dc-s{background:none;border:1px solid var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-s.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}.dc-pick button.on{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.dc-pick-h{grid-column:1/-1;margin:0;color:var(--c-muted);font-size:13px}'+
     '.dc-box{display:flex;flex-direction:column;gap:10px;margin-top:10px}.dc-item{display:flex;gap:12px;padding:10px;border:1px solid var(--c-border);border-radius:var(--radius);background:rgba(255,255,255,.02)}.dc-th{width:84px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#3b3f45;border-radius:6px}.dc-th svg{width:76px;height:26px}.dc-th b{font-size:20px}.dc-main{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}.dc-hd{display:flex;justify-content:space-between;align-items:center}.dc-x{background:none;border:0;color:var(--c-muted);font-size:16px;cursor:pointer}.dc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dc-row>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);min-width:74px}.dc-row small{color:var(--c-muted)}.dc-c{width:24px;height:24px;border-radius:50%;border:2px solid #555;cursor:pointer}.dc-c.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.4)}.dc-row select,.dc-lines input,.dc-main textarea{background:#0f1318;color:inherit;border:1px solid var(--c-border);border-radius:6px;padding:7px 9px;font:inherit;max-width:100%}.dc-lines{display:flex;flex-direction:column;gap:6px}.dc-mini{align-self:flex-start;background:none;border:1px dashed var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-ph{max-width:120px;max-height:60px;border-radius:4px}.dc-add{align-self:flex-start;background:none;border:1px dashed var(--c-gold);color:var(--c-gold);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}.dc-add small{color:#e0b13a}.dc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.dc-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:#2f3338;border:1px solid var(--c-border);border-radius:8px;color:#f2f2f0;cursor:pointer;font-size:12px}.dc-pick button:hover{border-color:var(--c-gold)}.dc-pick svg{width:96px;height:32px}.dc-big{font-size:22px;line-height:32px}'+
     '.hk-at{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.hk-at span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c-gold);margin-right:4px}.hk-at button{background:none;border:1px solid var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.hk-at button.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+
     '.rb-gs{margin:-2px 0 10px;padding:12px 16px;border:1px solid var(--c-gold);border-top:0;border-radius:0 0 var(--radius) var(--radius);background:rgba(201,148,40,.05)}.rb-loc{margin:4px 0 16px;display:flex;flex-direction:column;gap:10px}.rb-loc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rb-loc-l{font:700 12px var(--font-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--c-gold);min-width:120px}.rb-seg{display:flex;border:1px solid var(--c-border);border-radius:8px;overflow:hidden}.rb-seg button{background:none;border:0;border-right:1px solid var(--c-border);color:var(--c-muted);padding:9px 18px;font:600 15px var(--font-body,inherit);cursor:pointer}.rb-seg button:last-child{border-right:0}.rb-seg button.on{background:var(--c-gold);color:#111}.rb-seg small{font-size:12px;color:#e0b13a}.rb-seg button.on small{color:#111}.rb-loc-n{color:var(--c-muted);font-size:13px}html.rb-loc-split .rb-len{display:none}',
@@ -365,7 +366,7 @@
   function dcList() { if (!Array.isArray(S.decals)) S.decals = []; return S.decals; }
   // one decal as a picture in its color (height px); returns a canvas
   function dcInk(d, hp) { var col = (DC_COL[d.c] || DC_COL.white)[1], c = document.createElement('canvas'), x = c.getContext('2d');
-    if (FISH[d.k]) { c.height = hp; c.width = Math.round(hp * 3); x.scale(hp / 80, hp / 80); x.fillStyle = col; x.fill(new Path2D(FISH[d.k][1]), 'evenodd'); return c; }
+    if (FISH[d.k]) { c.height = hp; c.width = Math.round(hp * 3); x.translate(c.width, 0); x.scale(-hp / 80, hp / 80);   /* head toward the tip */ x.fillStyle = col; x.fill(new Path2D(FISH[d.k][1]), 'evenodd'); return c; }
     if (d.k === 'text') { var ls = (d.lines || ['']).map(function (t) { return String(t || '').trim(); }).filter(Boolean); if (!ls.length) ls = ['Your text'];
       var lh = hp / ls.length, f = 'bold ' + Math.round(lh * 0.78) + 'px "Barlow Condensed", "Arial Narrow", Arial, sans-serif'; x.font = f;
       var w = Math.max.apply(null, ls.map(function (t) { return x.measureText(t).width; })); c.width = Math.ceil(w + 4); c.height = hp; x.font = f; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -380,14 +381,14 @@
   // the decals at each spot, side by side, as one picture for the 3D rod
   var dcCache = {};
   function dcStrips() { var L = dcList(); if (!L.length) return null; var PPI = 360, out = [], by = {};
-    L.forEach(function (d) { var at = d.at || 'above'; if (!dcPlaces().some(function (p) { return p[0] === at; })) at = 'above'; (by[at] = by[at] || []).push(d); });
+    L.forEach(function (d) { var at = d.at || 'above'; if (!dcPlaces().some(function (p) { return p[0] === at; })) at = 'above'; at += '|' + (d.side === 'bottom' ? 'bottom' : 'top'); (by[at] = by[at] || []).push(d); });
     Object.keys(by).forEach(function (at) { var key = at + '|' + JSON.stringify(by[at].map(function (d) { return [d.k, d.c, d.lines, d.img ? d.img.length + d.img.slice(-24) : 0, !!(d.__im && d.__im.complete)]; }));
       if (dcCache[at] && dcCache[at].key === key) { out.push(dcCache[at].v); return; }
       var hIn = 0.3, gap = Math.round(0.35 * PPI), inks = by[at].map(function (d) { return dcInk(d, Math.round((d.k === 'text' ? Math.min(0.34, 0.15 * Math.max(1, (d.lines || []).filter(Boolean).length)) : hIn) * PPI)); });
       var H = Math.max.apply(null, inks.map(function (c) { return c.height; })), W = inks.reduce(function (a, c) { return a + c.width; }, 0) + gap * (inks.length - 1);
       var cv = document.createElement('canvas'); cv.width = Math.max(1, W); cv.height = H; var x = cv.getContext('2d'), px = 0;
       inks.forEach(function (c) { x.drawImage(c, px, (H - c.height) / 2); px += c.width + gap; });
-      var v = { at: at, url: cv.toDataURL('image/png'), len: +(W / PPI).toFixed(3), h: +(H / PPI).toFixed(3) }; dcCache[at] = { key: key, v: v }; out.push(v); });
+      var v = { at: at.split('|')[0], side: at.split('|')[1], url: cv.toDataURL('image/png'), len: +(W / PPI).toFixed(3), h: +(H / PPI).toFixed(3) }; dcCache[at] = { key: key, v: v }; out.push(v); });
     return out; }
   // the Decals card: a list, a picker, color and placement for each
   var dcBox = (function () { var m = $('acc-decal-count'), g = m && m.closest('.acc-group'); if (!g) return null;
@@ -395,33 +396,39 @@
     var desc = g.querySelector('.acc-group-desc'); if (desc) desc.textContent = 'Each decal is +$5. Pick one of our fish, make your own text, or describe / upload what you want. White, black or gold.';
     var b = el('div', 'dc-box', ''); g.appendChild(b); return b; })();
   function dcThumb(k) { return '<svg viewBox="0 0 240 80"><path d="' + FISH[k][1] + '" fill="currentColor" fill-rule="evenodd"/></svg>'; }
-  function dcRender() { if (!dcBox) return; var L = dcList(), P = dcPlaces();
+  var dcAct = 0;   // the decal whose design the grid sets
+  function dcRender() { if (!dcBox) return; var L = dcList(), P = dcPlaces(); if (dcAct >= L.length) dcAct = L.length - 1; if (dcAct < 0) dcAct = 0;
     dcBox.innerHTML = L.map(function (d, i) {
       var body = d.k === 'text' ? '<div class="dc-lines">' + (d.lines && d.lines.length ? d.lines : ['']).map(function (t, j) { return '<input type="text" maxlength="30" data-i="' + i + '" data-l="' + j + '" value="' + String(t || '').replace(/"/g, '&quot;') + '" placeholder="Line ' + (j + 1) + '">'; }).join('') +
           ((d.lines || []).length < 3 ? '<button type="button" class="dc-mini" data-act="line" data-i="' + i + '">+ Add a line underneath</button>' : '') + '</div>'
         : d.k === 'other' ? '<textarea data-i="' + i + '" data-f="desc" rows="2" placeholder="Describe the decal you want">' + String(d.desc || '').replace(/</g, '&lt;') + '</textarea><label class="dc-mini dc-up">' + (d.img ? 'Change photo' : 'Upload a photo') + '<input type="file" accept="image/*" data-i="' + i + '" hidden></label>' + (d.img ? '<img class="dc-ph" src="' + d.img + '" alt="">' : '') : '';
-      return '<div class="dc-item"><div class="dc-th" style="color:' + (DC_COL[d.c] || DC_COL.white)[1] + '">' + (FISH[d.k] ? dcThumb(d.k) : d.k === 'text' ? '<b>Aa</b>' : '<b>?</b>') + '</div><div class="dc-main"><div class="dc-hd"><b>' + dcName(d) + '</b><button type="button" class="dc-x" data-act="del" data-i="' + i + '" aria-label="Remove">✕</button></div>' + body +
+      var seg = function (f, opts, cur) { return opts.map(function (o) { return '<button type="button" class="dc-s' + (cur === o[0] ? ' on' : '') + '" data-act="set" data-f="' + f + '" data-v="' + o[0] + '" data-i="' + i + '">' + o[1] + '</button>'; }).join(''); };
+      return '<div class="dc-item' + (i === dcAct ? ' act' : '') + '" data-act="pick" data-i="' + i + '"><div class="dc-th" style="color:' + (DC_COL[d.c] || DC_COL.white)[1] + '">' + (FISH[d.k] ? dcThumb(d.k) : d.k === 'text' ? '<b>Aa</b>' : '<b>?</b>') + '</div><div class="dc-main"><div class="dc-hd"><b>Decal ' + (i + 1) + ' · ' + dcName(d) + '</b><button type="button" class="dc-x" data-act="del" data-i="' + i + '" aria-label="Remove">✕</button></div>' + body +
         '<div class="dc-row"><span>Color</span>' + Object.keys(DC_COL).map(function (c) { return '<button type="button" class="dc-c' + (d.c === c ? ' on' : '') + '" data-act="col" data-c="' + c + '" data-i="' + i + '" title="' + DC_COL[c][0] + '" style="background:' + DC_COL[c][1] + '"></button>'; }).join('') + '<small>' + (DC_COL[d.c] || DC_COL.white)[0] + '</small></div>' +
-        '<div class="dc-row"><span>Placement</span><select data-i="' + i + '" data-f="at">' + P.map(function (p) { return '<option value="' + p[0] + '"' + ((d.at || 'above') === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div></div></div>'; }).join('') +
-      '<button type="button" class="dc-add" data-act="open">+ Add a decal' + (L.length ? '' : '') + ' <small>+$5</small></button>' +
-      '<div class="dc-pick" hidden>' + Object.keys(FISH).map(function (k) { return '<button type="button" data-act="add" data-k="' + k + '">' + dcThumb(k) + '<span>' + FISH[k][0] + '</span></button>'; }).join('') +
-      '<button type="button" data-act="add" data-k="text"><b class="dc-big">Aa</b><span>Custom text</span></button><button type="button" data-act="add" data-k="other"><b class="dc-big">?</b><span>Other · describe or upload</span></button></div>';
+        '<div class="dc-row"><span>Placement</span><select data-i="' + i + '" data-f="at">' + P.map(function (p) { return '<option value="' + p[0] + '"' + ((d.at || 'above') === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="dc-row"><span>Side</span>' + seg('side', [['top', 'Top of the blank'], ['bottom', 'Bottom of the blank']], d.side || 'top') + '</div></div></div>' +
+        (i === dcAct ? '<div class="dc-pick"><p class="dc-pick-h">Tap to try a design on Decal ' + (i + 1) + '</p>' + Object.keys(FISH).map(function (k) { return '<button type="button" class="' + (d.k === k ? 'on' : '') + '" data-act="kind" data-k="' + k + '">' + dcThumb(k) + '<span>' + FISH[k][0] + '</span></button>'; }).join('') +
+          '<button type="button" class="' + (d.k === 'text' ? 'on' : '') + '" data-act="kind" data-k="text"><b class="dc-big">Aa</b><span>Custom text</span></button><button type="button" class="' + (d.k === 'other' ? 'on' : '') + '" data-act="kind" data-k="other"><b class="dc-big">?</b><span>Other · describe or upload</span></button></div>' : ''); }).join('') +
+      '<button type="button" class="dc-add" data-act="add">+ Add a decal <small>+$5</small></button>';
   }
   function dcChanged(full) { var L = dcList(); S.decalExtras = L.length; if (full) dcRender(); try { call('renderAccessories'); } catch (e) {} updateAll(); }
-  if (dcBox) { dcBox.addEventListener('click', function (e) { var t = e.target.closest('[data-act]'); if (!t) return; var L = dcList(), i = +t.dataset.i, a = t.dataset.act;
-      if (a === 'open') { var pk = dcBox.querySelector('.dc-pick'); pk.hidden = !pk.hidden; return; }
-      if (a === 'add') { var d = { k: t.dataset.k, c: 'white', at: 'above' }; if (d.k === 'text') d.lines = ['']; L.push(d); dcView('above'); dcChanged(true); return; }
-      if (a === 'del') { L.splice(i, 1); dcChanged(true); return; }
+  if (dcBox) { dcBox.addEventListener('click', function (e) { var t = e.target.closest('[data-act]'); if (!t) return; if (t.dataset.act === 'pick' && e.target.closest('input,textarea,select,label,button')) return;
+      var L = dcList(), i = +t.dataset.i, a = t.dataset.act;
+      if (a === 'pick') { if (dcAct !== i) { dcAct = i; dcRender(); } dcView(L[i]); return; }
+      if (a === 'add') { L.push({ k: 'snook', c: 'white', at: 'above', side: 'top' }); dcAct = L.length - 1; dcView(L[dcAct]); dcChanged(true); return; }   // only this button adds a decal
+      if (a === 'kind') { var d = L[dcAct]; if (!d) return; d.k = t.dataset.k; if (d.k === 'text' && !d.lines) d.lines = ['']; dcView(d); dcChanged(true); return; }   // try designs on the decal
+      if (a === 'del') { L.splice(i, 1); if (dcAct >= L.length) dcAct = L.length - 1; dcChanged(true); return; }
       if (a === 'col') { L[i].c = t.dataset.c; dcChanged(true); return; }
+      if (a === 'set') { L[i][t.dataset.f] = t.dataset.v; dcAct = i; dcView(L[i]); dcChanged(true); return; }
       if (a === 'line') { (L[i].lines = L[i].lines || ['']).push(''); dcRender(); var ins = dcBox.querySelectorAll('input[data-i="' + i + '"]'); if (ins.length) ins[ins.length - 1].focus(); } });
     dcBox.addEventListener('input', function (e) { var t = e.target, L = dcList(), i = +t.dataset.i; if (!L[i]) return;
       if (t.dataset.l != null) { L[i].lines[+t.dataset.l] = t.value; dcChanged(false); } else if (t.dataset.f === 'desc') { L[i].desc = t.value; dcChanged(false); } });
     dcBox.addEventListener('change', function (e) { var t = e.target, L = dcList(), i = +t.dataset.i; if (!L[i]) return;
-      if (t.dataset.f === 'at') { L[i].at = t.value; dcChanged(false); dcView(L[i].at); return; }
+      if (t.dataset.f === 'at') { L[i].at = t.value; dcChanged(false); dcView(L[i]); return; }
       if (t.type === 'file' && t.files && t.files[0]) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); L[i].img = c.toDataURL('image/png'); L[i].__im = null; dcImgs(); dcChanged(true); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); } }); }
   function dcImgs() { dcList().forEach(function (d) { if (d.k === 'other' && d.img && !d.__im) { var im = new Image(); im.onload = function () { dcCache = {}; sync(); }; im.src = d.img; Object.defineProperty(d, '__im', { value: im, enumerable: false, writable: true, configurable: true }); } }); }
-  function dcView(at) { lastView = null; view(/^split/.test(at) ? 'splitwrap' : 'decals'); }
+  function dcView(d) { if (!d) return; var bot = d.side === 'bottom'; lastView = null; view(/^split/.test(d.at || '') ? (bot ? 'splitbot' : 'splittop') : (bot ? 'decalsbot' : 'decalstop')); }
   dcImgs(); dcRender();
   var cur = 0, reached = 0;
   // the site menu only counts when it really stays pinned to the top of the window while the page scrolls
@@ -496,8 +503,8 @@
 
   // the camera follows what is being picked
   panels.addEventListener('click', function (e) {
-    var body = e.target.closest('.cfg-section-body'), card = e.target.closest('.rb-acc');
-    var v = card ? ({ heatshrink: 'handle', trim: 'handle', hookkeeper: 'handle', decals: 'decals' })[card.dataset.rb] : body && VIEW_OF[body.id];
+    var body = e.target.closest('.cfg-section-body'), card = e.target.closest('.rb-acc'); if (card && card.dataset.rb === 'decals') return;   // the decals pick their own view (top or bottom, main or split)
+    var v = card ? ({ heatshrink: 'handle', trim: 'handle', hookkeeper: 'handle', decals: null })[card.dataset.rb] : body && VIEW_OF[body.id];
     var at = cur; if (v) setTimeout(function () { if (cur === at) view(v); }, 60);   // skip it if the customer already moved to another tab
   }, true);
 
@@ -609,7 +616,7 @@
     p.splitPair = !!(p.splitOn && splitTB() && S.splitPair);
     p.decals = dcStrips();   // the decals, one picture per spot
     var HKC = { Black: ['#1c1c1e', 0.35], Silver: ['#d6d9dd', 0.18], Gunmetal: ['#55575b', 0.42], Titanium: ['#e4e6e9', 0.08] }, hkc = HKC[(S.hookKeeperColor || {})[S.hookKeeperId]] || HKC.Silver;   // titanium: polished silver; gunmetal: a satin dark grey
-    p.hk = S.hookKeeperId ? { at: call('hookKeeperAt') || 'main', col: hkc[0], rough: hkc[1], type: S.hookKeeperId === 'hk-basic' ? 'basic' : S.hookKeeperId === 'hk-dropshot' ? 'dropshot' : 'deluxe', sc: S.hookKeeperId === 'hook-keeper' && S.hookKeeperSize === 'Large' ? 1.25 : 1 } : null;   // the hook keeper on the 3D rod
+    p.hk = S.hookKeeperId ? { at: call('hookKeeperAt') || 'main', col: hkc[0], rough: hkc[1], type: S.hookKeeperId === 'hk-basic' ? 'basic' : S.hookKeeperId === 'hk-dropshot' ? 'dropshot' : 'deluxe', sc: S.hookKeeperId === 'hk-basic' ? 0.42 : S.hookKeeperId === 'hk-dropshot' ? 0.6 : S.hookKeeperSize === 'Large' ? 0.76 : 0.6 } /* real sizes: basic is tiny; deluxe small / large */ : null;   // the hook keeper on the 3D rod
     p.gw = S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
       : { under: false, underC: '#1a1a1a', footC: '#1a1a1a', bands: [], trims: [{ c: '#dabd66', t: 3 }] };   // black foot wraps with gold trim bands (9130 Metallic Gold) until a guide wrap is picked (wrap examples don't change them)
     return { p: p, notes: notes };
@@ -1581,7 +1588,7 @@
     if (it.lines && slotDiff() && S.splitDesign) { var sd = S.splitDesign, sw0 = (val('ROD_WRAPS') || []).find(function (x) { return x.id === sd.wrapId; }) || {};
       it.lines.push({ label: 'Split Wrap', value: (sw0.name || sd.wrapId) + (sd.wrapMode === 'random' ? " (Builder's Choice)" : sd.customDesign && sd.customDesign.summary ? ' · ' + sd.customDesign.summary : '') + (sd.customDesign && sd.customDesign.colors ? ' · ' + sd.customDesign.colors.map(function (c) { return c.name; }).join(', ') : '') + '  +$' + slotFee() }); }
     if (it.lines && dcList().length) { var PL = {}; dcPlaces().forEach(function (q) { PL[q[0]] = q[1]; });
-      it.lines.push({ label: 'Decals', value: dcList().map(function (d) { return dcName(d) + (d.k === 'text' ? ' "' + (d.lines || []).filter(Boolean).join(' / ') + '"' : d.k === 'other' ? (d.desc ? ': ' + d.desc : '') + (d.img ? ' (photo attached)' : '') : '') + ' (' + (DC_COL[d.c] || DC_COL.white)[0] + ', ' + (PL[d.at || 'above'] || 'Above the main wrap') + ')'; }).join('; ') + '  +$' + dcList().length * 5 }); }
+      it.lines.push({ label: 'Decals', value: dcList().map(function (d) { return dcName(d) + (d.k === 'text' ? ' "' + (d.lines || []).filter(Boolean).join(' / ') + '"' : d.k === 'other' ? (d.desc ? ': ' + d.desc : '') + (d.img ? ' (photo attached)' : '') : '') + ' (' + (DC_COL[d.c] || DC_COL.white)[0] + ', ' + (PL[d.at || 'above'] || 'Above the main wrap') + ', ' + (d.side === 'bottom' ? 'bottom' : 'top') + ' of the blank)'; }).join('; ') + '  +$' + dcList().length * 5 }); }
     if (it.lines && splitTB()) it.lines.push({ label: 'Trim Band on Split', value: S.splitPair ? 'One on each side of the grips  +$25' : 'One in the center' });
     if (it.lines && crossTrimFee()) it.lines.push({ label: 'Cross Wrap Trims', value: crossTrimThreads() + ' thread' + (crossTrimThreads() === 1 ? '' : 's') + '  +$' + crossTrimFee() });
     if (it.lines && crossSizeFee()) it.lines.push({ label: 'Cross Wrap Pattern Size', value: (+S.customDesign.setup.sizePct || 0) + '%  +$' + crossSizeFee() });

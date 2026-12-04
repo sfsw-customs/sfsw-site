@@ -818,7 +818,8 @@ async function build() {
     else x0 = (L.wrap ? L.wrap[1] : L.handle1 + 4) + 0.5;
     if (x0 == null) continue;
     const r = blankR(x0 + len / 2) + 0.02, ppi = d.img.width / len, H = Math.max(8, Math.round(2 * Math.PI * r * ppi)), c = document.createElement('canvas'); c.width = d.img.width; c.height = H;
-    const cx = c.getContext('2d'), hp = d.h * ppi; cx.save(); cx.translate(0, H * 0.75); cx.scale(1, -1); cx.drawImage(d.img, 0, -hp / 2, c.width, hp); cx.restore();
+    const cx = c.getContext('2d'), hp = d.h * ppi, cy = d.side === 'bottom' ? H * 0.5 : H;   // top of the blank (v 0, the seam) or the bottom (v 0.5)
+    for (const yy of (d.side === 'bottom' ? [cy] : [0, H])) { cx.save(); cx.translate(0, yy); cx.scale(1, -1); cx.drawImage(d.img, 0, -hp / 2, c.width, hp); cx.restore(); }
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     g.add(tag(sleeve(x0, x0 + len, 0.02, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.35, metalness: 0, toneMapped: false, depthWrite: false })), 's-wrap')); }
   // guides and their wraps from the Guide Wrap Designer
@@ -1385,7 +1386,7 @@ function buttCap(g, img) {
 // ---------- camera ----------
 let camSet = false, anim = null, curView = 'handle';
 function viewSpan(v) { return { all: [GRIP ? L.buttStart - 0.3 : 0, RL()], butt: [L.buttStart - 0.6, L.butt + 3], handle: [0, L.handle1 + 1], wrap: [L.wrap[0] - 0.45, L.wrap[1] + 0.8],
-  trim: [L.wrap[0] - 0.9, L.wrap[0] + 1.5], splitwrap: L.split ? [L.split[0] - 1.2, L.split[1] + 1.2] : [0, L.handle1 + 1], both: [L.split ? L.split[0] - 0.6 : 0, L.wrap ? L.wrap[1] + 0.8 : L.handle1 + 6], decals: [L.wrap ? L.wrap[0] - 0.4 : L.handle1, (L.wrap ? L.wrap[1] : L.handle1 + 4) + 4.5], guides: [L.guides - 3, L.guides + 14], tip: [st.len - 14, st.len + 0.6] }[v]; }
+  trim: [L.wrap[0] - 0.9, L.wrap[0] + 1.5], splitwrap: L.split ? [L.split[0] - 1.2, L.split[1] + 1.2] : [0, L.handle1 + 1], both: [L.split ? L.split[0] - 0.6 : 0, L.wrap ? L.wrap[1] + 0.8 : L.handle1 + 6], decals: [L.wrap ? L.wrap[0] - 0.4 : L.handle1, (L.wrap ? L.wrap[1] : L.handle1 + 4) + 4.5], decalstop: [L.wrap ? L.wrap[0] - 0.4 : L.handle1, (L.wrap ? L.wrap[1] : L.handle1 + 4) + 4.5], decalsbot: [L.wrap ? L.wrap[0] - 0.4 : L.handle1, (L.wrap ? L.wrap[1] : L.handle1 + 4) + 4.5], splittop: L.split ? [L.split[0] - 1.2, L.split[1] + 1.2] : [0, L.handle1 + 1], splitbot: L.split ? [L.split[0] - 1.2, L.split[1] + 1.2] : [0, L.handle1 + 1], guides: [L.guides - 3, L.guides + 14], tip: [st.len - 14, st.len + 0.6] }[v]; }
 function goView(v, now) {
   curView = v; [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   const span = viewSpan(v === 'grips' ? 'handle' : v), off = -RL() / 2,   /* SFSW: grips = a closer look at the handle */ asp = camera.aspect || 1.5, fovT = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -1393,7 +1394,7 @@ function goView(v, now) {
   const dist = v === 'wrap' ? Math.max(2.2, Math.max(w, 6) / 2 / (fovT * asp)) : Math.max(2.2, (w * (v === 'all' ? 0.42 : v === 'handle' ? 0.62 : v === 'grips' ? 0.4 : v === 'splitwrap' ? 0.55 : v === 'both' ? 0.44 : 0.5)) / (fovT * Math.min(asp, 2.4)));
   const target = new THREE.Vector3(cx, v === 'guides' || v === 'tip' ? 0.45 * (st.type === 'spinning' ? -1 : 1) : 0.1, 0);
   // every view looks at the rod straight from the side, a little from above, so the rod lies level across the screen
-  const dir = { all: [0, 0.16, 1], butt: [0, 0.22, 1], handle: [0, 0.22, 1], grips: [0, 0.3, 1], splitwrap: [0, 0.24, 1], both: [0, 0.2, 1], decals: [0, 0.18, 1], wrap: [0, 1, 0.02], wrapside: [0, 0.24, 1], trim: [0, 0.26, 1], guides: [0, 0.2, 1], tip: [0, 0.2, 1] }[v];
+  const dir = { all: [0, 0.16, 1], butt: [0, 0.22, 1], handle: [0, 0.22, 1], grips: [0, 0.3, 1], splitwrap: [0, 0.24, 1], both: [0, 0.2, 1], decals: [0, 0.18, 1], decalstop: [0, 1, 0.35], decalsbot: [0, -1, 0.35], splittop: [0, 1, 0.35], splitbot: [0, -1, 0.35], wrap: [0, 1, 0.02], wrapside: [0, 0.24, 1], trim: [0, 0.26, 1], guides: [0, 0.2, 1], tip: [0, 0.2, 1] }[v];
   rod.rotation.x = 0;   // undo any spin, so the rod is upright again
   const pos = target.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));
   $('along').value = Math.round((cx - off) / RL() * 1000);
@@ -2074,7 +2075,7 @@ const sfswBoot = (async () => {
     ['finish', 'blank', 'mat', 'style', 'eva', 'shrink', 'lockOn', 'lockCol', 'chkFore', 'chkSplit', 'checkType', 'mainOn', 'splitOn', 'gButt', 'gRear', 'gFore', 'seatAt', 'gripSpan'].forEach(k => { if (p[k] !== undefined && p[k] !== null) st[k] = p[k]; });
     window.__sfswSplitPair = !!p.splitPair;
     window.__sfswHK = p.hk || null;   // SFSW: the hook keeper and where it goes
-    { const dk = JSON.stringify((p.decals || []).map(d => [d.at, d.url.length, d.url.slice(-40), d.len]));   // SFSW: the decal pictures, loaded before the rod is drawn
+    { const dk = JSON.stringify((p.decals || []).map(d => [d.at, d.side, d.url.length, d.url.slice(-40), d.len]));   // SFSW: the decal pictures, loaded before the rod is drawn
       if (dk !== last.dk) { last.dk = dk; window.__sfswDecals = (await Promise.all((p.decals || []).map(d => new Promise(res => { const im = new Image(); im.onload = () => res(Object.assign({}, d, { img: im })); im.onerror = () => res(null); im.src = d.url; })))).filter(Boolean); } }   // SFSW: a Trim Band on each side of the split
     if (!SHRINK[st.shrink]) st.shrink = 'none';
     if (st.shrink !== 'none' && p.shrinkCol && SHRINK[st.shrink].colors[p.shrinkCol]) st.shrinkCol[st.shrink] = p.shrinkCol;
