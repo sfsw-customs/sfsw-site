@@ -903,11 +903,17 @@
     { name: 'Black-Out Silver', open: 0.4, trim: '862 Black', stripes: [['862 Black', 3], ['9860 Metallic Silver', 1], ['862 Black', 1], ['9860 Metallic Silver', 1], ['841 Iron Ore', 4], ['9860 Metallic Silver', 2]] }];
   // Preset 1-5 (not the photo examples, so no one gets a wrap that's already on someone else's rod); the customizer opens on Preset 1
   // every Chevron Wrap (2 / 4 / 8 / 16 axis): Preset 1-3 are the Chevron 4 Axis examples (counts scaled to the axis count; example 3 has its chevron pattern between)
-  (function () { var ex = (PRESET['Chevron — 4 Axis'] || {}).recs || [], L = [0, 1, 2].map(function (i) { var r = ex[i]; return r && r.stripes ? { trim: r.trim, stripes: r.stripes, inner: r.inner, chevTo: r.chevTo, exact: true, ax: 4 } : BASE_PRESETS[i]; }).concat([BASE_PRESETS[3], BASE_PRESETS[4]]);
-    ['Chevron — 2 Axis', 'Chevron — 4 Axis', 'Chevron — 8 Axis', 'Chevron — 16 Axis'].forEach(function (n) { CUSTOM_PRESETS[n] = L; }); })();
+  // Chevron 2 Axis: Preset 1-2 are its own Examples 1-2; every chevron's Preset 4-5 are the redfish/copper and black-out looks with more thread (about as much as the examples)
+  (function () { var ex = (PRESET['Chevron — 4 Axis'] || {}).recs || [], ex2 = (PRESET['Chevron — 2 Axis'] || {}).recs || [];
+    var of = function (r, ax) { return r && r.stripes ? { trim: r.trim, stripes: r.stripes, inner: r.inner, chevTo: r.chevTo, exact: true, ax: ax } : null; };
+    var more = [3, 4].map(function (i) { var b = BASE_PRESETS[i]; return { trim: b.trim, exact: true, stripes: b.stripes.map(function (x) { return [x[0], Math.max(1, Math.round(x[1] * 2.3))]; }) }; });
+    var L4 = [0, 1, 2].map(function (i) { return of(ex[i], 4) || BASE_PRESETS[i]; }).concat(more);
+    var L2 = [of(ex2[0], 2) || L4[0], of(ex2[1], 2) || L4[1], L4[2]].concat(more);
+    CUSTOM_PRESETS['Chevron — 2 Axis'] = L2;
+    ['Chevron — 4 Axis', 'Chevron — 8 Axis', 'Chevron — 16 Axis'].forEach(function (n) { CUSTOM_PRESETS[n] = L4; }); })();
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
-    return L.slice(0, 5).map(function (x, i) { return { name: 'Preset ' + (i + 1), trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: x.inner, ax: x.ax }; });
+    return L.slice(0, 5).map(function (x, i) { return { name: 'Preset ' + (i + 1), trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: x.inner, ax: x.ax, chevTo: x.chevTo }; });
   }
   function presetBox(dd) {
     var tb = dd.getElementById('threadsBox'); if (!tb || dd.getElementById('sfswPresets')) return;
