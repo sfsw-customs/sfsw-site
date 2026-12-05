@@ -358,7 +358,7 @@
     [].forEach.call(gsBox.querySelectorAll('[data-g="fore"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsFore()); var sm = x.querySelector('small'); if (sm) sm.style.display = gsEva() ? 'none' : ''; });
     var fn = gsBox.querySelectorAll('.rb-loc-n')[1]; if (fn) fn.textContent = gsEva() ? 'all lengths included' : '2 and 2.5 in included'; }
   // ── Decals: SFSW's own fish silhouettes, custom text, or "other" (describe it / upload a photo); white, black or gold; shown on the 3D rod ──
-  var FISH = { 'snook-line': ['Snook'], snook: ['Snook Silhouette'], tarpon: ['Tarpon'], mahi: ['Mahi'], 'mahi-jump': ['Jumping Mahi'], tuna: ['Yellowfin Tuna'], kingfish: ['Kingfish'], wahoo: ['Wahoo'], snapper: ['Snapper'], grouper: ['Grouper'] };   // Brett's decals (licensed), white masks in preview/decals, head left
+  var FISH = { 'snook-line': ['Snook'], snook: ['Snook Silhouette'], tarpon: ['Tarpon'], mahi: ['Mahi'], 'mahi-jump': ['Jumping Mahi'], tuna: ['Yellowfin Tuna'], kingfish: ['Kingfish'], wahoo: ['Wahoo'], snapper: ['Snapper'], 'snapper-red': ['Snapper Silhouette'], grouper: ['Grouper'] };   // Brett's decals (licensed), white masks in preview/decals, all facing right (toward the tip)
   var DIMG = {}; Object.keys(FISH).forEach(function (k) { FISH[k][1] = '../preview/decals/' + k + '.png'; var im = new Image(); im.onload = function () { dcCache = {}; try { sync(); } catch (e) {} }; im.src = FISH[k][1]; DIMG[k] = im; });
   var DC_COL = { white: ['White', '#f2f2f0'], black: ['Black', '#141414'], gold: ['Gold', '#c9a227'] };
   function dcPlaces() { var a = [['above', 'Above the main wrap']]; if (S.wrapId === 'trim-band' && wrapLoc() !== 'split') a.push(['trim', 'Over the trim band wrap']);
@@ -368,8 +368,7 @@
   // one decal as a picture in its color (height px); returns a canvas
   function dcInk(d, hp) { var col = (DC_COL[d.c] || DC_COL.white)[1], c = document.createElement('canvas'), x = c.getContext('2d');
     if (FISH[d.k]) { var fi = DIMG[d.k]; c.height = hp; if (!fi || !fi.complete || !fi.naturalWidth) { c.width = hp * 3; return c; }
-      c.width = Math.round(fi.naturalWidth * hp / fi.naturalHeight); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(fi, 0, 0, c.width, hp);   /* head toward the tip */
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, hp); return c; }
+      c.width = Math.round(fi.naturalWidth * hp / fi.naturalHeight); x.drawImage(fi, 0, 0, c.width, hp);   /* the art already faces the tip */ x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, hp); return c; }
     if (d.k === 'text') { var ls = (d.lines || ['']).map(function (t) { return String(t || '').trim(); }).filter(Boolean); if (!ls.length) ls = ['Your text'];
       var lh = hp / ls.length, f = 'bold ' + Math.round(lh * 0.78) + 'px "Barlow Condensed", "Arial Narrow", Arial, sans-serif'; x.font = f;
       var w = Math.max.apply(null, ls.map(function (t) { return x.measureText(t).width; })); c.width = Math.ceil(w + 4); c.height = hp; x.font = f; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -387,7 +386,7 @@
     L.forEach(function (d) { var at = d.at || 'above'; if (!dcPlaces().some(function (p) { return p[0] === at; })) at = 'above'; at += '|' + (d.side === 'bottom' ? 'bottom' : 'top'); (by[at] = by[at] || []).push(d); });
     Object.keys(by).forEach(function (at) { var key = at + '|' + JSON.stringify(by[at].map(function (d) { return [d.k, d.c, d.lines, d.img ? d.img.length + d.img.slice(-24) : 0, !!(d.__im && d.__im.complete)]; }));
       if (dcCache[at] && dcCache[at].key === key) { out.push(dcCache[at].v); return; }
-      var hIn = 0.3, gap = Math.round(0.35 * PPI), inks = by[at].map(function (d) { return dcInk(d, Math.round((d.k === 'text' ? Math.min(0.34, 0.15 * Math.max(1, (d.lines || []).filter(Boolean).length)) : hIn) * PPI)); });
+      var hIn = 0.3, gap = Math.round(0.35 * PPI), inks = by[at].map(function (d) { var fi = FISH[d.k] && DIMG[d.k], asp = fi && fi.naturalWidth ? fi.naturalWidth / fi.naturalHeight : 3; return dcInk(d, Math.round((FISH[d.k] ? Math.min(0.6, Math.max(0.3, 1.05 / asp)) : d.k === 'text' ? Math.min(0.34, 0.15 * Math.max(1, (d.lines || []).filter(Boolean).length)) : hIn) * PPI)); });
       var H = Math.max.apply(null, inks.map(function (c) { return c.height; })), W = inks.reduce(function (a, c) { return a + c.width; }, 0) + gap * (inks.length - 1);
       var cv = document.createElement('canvas'); cv.width = Math.max(1, W); cv.height = H; var x = cv.getContext('2d'), px = 0;
       inks.forEach(function (c) { x.drawImage(c, px, (H - c.height) / 2); px += c.width + gap; });
