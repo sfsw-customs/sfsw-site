@@ -1153,7 +1153,7 @@ const tipUpgradeFee    = () => tipUpgradeActive() ? TIP_UPGRADE_FEES[S.tipUpgrad
 const tipUpgradeLabel  = () => S.tipUpgrade === 'sic' ? 'SiC tip upgrade' : S.tipUpgrade === 'torzite' ? 'Titanium Torzite tip upgrade' : S.tipUpgrade === 'titaniumSic' ? 'Titanium SiC tip upgrade' : S.tipUpgrade === 'titTorzite' ? 'Titanium Torzite tip upgrade' : '';
 
 // ── Accessories helpers ──
-const decalAdder     = () => Math.max(0, S.decalExtras) * DECAL_EXTRA_FEE;
+const decalAdder     = () => { const n = Math.max(0, S.decalExtras || 0); return n ? 5 + 10 * (n - 1) : 0; };   // first decal +$5, each more +$10
 const heatShrinkItem = () => HEATSHRINK_OPTIONS.find(o => o.id === S.heatShrinkId) || null;
 const heatShrinkAdder= () => heatShrinkItem() ? heatShrinkItem().adder : 0;
 const trimAdder      = () => TRIM_RINGS.reduce((sum,t) => sum + (S.trimRingQty[t.id]||0) * t.adder, 0);
@@ -1432,6 +1432,8 @@ function renderButt() {
 function pickHookKeeper(id) {
   requestAnimationFrame(() => {
   S.hookKeeperId = (S.hookKeeperId === id) ? null : id;
+  const hk = HOOK_KEEPERS.find(h => h.id === id); S.hookKeeperColor = S.hookKeeperColor || {};
+  if (hk && hk.colors && !hk.colors.includes(S.hookKeeperColor[id])) S.hookKeeperColor[id] = hk.colors[0];   // always a color picked
   renderAccessories(); updateAll();
   });
 }
@@ -1673,7 +1675,7 @@ function renderAccessories() {
 
 function accessoriesSummaryText() {
   const parts = [];
-  if (S.decalExtras > 0) parts.push(`${S.decalExtras} extra decal${S.decalExtras>1?'s':''} +$${decalAdder()}`);
+  if (S.decalExtras > 0) parts.push(`${S.decalExtras} decal${S.decalExtras>1?'s':''} +$${decalAdder()}`);
   const hs = heatShrinkItem(); if (hs) parts.push(`${hs.name} +$${hs.adder}`);
   TRIM_RINGS.forEach(t => {
     const qty = S.trimRingQty[t.id] || 0;
