@@ -358,7 +358,7 @@
     [].forEach.call(gsBox.querySelectorAll('[data-g="fore"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsFore()); var sm = x.querySelector('small'); if (sm) sm.style.display = gsEva() ? 'none' : ''; });
     var fn = gsBox.querySelectorAll('.rb-loc-n')[1]; if (fn) fn.textContent = gsEva() ? 'all lengths included' : '2 and 2.5 in included'; }
   // ── Decals: SFSW's own fish silhouettes, custom text, or "other" (describe it / upload a photo); white, black or gold; shown on the 3D rod ──
-  var FISH = { 'snook-line': ['Snook'], snook: ['Snook Silhouette'], tarpon: ['Tarpon'], mahi: ['Mahi'], tuna: ['Yellowfin Tuna'], kingfish: ['Kingfish'], wahoo: ['Wahoo'] };   // Brett's decals (licensed), white masks in preview/decals, head left
+  var FISH = { 'snook-line': ['Snook'], snook: ['Snook Silhouette'], tarpon: ['Tarpon'], mahi: ['Mahi'], 'mahi-jump': ['Jumping Mahi'], tuna: ['Yellowfin Tuna'], kingfish: ['Kingfish'], wahoo: ['Wahoo'], snapper: ['Snapper'], grouper: ['Grouper'] };   // Brett's decals (licensed), white masks in preview/decals, head left
   var DIMG = {}; Object.keys(FISH).forEach(function (k) { FISH[k][1] = '../preview/decals/' + k + '.png'; var im = new Image(); im.onload = function () { dcCache = {}; try { sync(); } catch (e) {} }; im.src = FISH[k][1]; DIMG[k] = im; });
   var DC_COL = { white: ['White', '#f2f2f0'], black: ['Black', '#141414'], gold: ['Gold', '#c9a227'] };
   function dcPlaces() { var a = [['above', 'Above the main wrap']]; if (S.wrapId === 'trim-band' && wrapLoc() !== 'split') a.push(['trim', 'Over the trim band wrap']);
