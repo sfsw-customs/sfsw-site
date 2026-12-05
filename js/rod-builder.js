@@ -223,7 +223,7 @@
       parts: [secOf('sec-grip'), accCard('acc-heatshrink-options', 'Heat Shrink', 'heatshrink')] },
     { title: 'Butt', sub: 'The butt cap or gimbal at the end of the rod.', view: 'butt',
       parts: [secOf('sec-butt')] },
-    { title: 'Reel <em>Seat</em>', tab: 'Reel Seat', sub: 'The reel seat and its color.', view: 'handle',
+    { title: 'Reel <em>Seat</em>', tab: 'Reel Seat', sub: 'The reel seat and its color.', view: 'seat',
       parts: [secOf('sec-seat')] },
     { title: 'Wrap', sub: 'Pick any wrap style you want, customize your own, choose from our presets, or let us come up with the design.', view: 'wrap',
       parts: [secOf('sec-wrap-color'), secOf('sec-rod-wraps'), secOf('sec-split-wrap')] },
@@ -243,7 +243,7 @@
   if (STEPS.length < 2) return;
 
   // section headers stop being accordions: everything in a step is open
-  var VIEW_OF = { 'sec-blank': 'all', 'sec-grip': 'handle', 'sec-seat': 'handle', 'sec-butt': 'butt', 'sec-guides': 'guides',
+  var VIEW_OF = { 'sec-blank': 'all', 'sec-grip': 'handle', 'sec-seat': 'seat', 'sec-butt': 'butt', 'sec-guides': 'guides',
     'sec-wrap-color': 'wrap', 'sec-rod-wraps': 'wrap', 'sec-split-wrap': 'handle', 'sec-guide-wraps': 'guides' };
   [].forEach.call(col.querySelectorAll('.cfg-section'), function (sec) {
     var head = sec.querySelector('.cfg-section-head'), body = sec.querySelector('.cfg-section-body'), lbl = sec.querySelector('.cfg-section-label');
