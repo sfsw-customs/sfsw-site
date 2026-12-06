@@ -703,7 +703,7 @@
       { trim: '9520 Metallic Green', stripes: [['862 Black', 1]], dragon: { metal: '9520 Metallic Green', line: '862 Black' } },
       { trim: '9860 Metallic Silver', angle: '30', stripes: [['862 Black', 1]], dragon: { metal: '9860 Metallic Silver', line: '862 Black' } },
       { trim: '9460 Metallic Deep Blue', stripes: [['862 Black', 1]], dragon: { metal: '9460 Metallic Deep Blue', line: '862 Black' } } ] }, 'Chevron — 4 Axis': { k: 'taper', p: 'chevron', a: 4, recs: [
-      { trim: '484 Deep Sea', stripes: [['807 White', 2], ['9860 Metallic Silver', 4], ['807 White', 3], ['9860 Metallic Silver', 3], ['807 White', 4], ['9860 Metallic Silver', 2], ['484 Deep Sea', 2], ['807 White', 4],
+      { trim: '484 Deep Sea', chevTo: 'butt', stripes: [['807 White', 2], ['9860 Metallic Silver', 4], ['807 White', 3], ['9860 Metallic Silver', 3], ['807 White', 4], ['9860 Metallic Silver', 2], ['484 Deep Sea', 2], ['807 White', 4],
           ['484 Deep Sea', 3], ['807 White', 3], ['484 Deep Sea', 4], ['807 White', 2], ['9120 Metallic Goldenrod', 2], ['484 Deep Sea', 3], ['9120 Metallic Goldenrod', 3], ['484 Deep Sea', 2], ['9120 Metallic Goldenrod', 4]] },   // example 1; example 2:
       { trim: '484 Deep Sea', stripes: [['807 White', 5], ['862 Black', 2], ['807 White', 4], ['862 Black', 3], ['807 White', 3], ['862 Black', 4], ['807 White', 2], ['862 Black', 5],
           ['9860 Metallic Silver', 2], ['862 Black', 4], ['9860 Metallic Silver', 3], ['862 Black', 3], ['9860 Metallic Silver', 4], ['862 Black', 2], ['9860 Metallic Silver', 5]] },   // example 3 has a chevron pattern between, against the main pattern, pointing to the butt
