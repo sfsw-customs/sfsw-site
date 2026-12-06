@@ -1166,22 +1166,25 @@ function fujiDTSeat(col) {
 // reel-foot flat on top, shallow side scallops and two rings below the hood; the fixed hood rising in a concave sweep with
 // its mouth open toward the butt and wrapping down the sides; then the slim front tube with a bead at the open nose.
 let vtgTex = null;
-const vtgMouth = (x, th) => SS(0.3, 0.18, Math.abs(ANG(th, 0))) * SS(3.9, 3.98, x) * SS(4.32, 4.22, x);
-function vtgR(x, th) {   // SFSW: per Brett's photos: a long straight body, then the fixed hood sweeping down on the reel-foot side into the slimmer nose tube
-  const top = Math.cos(th), at = Math.abs(ANG(th, 0)), side = Math.abs(Math.sin(th));
-  const nT = Math.pow(SS(3.95, 4.8, x), 0.85), nB = SS(4.05, 4.95, x);
-  const rTop = 0.47 - 0.1 * nT, rBot = 0.47 - 0.065 * nB, w = SS(-0.35, 0.85, top);
-  let r = rBot + (rTop - rBot) * w;
-  r += 0.014 * SS(5.3, 5.38, x) - 0.045 * SS(5.45, 5.5, x);                                          // bead at the open nose
-  if (top > 0 && x > 1.9 && x < 3.95) r = Math.min(r, 0.43 / top);                                    // reel-foot flat on top
+const vtgMouth = (x, th) => SS(0.26, 0.14, Math.abs(ANG(th, 0))) * SS(3.95, 4.05, x) * SS(4.45, 4.35, x);
+function vtgR(x, th) {   // SFSW: per Brett's photos: a long straight body; near the nose a raised hood hump on the reel-foot side whose ramp runs back diagonally down the sides; then a short slim nose tube
+  const top = Math.cos(th), side = Math.abs(Math.sin(th));
+  let r = 0.47;
+  if (top > 0 && x > 1.9 && x < 3.9) r = Math.min(r, 0.44 / top);                                     // reel-foot flat on top
   if (top < 0.35) [1.8, 1.88, 1.96].forEach(g => { r -= 0.012 * SS(0.022, 0, Math.abs(x - g)) * SS(0.35, 0.05, top); });   // ribs below the hood
-  if (side > 0.25) { const cx = 3.25 + 0.75 * SS(-0.4, 0.95, top); r -= 0.01 * SS(0.03, 0, Math.abs(x - cx)) * SS(0.25, 0.5, side) * SS(4.2, 3.9, x); }   // the hood's curved crease down each side
+  // the hood hump: starts further back down the sides (diagonal ramp), peaks just behind the nose, then steps down into the nose tube
+  const xs = 3.05 + 1.15 * SS(-0.6, 1, top), w = SS(-0.55, 0.9, top);
+  const hump = 0.13 * w * SS(xs, xs + 0.45, x) * (1 + 0.25 * SS(4.1, 4.55, x)) * SS(4.82, 4.68, x);
+  r += hump;
+  r -= 0.012 * w * SS(0.035, 0, Math.abs(x - xs)) * SS(0.15, 0.4, side);                              // the crease along the ramp's edge
+  r += (0.405 - r) * SS(4.7, 4.86, x);                                                                 // nose tube
+  r += 0.014 * SS(5.3, 5.38, x) - 0.045 * SS(5.45, 5.5, x);                                            // bead at the open nose
   // sliding hood: a cup over the nut end, furthest along the top, with a U notch at the top center for the reel foot
-  const e = 1.62 + 0.4 * Math.pow(Math.max(0, top), 1.4) - 0.28 * SS(0.3, 0.14, at);
+  const at = Math.abs(ANG(th, 0)), e = 1.62 + 0.4 * Math.pow(Math.max(0, top), 1.4) - 0.28 * SS(0.3, 0.14, at);
   const hoodR = 0.56 - 0.035 * (1 - SS(1.2, 1.27, x)) + 0.02 * Math.max(0, top) * SS(1.45, 1.85, x);
   r += (hoodR - r) * SS(e + 0.06, e - 0.02, x);
-  r -= 0.008 * SS(0.02, 0, Math.abs(x - 1.34)) + 0.008 * SS(0.02, 0, Math.abs(x - 1.42));          // two fine rings on the hood
-  r += (Math.min(r, 0.4 / Math.max(0.4, top)) - r) * vtgMouth(x, th);                                // the hood mouth, open toward the butt
+  r -= 0.008 * SS(0.02, 0, Math.abs(x - 1.34)) + 0.008 * SS(0.02, 0, Math.abs(x - 1.42));
+  r += (Math.min(r, 0.44 / Math.max(0.4, top)) - r) * vtgMouth(x, th);                               // the hood mouth on the ramp, open toward the butt
   return r;
 }
 function alpsVtgSeat() {
