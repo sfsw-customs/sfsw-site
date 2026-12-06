@@ -507,6 +507,25 @@ function photoTex(img, repeat) {
 // photos carry their own light, so they glow a little to keep the product's look in the shade
 const photoMat = (t, rough = 0.5) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22, envMapIntensity: 0.55 });
 const metal = (c, rough = 0.3) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.85, roughness: rough });
+let twillT = null;
+function twillTex() {   // SFSW: 3K twill: tows over/under in a checker of short fiber blocks, dark charcoal with a satin sheen
+  if (twillT) return twillT; const N = 8, P = 32, c = document.createElement('canvas'); c.width = c.height = N * P; const x = c.getContext('2d');
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = (i + j) % 2, X = i * P, Y = j * P;
+    const g = a ? x.createLinearGradient(X, Y, X + P, Y) : x.createLinearGradient(X, Y, X, Y + P);
+    g.addColorStop(0, a ? '#17181a' : '#1e1f22'); g.addColorStop(0.5, a ? '#1f2023' : '#2a2b2f'); g.addColorStop(1, a ? '#17181a' : '#1e1f22');
+    x.fillStyle = g; x.fillRect(X, Y, P, P); x.globalAlpha = 0.18; x.strokeStyle = '#000';
+    for (let k = 3; k < P; k += 4) { x.beginPath(); if (a) { x.moveTo(X, Y + k); x.lineTo(X + P, Y + k); } else { x.moveTo(X + k, Y); x.lineTo(X + k, Y + P); } x.stroke(); }
+    x.globalAlpha = 0.35; x.strokeRect(X + 0.5, Y + 0.5, P - 1, P - 1); x.globalAlpha = 1; }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (twillT = t); }
+let judgeT = null;
+function judgeTex() {   // SFSW: Rainshadow Judge: crossing spiral tapes make a diamond lattice, each diamond filled with a fuzzy woven grey on gloss black
+  if (judgeT) return judgeT; const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.fillStyle = '#101113'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 7000; i++) { const px = Math.random() * S, py = Math.random() * S, cx = (px + py) % (S / 2), cy = (px - py + S) % (S / 2), d = Math.min(cx, S / 2 - cx, cy, S / 2 - cy);
+    if (d < 10) continue; x.strokeStyle = 'rgba(160,162,168,' + (0.18 + 0.32 * Math.random()).toFixed(2) + ')'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px - 6, py + (Math.random() - 0.5) * 3); x.lineTo(px + 6, py + (Math.random() - 0.5) * 3); x.stroke(); }
+  x.strokeStyle = 'rgba(200,202,208,0.6)'; x.lineWidth = 1.6;
+  for (let k = -S; k <= 2 * S; k += S / 2) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + S, S); x.stroke(); x.beginPath(); x.moveTo(k, S); x.lineTo(k + S, 0); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (judgeT = t); }
 function hookKeeper(x0, side, hex, type, sc, rough) {   // SFSW: hook keepers, foot toward the grip under the trim, keeper toward the tip
   sc = sc || 1; const grp = new THREE.Group(), mat = metal(hex || '#c8ccd1', rough == null ? 0.28 : rough), R = t => blankR(t) + 0.007;
   const wire = (pts, r) => grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([dx, h, z]) => new THREE.Vector3(x0 + dx * sc, side * (R(x0 + dx * sc) + h * sc), z * sc))), 80, r * sc, 8, false), mat));
@@ -696,6 +715,7 @@ async function build() {
   if (n !== buildN) return;
   const g = new THREE.Group(), D = 1.15; L.rings = {};
   const blankMat = new THREE.MeshPhysicalMaterial({ color: GRIP ? '#141414' : st.blank, roughness: st.finish === 'gloss' ? 0.25 : 0.7, clearcoat: st.finish === 'gloss' ? 1 : 0, clearcoatRoughness: 0.12, metalness: 0.1 });
+  if (st.twill === '3k' && !GRIP) { blankMat.map = twillTex(); blankMat.color.set('#ffffff'); }   // SFSW: the 3K carbon weave
   const tag = (m, s) => { m.userData.part = s; return m; };
   // butts are the aluminum gimbal's length, except the short caps (rubberized cork, EVA, ALPS Aluminum Rubber)
   const BUTT_LEN = 2.1, bg = new THREE.Group(); let bL = buttCap(bg, buttI);
@@ -796,6 +816,7 @@ async function build() {
   if (st.style === 'split' && st.chkSplit && L.split && L.split[1] - L.split[0] > 0.6) { wcheck(L.split[0] - 0.02, 1, ckS, D * 0.36 / 0.335); wcheck(L.split[1] + 0.02, -1, ckS, D * 0.35 / 0.335);   /* SFSW: a little under the grip's width */ }
   if (st.ckR && CHECKS[st.ckR.t]) wcheck(seatX - 0.3 - CHECKS[st.ckR.t].len, 1, st.ckR, D * 0.36 / 0.335);   // SFSW: the ALPS trim ring below the seat (the ALPS Aluminum seat starts 0.3 in below its mark)
   L.handle1 = x;
+  if (blankMat.map) blankMat.map.repeat.set(3, Math.max(1, (RL() - L.buttStart) / 0.42));
   const bEnd = RL(), blank = tag(new THREE.Mesh(AXIS(new THREE.CylinderGeometry(blankR(bEnd), blankR(L.buttStart + 0.3), bEnd - L.buttStart - 0.3, 48, 1)), blankMat), 's-blank');
   blank.position.x = (bEnd + L.buttStart + 0.3) / 2; g.add(blank);
   // wraps from the Wrap Designer
@@ -810,6 +831,8 @@ async function build() {
   if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] + 0.02, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;
     if (sl0 > gap + 0.01) L.splitNote = `Shortened to fit the ${gap.toFixed(2)} in gap between the grips. Set the length in the designer to ${gap.toFixed(2)} in or less.`;
     if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] - 0.01, sp); putWrap('split', L.split[1] + 0.01 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
+  if (st.twill === 'judge' && !GRIP) { const a = L.buttStart + 0.3, b = (L.wrap ? L.wrap[1] : L.handle1 + 9) + 0.6, jt = judgeTex().clone(); jt.needsUpdate = true; jt.repeat.set((b - a) / 1.1, 2);   // SFSW: the Judge's pattern, butt to just past the main wrap
+    g.add(tag(sleeve(a, b, 0.0015, new THREE.MeshPhysicalMaterial({ map: jt, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, metalness: 0.1 })), 's-blank')); }
   if (window.__sfswHK && !GRIP) { const hk = window.__sfswHK, side = st.type === 'spinning' ? -1 : 1, x0 = hk.at === 'split' && L.split ? L.split[0] + 0.05 : L.wrap ? L.wrap[0] + 0.05 : null;   // SFSW: the hook keeper
     if (x0 != null) { const k = hookKeeper(x0, side, hk.col, hk.type, hk.sc, hk.rough), tm = new THREE.MeshStandardMaterial({ color: hk.thread || '#141414', roughness: 0.62, metalness: 0 }); g.add(tag(k, 's-wrap'));
       for (const [a, b] of k.userData.feet) g.add(tag(sleeve(a - 0.03, b + 0.02, 0.024, tm), 's-wrap')); } }   // thread over each foot
@@ -2071,6 +2094,7 @@ const sfswBoot = (async () => {
     if (p.len && p.len !== st.len) { st.len = p.len; autoGuides(); reguide = true; }
     if (p.gcount) st.gcount[T] = p.gcount;
     ['finish', 'blank', 'mat', 'style', 'eva', 'shrink', 'lockOn', 'lockCol', 'chkFore', 'chkSplit', 'checkType', 'mainOn', 'splitOn', 'gButt', 'gRear', 'gFore', 'seatAt', 'gripSpan'].forEach(k => { if (p[k] !== undefined && p[k] !== null) st[k] = p[k]; });
+    st.twill = p.twill || null;   // SFSW: the blank's carbon finish ('3k' twill, 'judge' pattern)
     window.__sfswSplitPair = !!p.splitPair;
     window.__sfswHK = p.hk || null;   // SFSW: the hook keeper and where it goes
     { const dk = JSON.stringify((p.decals || []).map(d => [d.at, d.side, d.url.length, d.url.slice(-40), d.len]));   // SFSW: the decal pictures, loaded before the rod is drawn

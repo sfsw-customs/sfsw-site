@@ -625,6 +625,7 @@
     if (slotDiff()) { var B = S.wrapSlot === 'split' ? slotSpec(true) : S.splitDesign ? withSlot(S.splitDesign, 'split', function () { return slotSpec(false); }) : null;   // the split's own wrap
       p.splitOn = !!(B && B.main); if (B && B.main) p.split = JSON.parse(JSON.stringify(B.main)); }
     p.splitPair = !!(p.splitOn && splitTB() && S.splitPair);
+    p.twill = S.blankId === 'bushido' ? '3k' : S.blankId === 'rs-judge' ? 'judge' : null;   // the blank's carbon finish: Bushido 3K twill, Rainshadow Judge pattern
     p.decals = dcStrips();   // the decals, one picture per spot
     var HKC = { Black: ['#1c1c1e', 0.35], Silver: ['#d6d9dd', 0.18], Gunmetal: ['#55575b', 0.42], Titanium: ['#e4e6e9', 0.08] }, hkc = HKC[(S.hookKeeperColor || {})[S.hookKeeperId]] || HKC.Silver;   // titanium: polished silver; gunmetal: a satin dark grey
     p.hk = S.hookKeeperId ? { at: call('hookKeeperAt') || 'main', col: hkc[0], rough: hkc[1], thread: (function () { var tr = S.customDesign && S.customDesign.setup && S.customDesign.setup.trims; return (tr && tr.c) || main || '#141414'; })(), type: S.hookKeeperId === 'hk-basic' ? 'basic' : S.hookKeeperId === 'hk-dropshot' ? 'dropshot' : 'deluxe', sc: S.hookKeeperId === 'hk-basic' ? 0.42 : S.hookKeeperId === 'hk-dropshot' ? 0.6 : S.hookKeeperSize === 'Large' ? 0.76 : 0.6 } /* real sizes: basic is tiny; deluxe small / large */ : null;   // the hook keeper on the 3D rod
