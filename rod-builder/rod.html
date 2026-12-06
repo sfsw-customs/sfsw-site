@@ -512,19 +512,22 @@ function twillTex() {   // SFSW: 3K twill: tows over/under in a checker of short
   if (twillT) return twillT; const N = 8, P = 32, c = document.createElement('canvas'); c.width = c.height = N * P; const x = c.getContext('2d');
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = (i + j) % 2, X = i * P, Y = j * P;
     const g = a ? x.createLinearGradient(X, Y, X + P, Y) : x.createLinearGradient(X, Y, X, Y + P);
-    g.addColorStop(0, a ? '#17181a' : '#1e1f22'); g.addColorStop(0.5, a ? '#1f2023' : '#2a2b2f'); g.addColorStop(1, a ? '#17181a' : '#1e1f22');
+    g.addColorStop(0, a ? '#3b3d41' : '#45474c'); g.addColorStop(0.5, a ? '#45474b' : '#55575c'); g.addColorStop(1, a ? '#3b3d41' : '#45474c');
     x.fillStyle = g; x.fillRect(X, Y, P, P); x.globalAlpha = 0.18; x.strokeStyle = '#000';
     for (let k = 3; k < P; k += 4) { x.beginPath(); if (a) { x.moveTo(X, Y + k); x.lineTo(X + P, Y + k); } else { x.moveTo(X + k, Y); x.lineTo(X + k, Y + P); } x.stroke(); }
     x.globalAlpha = 0.35; x.strokeRect(X + 0.5, Y + 0.5, P - 1, P - 1); x.globalAlpha = 1; }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (twillT = t); }
 let judgeT = null;
-function judgeTex() {   // SFSW: Rainshadow Judge: crossing spiral tapes make a diamond lattice, each diamond filled with a fuzzy woven grey on gloss black
-  if (judgeT) return judgeT; const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-  x.fillStyle = '#101113'; x.fillRect(0, 0, S, S);
-  for (let i = 0; i < 7000; i++) { const px = Math.random() * S, py = Math.random() * S, cx = (px + py) % (S / 2), cy = (px - py + S) % (S / 2), d = Math.min(cx, S / 2 - cx, cy, S / 2 - cy);
-    if (d < 10) continue; x.strokeStyle = 'rgba(160,162,168,' + (0.18 + 0.32 * Math.random()).toFixed(2) + ')'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px - 6, py + (Math.random() - 0.5) * 3); x.lineTo(px + 6, py + (Math.random() - 0.5) * 3); x.stroke(); }
-  x.strokeStyle = 'rgba(200,202,208,0.6)'; x.lineWidth = 1.6;
-  for (let k = -S; k <= 2 * S; k += S / 2) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + S, S); x.stroke(); x.beginPath(); x.moveTo(k, S); x.lineTo(k + S, 0); x.stroke(); }
+function judgeTex() {   // SFSW: Rainshadow Judge: a 4 axis diamond lattice of spiral tapes, each diamond holding a fuzzy zig-zag weave, on gloss black
+  if (judgeT) return judgeT; const S = 512, H = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.fillStyle = '#0e0f11'; x.fillRect(0, 0, S, S);
+  const dd = (px, py, P) => { const u = (((px + py) % P) + P) % P, v = (((px - py) % P) + P) % P; return Math.min(u, P - u, v, P - v); };
+  for (let i = 0; i < 9000; i++) { const px = Math.random() * S, py = Math.random() * S, d = dd(px, py, H);
+    if (d < 12) continue; const z = (Math.floor(py / 6) % 2 ? 1 : -1) * 2.5, al = 0.14 + 0.36 * Math.random() * Math.min(1, (d - 12) / 30);
+    x.strokeStyle = 'rgba(165,167,173,' + al.toFixed(2) + ')'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(px - 5, py - z); x.lineTo(px, py + z); x.lineTo(px + 5, py - z); x.stroke(); }
+  const lat = (P, col, w) => { x.strokeStyle = col; x.lineWidth = w; for (let k = -2 * S; k <= 2 * S; k += P) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + S, S); x.stroke(); x.beginPath(); x.moveTo(k, S); x.lineTo(k + S, 0); x.stroke(); } };
+  lat(H, 'rgba(205,207,213,0.75)', 2.2);                       // the main diamonds
+  x.save(); x.translate(H / 2, 0); lat(H, 'rgba(195,197,203,0.6)', 1.6); x.restore();   // the second pair of axes: lines through the diamond centers (4 axis)
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (judgeT = t); }
 function hookKeeper(x0, side, hex, type, sc, rough) {   // SFSW: hook keepers, foot toward the grip under the trim, keeper toward the tip
   sc = sc || 1; const grp = new THREE.Group(), mat = metal(hex || '#c8ccd1', rough == null ? 0.28 : rough), R = t => blankR(t) + 0.007;
