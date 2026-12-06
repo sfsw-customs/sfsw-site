@@ -437,9 +437,9 @@ const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f98, 0.6));
 const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(10, 30, 25); scene.add(key);
-const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 3000);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 3000);
 const controls = new OrbitControls(camera, cv);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.2; controls.maxDistance = 500;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.3; controls.zoomSpeed = 1.4; controls.maxDistance = 500;
 controls.screenSpacePanning = true; controls.zoomToCursor = true;
 const rod = new THREE.Group(); scene.add(rod);
 let parts = new THREE.Group(); rod.add(parts);
@@ -512,7 +512,7 @@ function twillTex() {   // SFSW: 3K twill: tows over/under in a checker of short
   if (twillT) return twillT; const N = 8, P = 32, c = document.createElement('canvas'); c.width = c.height = N * P; const x = c.getContext('2d');
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = (i + j) % 2, X = i * P, Y = j * P;
     const g = a ? x.createLinearGradient(X, Y, X + P, Y) : x.createLinearGradient(X, Y, X, Y + P);
-    g.addColorStop(0, a ? '#3b3d41' : '#45474c'); g.addColorStop(0.5, a ? '#45474b' : '#55575c'); g.addColorStop(1, a ? '#3b3d41' : '#45474c');
+    g.addColorStop(0, a ? '#313336' : '#3a3c40'); g.addColorStop(0.5, a ? '#3a3c3f' : '#47494d'); g.addColorStop(1, a ? '#313336' : '#3a3c40');
     x.fillStyle = g; x.fillRect(X, Y, P, P); x.globalAlpha = 0.18; x.strokeStyle = '#000';
     for (let k = 3; k < P; k += 4) { x.beginPath(); if (a) { x.moveTo(X, Y + k); x.lineTo(X + P, Y + k); } else { x.moveTo(X + k, Y); x.lineTo(X + k, Y + P); } x.stroke(); }
     x.globalAlpha = 0.35; x.strokeRect(X + 0.5, Y + 0.5, P - 1, P - 1); x.globalAlpha = 1; }
