@@ -618,7 +618,7 @@ const BLANKS = [
       {length:"8'0", lineWt:"40-60lb", lureWt:"2-6oz",    blankWt:"6oz",   adder:30},
       {length:"8'0", lineWt:"50-80lb", lureWt:"4-8oz",    blankWt:"7oz",   adder:45}
     ]},
-  {id:"rs-judge", name:"Rainshadow Judge", price:475, madeInUSA:true,
+  {id:"rs-judge", colors:"judge", name:"Rainshadow Judge", price:475, madeInUSA:true,
     desc:"Rainshadow's most advanced rod, featuring an s-glass tip for exceptional shock absorption and a diamond poly helix carbon body for unmatched strength.",
     variants:[
       {length:"7'0", lineWt:"15-30lb", lureWt:"0.5-2oz", blankWt:"5.6oz", adder:0},
@@ -640,14 +640,14 @@ const BLANKS = [
       {length:"8'0", lineWt:"20-40lb", lureWt:"1-3oz",     blankWt:"6.17oz", adder:10},
       {length:"8'0", lineWt:"20-50lb", lureWt:"1.5-4oz",   blankWt:"6.88oz", adder:10}
     ]},
-  {id:"sciii-plus", name:"Rod Geeks SCIII+ (Made by St. Croix)", price:485, madeInUSA:true,
+  {id:"sciii-plus", colors:"stcroix", name:"Rod Geeks SCIII+ (Made by St. Croix)", price:485, madeInUSA:true,
     desc:"A versatile, high-performance carbon matrix blank that delivers sharp sensitivity, smooth power transitions, and a high strength-to-weight ratio",
     variants:[
       {length:"7'0", lineWt:"15-30lb", lureWt:"0.5-1.5oz", blankWt:"3oz",    adder:0},
       {length:"7'6", lineWt:"15-30lb", lureWt:"0.5-2oz",   blankWt:"3.1oz",  adder:0},
       {length:"8'0", lineWt:"15-30lb", lureWt:"0.5-2oz",   blankWt:"3.2oz",  adder:0}
     ]},
-  {id:"sciv-plus", name:"Rod Geeks SCIV+ (Made by St. Croix)", price:525, madeInUSA:true,
+  {id:"sciv-plus", colors:"stcroix", name:"Rod Geeks SCIV+ (Made by St. Croix)", price:525, madeInUSA:true,
     desc:"Featuring St. Croix's high-modulus  carbon hybrid matrix and IPC technology, this blank delivers unmatched sensitivity, lightweight handling, and fast recovery. A premium all-around inshore blank that  feels incredible to fish.",
     variants:[
       {length:"7'0", lineWt:"15-30lb", lureWt:"0.5-1.5oz", blankWt:"3oz",    adder:0},
@@ -1183,6 +1183,15 @@ const calcTotal = () => {
 
 // ── PERFORMANCE ONLY ──
 // ── BLANK CARDS ──
+// St. Croix blank colors (black is standard; any other color adds 3-6 weeks)
+const BLANK_COLORS = { stcroix: [['Black','#151515'],['Dark Blue','#1b2643'],['Purple','#6b5b96'],['Red','#c2283f'],['Gold','#c9b98b'],['Pink','#d96b99'],['Sea Foam','#a9d5b9'],
+  ['Grey','#56585c'],['Green','#566445'],['Dark Red','#7b2b39'],['Copper','#b6744f'],['Light Blue','#8ba9d9'],['White','#e9e9e9']],
+  judge: [['Black','#151515'],['Purple','#3d2458',20],['Teal','#0f4f52',20]] };   // [name, hex, adder]
+const BLANK_COLOR_LEAD = { stcroix: true };   // colored St. Croix blanks take longer
+const blankColorFee = () => { const L = blankColors(getBlank()), f = L && L.find(c => c[0] === blankColorName()); return (f && f[2]) || 0; };
+const blankColors = b => (b && b.colors && BLANK_COLORS[b.colors]) || null;
+const blankColorName = () => { const L = blankColors(getBlank()); return L ? (L.find(c => c[0] === S.blankColor) ? S.blankColor : 'Black') : null; };
+function pickBlankColor(n) { S.blankColor = n; renderBlankCards(); updateAll(); }
 function renderBlankCards() {
   document.getElementById('blank-cards').innerHTML = BLANKS.map(b => {
     const sel  = b.id === S.blankId;
@@ -1199,6 +1208,7 @@ function renderBlankCards() {
       ${b.madeInUSA ? '<div class="blank-card-made">★ Made in USA</div>' : ''}
       ${b.desc ? `<div class="blank-card-desc">${b.desc}</div>` : ''}
       ${pill}
+      ${sel && blankColors(b) ? `<div class="blank-colors" onclick="event.stopPropagation()"><div class="blank-colors-l">Blank color: <b>${blankColorName()}</b></div><div class="blank-colors-row">${blankColors(b).map(([n,c]) => `<button type="button" title="${n}" class="${blankColorName()===n?'on':''}" style="background:${c}" onclick="pickBlankColor('${n}')"></button>`).join('')}${blankColors(b).some(c=>c[2]) ? '<small class="blank-colors-p">' + blankColors(b).filter(c=>c[2]).map(c=>c[0]+' +$'+c[2]).join(' · ') + '</small>' : ''}</div>${blankColorName() !== 'Black' && BLANK_COLOR_LEAD[b.colors] ? '<div class="blank-colors-note">Colored blanks extend the lead time 3-6 weeks.</div>' : ''}</div>` : ''}
       <div class="blank-specs-toggle" onclick="event.stopPropagation();toggleBlankSpecs('${b.id}')">
         <span class="blank-specs-chevron ${open?'open':''}">▾</span>
         Specs
@@ -1241,6 +1251,7 @@ function toggleBlankSpecs(id) {
 
 function pickBlank(id) {
   requestAnimationFrame(() => {
+  if (S.blankId !== id) S.blankColor = 'Black';
   S.blankId = id; S.variantIdx = 0; S.variantAdder = BLANKS.find(b=>b.id===id).variants[0].adder||0;
   blankSpecsOpen.add(id);
   renderBlankCards(); updateAll();
@@ -2211,7 +2222,7 @@ function updateAll() {
   const accAdd = accessoriesAdder();
   const buttLine = buttDisplayName() + (rubberCoverAdder() ? ' + Rubber Cover' : '') + (buttAdder() + rubberCoverAdder() ? '  +$' + (buttAdder() + rubberCoverAdder()) : '');
   document.getElementById('summary').innerHTML = [
-    ['Blank',       blank.name + ' — ' + variantLabel(variant)],
+    ['Blank',       blank.name + ' — ' + variantLabel(variant) + (blankColorName() && blankColorName() !== 'Black' ? ' · ' + blankColorName() : '')],
     ['Reel Seat',   seatLine],
     ['Grip',        gripDisplayName() + (gripPriceTotal() ? '  +$'+gripPriceTotal() : '')],
     ['Butt',        buttLine],
@@ -2293,7 +2304,7 @@ function buildOrderItem() {
     specs: {length: v.length, lineWt: v.lineWt, lureWt: v.lureWt, blankWt: v.blankWt},
     lureLabel: 'Lure Rating',
     lines: [
-      {label:'Blank',       value: blank.name + ' — ' + variantLabel(v) + '  (Lure ' + v.lureWt + ', ' + v.blankWt + ')'},
+      {label:'Blank',       value: blank.name + ' — ' + variantLabel(v) + '  (Lure ' + v.lureWt + ', ' + v.blankWt + ')' + (blankColorName() && blankColorName() !== 'Black' ? ' · ' + blankColorName() + (blankColorFee() ? ' +$' + blankColorFee() : '') + (BLANK_COLOR_LEAD[(getBlank()||{}).colors] ? ' (lead time +3-6 weeks)' : '') : '')},
       {label:'Reel Seat',   value: seatOrderLine},
       {label:'Grip',        value: gripDisplayName() + (getGrip().adder ? '  +$' + getGrip().adder : '')},
       {label:'Butt',        value: buttDisplayName() + (rubberCoverAdder() ? ' + Rubber Cover' : '') + (buttAdder() + rubberCoverAdder() ? '  +$' + (buttAdder() + rubberCoverAdder()) : '')},
