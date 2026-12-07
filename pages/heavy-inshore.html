@@ -1184,9 +1184,9 @@ const calcTotal = () => {
 // ── PERFORMANCE ONLY ──
 // ── BLANK CARDS ──
 // St. Croix blank colors (black is standard; any other color adds 3-6 weeks)
-const BLANK_COLORS = { stcroix: [['Black','#151515'],['Dark Blue','#1b2643'],['Purple','#6b5b96'],['Red','#c2283f'],['Gold','#c9b98b'],['Pink','#d96b99'],['Sea Foam','#a9d5b9'],
+const BLANK_COLORS = { stcroix: [['Black','#151515'],['Dark Blue','#1b2643'],['Purple','#6b5b96'],['Red','#c2283f'],['Gold','#c9b98b'],['Pink','#d96b99'],['Sea Foam','#86b89a'],
   ['Grey','#56585c'],['Green','#566445'],['Dark Red','#7b2b39'],['Copper','#b6744f'],['Light Blue','#8ba9d9'],['White','#e9e9e9']],
-  judge: [['Black','#151515'],['Purple','#3d2458',20],['Teal','#0f4f52',20]] };   // [name, hex, adder]
+  judge: [['Black','#151515'],['Purple','#3a1f5c',20,'met'],['Teal','#0f4f52',20,'met']] };   // [name, hex, adder]
 const BLANK_COLOR_LEAD = { stcroix: true };   // colored St. Croix blanks take longer
 const blankColorFee = () => { const L = blankColors(getBlank()), f = L && L.find(c => c[0] === blankColorName()); return (f && f[2]) || 0; };
 const blankColors = b => (b && b.colors && BLANK_COLORS[b.colors]) || null;
