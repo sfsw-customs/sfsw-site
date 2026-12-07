@@ -65,7 +65,7 @@
     '.rb-on .cfg-section-head.rb-static .cfg-section-chevron{display:none}',
     '.rb-optional{color:var(--c-muted)!important;font-size:12px!important}',
     '.rb-nav{display:flex;gap:10px;margin:14px 0 6px}',
-    '.rb-reset{display:flex;justify-content:center;margin:4px 0 18px}.rb-reset button{background:none;border:0;color:var(--c-muted);font-size:13px;letter-spacing:.04em;cursor:pointer;padding:6px 10px;text-decoration:underline;text-underline-offset:3px}.rb-reset button:hover{color:var(--c-gold)}.rb-reset button.on{color:var(--c-gold);font-weight:600}',
+    '.rb-reset{display:flex;justify-content:flex-end;margin:0 0 8px}.rb-reset button{background:none;border:0;color:var(--c-muted);font-size:13px;letter-spacing:.04em;cursor:pointer;padding:6px 10px;text-decoration:underline;text-underline-offset:3px}.rb-reset button:hover{color:var(--c-gold)}.rb-reset button.on{color:var(--c-gold);font-weight:600}',
     '.rb-nav .btn{justify-content:center;font-size:14px;padding:13px 16px}',
     '.rb-nav .rb-back{flex:0 0 auto}.rb-nav .rb-next{flex:1 1 auto}',
     '.rb-no3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:14px;line-height:1.5;color:var(--c-muted)}.rb-no3d b{color:var(--c-text);font-weight:600}',
@@ -293,7 +293,7 @@
   });
   col.insertBefore(panels, col.firstChild); col.insertBefore(top, panels);
   // Start over: the build is saved across refreshes, so this clears it (tap twice)
-  var reset = el('div', 'rb-reset', '<button type="button">↺ Start over</button>'); panels.parentNode.insertBefore(reset, panels.nextSibling);
+  var reset = el('div', 'rb-reset', '<button type="button">↺ Start over</button>'); var rhost = document.getElementById('rod-frame') || document.querySelector('iframe[src*="rod.html"]'); rhost = rhost && (rhost.closest('.rb-rod, .rod-viewer, section') || rhost.parentNode); if (rhost && rhost.parentNode) rhost.parentNode.insertBefore(reset, rhost); else top.parentNode.insertBefore(reset, top);   // at the top, above the 3D rod
   (function () { var rb = reset.firstChild, armed = null;
     rb.onclick = function () { if (!armed) { rb.textContent = 'Tap again to clear your whole build'; rb.classList.add('on'); armed = setTimeout(function () { armed = null; rb.textContent = '↺ Start over'; rb.classList.remove('on'); }, 4000); return; }
       try { draftOk = false; localStorage.removeItem('sfswDraft:' + location.pathname); } catch (e) {} location.href = location.pathname; }; })();
