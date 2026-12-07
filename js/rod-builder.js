@@ -661,6 +661,7 @@
       if (!foam && S.heatShrinkId) { S.heatShrinkId = null; call('renderAccessories'); }
     } catch (e) {}
     try { rgPrice(); } catch (e) {}
+    try { abPrice(); } catch (e) {}
     try { locSync(); gsSync(); } catch (e) {}
     var r = _update.apply(this, arguments);
     try { locSync(); } catch (e) {}
@@ -1305,8 +1306,11 @@
     var w = dw(); if (w && w.wlCapture && S.wrapMode !== 'random') { try { var c = w.wlCapture(); c.unit = 'in'; c.len = wrapLen().toFixed(2); w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 300); }
     updateAll();
   }
+  // abalone: 5 in and under +$30, 6-9 in +$60
+  function abFee() { var L = Math.min(9, Math.max(MIN_LEN, +S.wrapLen || 9)); return L <= 5 ? 30 : 60; }
+  function abPrice() { var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }); if (w) w.adder = S.wrapId === 'abalone' ? abFee() : 60; }
   function renderLen() { var b = lenBox; if (!b) return; var f = lenFee(), ab = S.wrapId === 'abalone';
-    b.querySelector('b').textContent = wrapLen() + ' in'; b.querySelector('.rb-len-fee').textContent = f ? '+$' + f : 'Included'; b.querySelector('[data-d="-1"]').disabled = wrapLen() <= MIN_LEN; var lab = b.querySelector('.rb-len-l small'); if (lab) lab.textContent = ab ? '9 in max' : BASE_LEN() + ' in included · +$' + LEN_RATE() + ' each added inch';
+    b.querySelector('b').textContent = wrapLen() + ' in'; b.querySelector('.rb-len-fee').textContent = ab ? '+$' + abFee() : f ? '+$' + f : 'Included'; b.querySelector('[data-d="-1"]').disabled = wrapLen() <= MIN_LEN; var lab = b.querySelector('.rb-len-l small'); if (lab) lab.textContent = ab ? '5 in & under +$30 · 6-9 in +$60' : BASE_LEN() + ' in included · +$' + LEN_RATE() + ' each added inch';
     var off = S.wrapId === 'trim-band'; b.classList.toggle('rb-len-off', off); b.title = off ? 'Wrap length is set for the Trim Band wrap. Pick another wrap to change it.' : '';
     [].forEach.call(b.querySelectorAll('button'), function (x) { if (off) x.disabled = true; else if (x.dataset.d === '1') x.disabled = wrapLen() >= MAX_LEN(); }); }
   // Trim bands: on/off, width and thread color, written straight into the wrap design
