@@ -86,6 +86,7 @@
     '.rb-wphoto.rb-wph-full{height:150px;background-size:contain;background-color:#07090c}',
     '.rb-top .rb-wphoto{display:none}.rb-top.rb-wtop .rb-wphoto{display:block}',
     '.rb-rbar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;padding:8px;background:var(--c-dark2,#14181d);border:1px solid var(--c-border);border-radius:var(--radius)}.rb-rnd-slot .rb-rbar{display:flex;margin:0 0 10px}.rb-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d1117;transition:opacity .4s}.rb-load-out{opacity:0;pointer-events:none}.rb-load-in{display:flex;flex-direction:column;align-items:center;gap:10px;color:#e6e8eb;font-family:var(--font-body,inherit);text-align:center}.rb-load-in b{font-size:20px;letter-spacing:.02em}.rb-load-in span{font-size:14px;color:#8a94a3}.rb-load-sp{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--c-gold,#d4a73c);animation:rbspin .8s linear infinite;margin-bottom:6px}@keyframes rbspin{to{transform:rotate(360deg)}}html.rb-loading{overflow:hidden}.rb-fbr{flex-basis:100%;height:2px}.rb-fax{display:flex;flex:0 0 auto;gap:0;margin:0;border:1px solid var(--c-border);border-radius:8px;overflow:hidden}.rb-exs .rb-fax button{background:none;border:0;border-right:1px solid var(--c-border);border-radius:0;color:var(--c-muted);padding:8px 14px;font:600 14px var(--font-body,inherit);cursor:pointer}.rb-exs .rb-fax button:last-child{border-right:0}.rb-exs .rb-fax button.on{background:var(--c-gold);color:#111}.rb-fax small{font-size:12px;opacity:.85}.rb-rg-sz.rb-rg-sz2{margin-left:24px;display:flex;align-items:center;gap:10px}.rb-len.rb-len-off{filter:blur(2px);opacity:.45;pointer-events:none;user-select:none}',
+    '.gsx{display:flex;flex-direction:column;gap:16px;margin:10px 0 6px}.gsx-h{font:700 13px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gsx-h i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c-gold);color:#111;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.gsx-h small{font:400 12px var(--font-body,inherit);letter-spacing:0;text-transform:none;color:var(--c-muted)}.gsx-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.gsx-l{min-width:90px;color:var(--c-muted);font-size:14px}.gsx .rb-seg button small{color:#e0b13a;font-size:11px}.gsx .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}.gsx .rb-seg button[aria-pressed=true] small{color:#111}.gsx-acc{margin-bottom:10px}.gsx-adv summary{cursor:pointer;color:var(--c-muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}.gsx-adv[open] summary{margin-bottom:10px}'+
     '.dc-item{flex-direction:column}.dc-hd2{display:flex;align-items:center;gap:12px;cursor:pointer}.dc-nm{flex:none}.dc-sum{flex:1;color:var(--c-muted);font-size:12px}.dc-hd2 .dc-x{margin-left:auto}.dc-item.act .dc-pick{margin:4px 0 2px}.dc-im{display:block;width:100%;height:100%;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.dc-th .dc-im{width:76px;height:30px}.dc-pick .dc-im{width:100px;height:34px;color:#f2f2f0}.dc-item{cursor:pointer}.dc-item.act{border-color:var(--c-gold)}.dc-s{background:none;border:1px solid var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-s.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}.dc-pick button.on{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.dc-pick-h{grid-column:1/-1;margin:0;color:var(--c-muted);font-size:13px}'+
     '.dc-box{display:flex;flex-direction:column;gap:10px;margin-top:10px}.dc-item{display:flex;gap:12px;padding:10px;border:1px solid var(--c-border);border-radius:var(--radius);background:rgba(255,255,255,.02)}.dc-th{width:84px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#3b3f45;border-radius:6px}.dc-th svg{width:76px;height:26px}.dc-th b{font-size:20px}.dc-main{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}.dc-hd{display:flex;justify-content:space-between;align-items:center}.dc-x{background:none;border:0;color:var(--c-muted);font-size:16px;cursor:pointer}.dc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dc-row>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);min-width:74px}.dc-row small{color:var(--c-muted)}.dc-c{width:24px;height:24px;border-radius:50%;border:2px solid #555;cursor:pointer}.dc-c.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.4)}.dc-row select,.dc-lines input,.dc-main textarea{background:#0f1318;color:inherit;border:1px solid var(--c-border);border-radius:6px;padding:7px 9px;font:inherit;max-width:100%}.dc-lines{display:flex;flex-direction:column;gap:6px}.dc-mini{align-self:flex-start;background:none;border:1px dashed var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-ph{max-width:120px;max-height:60px;border-radius:4px}.dc-add{align-self:flex-start;background:none;border:1px dashed var(--c-gold);color:var(--c-gold);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}.dc-add small{color:#e0b13a}.dc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.dc-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:#2f3338;border:1px solid var(--c-border);border-radius:8px;color:#f2f2f0;cursor:pointer;font-size:12px}.dc-pick button:hover{border-color:var(--c-gold)}.dc-pick svg{width:96px;height:32px}.dc-big{font-size:22px;line-height:32px}'+
     '.blank-colors{margin:10px 0 4px}.blank-colors-l{font-size:13px;color:var(--c-muted);margin-bottom:6px}.blank-colors-l b{color:var(--c-text,#eee)}.blank-colors-row{display:flex;flex-wrap:wrap;gap:7px}.blank-colors-row button{width:26px;height:26px;border-radius:50%;border:2px solid #555;cursor:pointer}.blank-colors-row button.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.45)}.blank-colors-p{align-self:center;color:#e0b13a;font-size:12px;margin-left:6px}.blank-colors-note{margin-top:8px;color:var(--c-gold);font-size:13px;font-weight:600}'+
@@ -1641,7 +1642,7 @@
   // pick the ring size, then tap rings on the strip. The 3D rod shows every ring. The grip's price is the page's own.
   var RG_KIND = { 'ccork-custom-split': 'cork', 'ccork-custom-full': 'cork', 'eva-custom': 'eva', 'eva-custom-full': 'eva' };
   var RGB = BASE + 'rod-parts/', rgList = { cork: [], eva: [] }, rgReal = false, rgEl = null, rgUi = { piece: null, m: null, t: 0.5, tab: null };
-  fetch(BASE + 'rings.json').then(function (r) { return r.json(); }).then(function (d) { rgList = d; rgRender(); }).catch(function () {});
+  fetch(BASE + 'rings.json').then(function (r) { return r.json(); }).then(function (d) { rgList = d; rgRender(); try { gsxRender(); } catch (e) {} }).catch(function () {});
   var rgOn = function () { return !!RG_KIND[S.gripId]; };
   var rgIsEva = function (id) { return id.indexOf('eva:') === 0; };
   var rgName = function (id) { var e = rgIsEva(id), l = e ? rgList.eva : rgList.cork, k = e ? id.slice(4) : id, f = l.find(function (x) { return x[0] === k; }); return (e ? 'EVA ' : '') + (f ? f[1] : k); };
@@ -1754,6 +1755,42 @@
     var parts = []; if (x.len) parts.push('extra length +$' + x.len.toFixed(2)); if (x.eva) parts.push('EVA colors +$' + x.eva); if (x.colors) parts.push('extra colors +$' + x.colors);
     xs.innerHTML = parts.length ? '<b>Grip extras:</b> ' + parts.join(' · ') : '';
   }
+  // ── the simple custom grip: 1 lengths, 2 main color, 3 accent rings (optional); ring by ring stays under "Advanced" ──
+  var gsx = null;
+  function gsxSt() { var G = rgState(); if (!G) return null; var kind = RG_KIND[S.gripId];
+    if (!S.gripSimple || S.gripSimple.grip !== S.gripId) S.gripSimple = { grip: S.gripId, main: kind === 'eva' ? 'eva:black' : 'burl', acc: 'none', ac: kind === 'eva' ? 'eva:blue' : 'eva:black',
+      len: { butt: 2.5, rear: 2.5, fore: 2.5 } };
+    return S.gripSimple; }
+  var GSX_LEN = { butt: [2, 2.5, 3, 3.5], rear: [2, 2.5, 3, 3.5], fore: [2, 2.5, 3.5, 5] };
+  var GSX_ACC = [['none', 'None'], ['center', 'Center band'], ['ends', 'Both ends'], ['stripes', 'Three stripes']];
+  function gsxRings(len, X) {   // the rings for one piece, from the simple picks (quarter-inch steps, merged into half-inch rings)
+    var n = Math.round(len / 0.25), u = []; for (var i = 0; i < n; i++) u.push(X.main);
+    if (X.acc === 'center') { var c = Math.floor(n / 2) - 1; u[Math.max(0, c)] = X.ac; u[Math.min(n - 1, c + 1)] = X.ac; }
+    if (X.acc === 'ends') { u[0] = X.ac; u[n - 1] = X.ac; }
+    if (X.acc === 'stripes') [0.25, 0.5, 0.75].forEach(function (f) { u[Math.min(n - 1, Math.round(n * f) - (f === 0.5 ? 1 : 0))] = X.ac; });
+    var out = []; u.forEach(function (m) { var l = out[out.length - 1]; if (l && l.m === m && l.t < 0.5) l.t = 0.5; else out.push({ m: m, t: 0.25 }); }); return out; }
+  function gsxApply() { var X = gsxSt(), G = rgState(); if (!X || !G) return; var span = (CFG.handle && CFG.handle.gripSpan) || 10.5;
+    rgKeys().forEach(function (k) { var L = k[0] === 'full' ? span : X.len[k[0]]; G.g[k[0]] = gsxRings(L, X); });
+    rgUi.sel = null; rgRender(); gsxRender(); call('renderGripPreview'); updateAll(); }
+  function gsxChips(list, cur, act) { return list.map(function (id) { return '<button type="button" data-' + act + '="' + id + '" aria-pressed="' + (id === cur) + '"><img src="' + rgChip(id) + '" alt="" loading="lazy"><span>' + (rgIsEva(id) ? rgName(id).slice(4) : rgName(id)) + '</span></button>'; }).join(''); }
+  function gsxRender() { if (!gsx) return; var X = gsxSt(); if (!X) return; var kind = RG_KIND[S.gripId], cork = rgList.cork.map(function (x) { return x[0]; }), eva = rgList.eva.map(function (x) { return 'eva:' + x[0]; });
+    var keys = rgKeys().filter(function (k) { return k[0] !== 'full'; });
+    var lenRows = keys.map(function (k) { return '<div class="gsx-row"><span class="gsx-l">' + k[1] + '</span><div class="rb-seg" data-len="' + k[0] + '">' + GSX_LEN[k[0]].map(function (v) {
+      var fee = kind === 'cork' ? Math.ceil(Math.max(0, v - 2.5) / 0.5 - 1e-9) * 2.5 : 0; return '<button type="button" data-v="' + v + '" aria-pressed="' + (X.len[k[0]] === v) + '">' + v + ' in' + (fee ? ' <small>+$' + fee.toFixed(2).replace(/\.00$/, '') + '</small>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
+    gsx.innerHTML =
+      '<div class="gsx-step"><div class="gsx-h"><i>1</i>Grip lengths' + (rgKeys().length === 2 ? ' <small>the rear grip fills the handle</small>' : '') + '</div>' + lenRows + '</div>' +
+      '<div class="gsx-step"><div class="gsx-h"><i>2</i>Main ' + (kind === 'eva' ? 'foam color' : 'cork') + '</div><div class="rb-chips gsx-chips">' + gsxChips(kind === 'eva' ? eva : cork, X.main, 'main') + '</div></div>' +
+      '<div class="gsx-step"><div class="gsx-h"><i>3</i>Accent rings <small>optional' + (kind === 'eva' ? ' · +$10 for the extra color' : ' · EVA accents +$10 per color') + '</small></div><div class="rb-seg gsx-acc">' + GSX_ACC.map(function (a) { return '<button type="button" data-acc="' + a[0] + '" aria-pressed="' + (X.acc === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
+        (X.acc !== 'none' ? '<div class="rb-chips gsx-chips">' + gsxChips(kind === 'eva' ? eva : eva.concat(cork), X.ac, 'ac') + '</div>' : '') + '</div>' +
+      '<details class="gsx-adv"><summary>Advanced: design it ring by ring</summary></details>';
+    gsx.querySelector('.gsx-adv').appendChild(rgEl); rgRender(); }
+  function gsxMount(slot) { if (!gsx) { gsx = el('div', 'gsx');
+      gsx.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || e.target.closest('.rb-rg')) return; e.stopPropagation(); var X = gsxSt(); if (!X) return;
+        var lp = b.closest('[data-len]'); if (lp) X.len[lp.dataset.len] = +b.dataset.v;
+        else if (b.dataset.main) X.main = b.dataset.main; else if (b.dataset.acc) X.acc = b.dataset.acc; else if (b.dataset.ac) X.ac = b.dataset.ac; else return;
+        gsxApply(); }); }
+    var first = !S.gripSimple || S.gripSimple.grip !== S.gripId;
+    slot.appendChild(gsx); gsxRender(); if (first) gsxApply(); }
   // how long each piece may get: the rear grip(s) share the room from the butt cap to the seat; the fore grip up to 12 in
   function rgMax(k) { var span = (CFG.handle && CFG.handle.gripSpan) || 10.5, G = S.gripRings;
     if (k === 'fore') return 12; if (k === 'full') return span;
@@ -1795,7 +1832,7 @@
     if (rgOn() && !document.querySelector('.rb-rg-slot')) { var it = [].find.call(document.querySelectorAll('#sec-grip .option-item'), function (o) { return (o.getAttribute('onclick') || '').indexOf("'" + S.gripId + "'") > 0; });
       if (it) it.insertAdjacentElement('afterend', el('div', 'rb-rg-slot')); }
     var slot2 = document.querySelector('.rb-rg-slot');
-    if (slot2 && rgOn()) { if (!rgEl) rgBuild(); slot2.appendChild(rgEl); rgRender(); }
+    if (slot2 && rgOn()) { if (!rgEl) rgBuild(); gsxMount(slot2); rgRender(); }
     return r;
   };
   // the photo at the top of Grips: the customer's rings, piece by piece
