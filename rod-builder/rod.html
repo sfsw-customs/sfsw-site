@@ -2031,7 +2031,8 @@ const sfswBoot = (async () => {
       const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); w.__wlFitted = true;
       const full = clone(spec.full);
       if (k === 'split' && L.split) {   // SFSW: the same wrap on the split, sized to the gap between the rear grips and its blank there
-        const gap = Math.max(0.5, Math.round((L.split[1] - L.split[0] + 0.02) * 100) / 100), a = (L.split[0] + L.split[1]) / 2 - gap / 2;   // grip to grip
+        const gap = Math.max(0.5, Math.round((L.split[1] - L.split[0] + 0.16) * 100) / 100), a = (L.split[0] + L.split[1]) / 2 - gap / 2;   // grip to grip (tucked just under each grip's end)
+        if (full.trims && +full.trims.mm) { const k = Math.min(1, (gap * 25.4 * 0.07) / +full.trims.mm); full.trims = Object.assign({}, full.trims, { mm: +(+full.trims.mm * k).toFixed(2) }); if (k < 1 && Array.isArray(full.trims.bands)) full.trims.bands = full.trims.bands.map(x => Object.assign({}, x, { t: Math.max(1, Math.round((x.t || 1) * Math.max(k, 0.35))) })); }   // the split's trims sized for the short gap
         full.unit = 'in'; full.len = gap.toFixed(2); full.dB = (2 * blankR(a) * IN).toFixed(1); full.dM = (2 * blankR(a + gap / 2) * IN).toFixed(1); full.dT = (2 * blankR(a + gap) * IN).toFixed(1); }
       try { w.wlApply(full); } catch (e) { console.warn('design', k, e); }
       try { if (w.WL_runNow) w.WL_runNow(); } catch (e) {} await wait(20); await readWrap(k); return true;
