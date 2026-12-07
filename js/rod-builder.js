@@ -152,7 +152,7 @@
     '.rb-chips button{display:grid;gap:4px;justify-items:center;padding:6px 4px;background:var(--c-dark2);border:1px solid var(--c-border);border-radius:8px;color:var(--c-text);font-size:11px;line-height:1.2;cursor:pointer}',
     '.rb-chips button img{width:100%;height:34px;object-fit:cover;border-radius:4px;display:block}',
     '.rb-chips button[aria-pressed="true"]{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}',
-    '.rb-strip{overflow-x:auto;padding:2px 0}',
+    '.rb-rg .rb-seg[data-k=piece]{flex-direction:column;align-self:stretch;min-width:170px}.rb-rg .rb-seg[data-k=piece] button{border-right:0;border-bottom:1px solid var(--c-border);text-align:left;padding:10px 14px}.rb-rg .rb-seg[data-k=piece] button:last-child{border-bottom:0}.rb-rg-top{flex-wrap:nowrap!important;align-items:flex-start!important}@media(max-width:700px){.rb-rg-top{flex-wrap:wrap!important}.rb-rg .rb-seg[data-k=piece]{flex-direction:row;min-width:0}}.rb-strip{overflow-x:auto;padding:2px 0;min-width:0;flex:0 1 auto}.rb-stripline{display:flex;align-items:center;gap:10px}.rb-grow{display:flex;gap:6px;flex:none}.rb-pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--c-gold);background:rgba(201,148,40,.12);color:var(--c-gold);font-size:24px;font-weight:700;line-height:1;cursor:pointer}.rb-pm[data-a=del]{border-color:var(--c-border);background:none;color:var(--c-muted)}.rb-rg-len b{color:var(--c-gold)}',
     '.rb-rings{position:relative;display:flex;height:52px;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.45)}',
     '.rb-rings canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
     '.rb-rings button{position:relative;height:100%;border:0;padding:0;background:transparent center/cover;cursor:pointer;flex:0 0 auto}',
@@ -1681,10 +1681,12 @@
   function rgBuild() {
     rgEl = el('div', 'rb-rg');
     rgEl.innerHTML = '<div class="rb-rg-lbl rb-rg-pl">Grip to design</div><div class="rb-rg-top"><div class="rb-seg rb-big" data-k="piece"></div><div class="rb-rg-sz">Ring size <div class="rb-seg" data-k="size"><button type="button" data-v="0.25">0.25 in</button><button type="button" data-v="0.5">0.5 in</button></div></div>' +
-      '<div class="rb-rg-stripbox"><div class="rb-rg-lbl"><b class="rb-rg-now"></b> · <span class="rb-rg-hint"></span></div><div class="rb-strip"></div>' +
-      '<div class="rb-rg-row"><button type="button" class="rb-mini" data-a="add">Add ring</button><button type="button" class="rb-mini" data-a="del">Remove last ring</button><span class="rb-rg-len"></span></div></div></div>' +
+      '<div class="rb-rg-stripbox"><div class="rb-rg-lbl"><b class="rb-rg-now"></b> · <span class="rb-rg-hint"></span></div><div class="rb-stripline"><div class="rb-strip"></div>' +
+      '<div class="rb-grow"><button type="button" class="rb-pm" data-a="add" title="Make this grip longer">+</button><button type="button" class="rb-pm" data-a="del" title="Make this grip shorter">−</button></div></div>' +
+      '<div class="rb-rg-row"><span class="rb-rg-len"></span></div></div></div>' +
 '<div class="rb-rg-lbl"><span class="rb-rg-kind"></span>: <b class="rb-rg-name"></b></div><div class="rb-rg-tabs"><div class="rb-seg" data-k="tab"><button type="button" data-v="cork">Cork <span class="rb-tp">+$2.50 per 0.5 in added</span></button><button type="button" data-v="eva">EVA <span class="rb-tp">+$10 per color</span></button></div><span class="rb-rg-price"></span></div>' +
       '<div class="rb-chips"></div>';
+    var rgSz0 = rgEl.querySelector('.rb-rg-sz'); if (rgSz0) rgSz0.style.display = 'none'; rgUi.t = 0.5;   // ring size: always half-inch rings now
     var rgSz = rgEl.querySelector('.rb-rg-sz'), rgTabs = rgEl.querySelector('.rb-rg-tabs'); if (rgSz && rgTabs) { rgSz.classList.add('rb-rg-sz2'); rgTabs.appendChild(rgSz); }   // Ring size sits to the right of the Cork/EVA row
     rgEl.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1712,8 +1714,8 @@
         else r[i] = { m: rgUi.m, t: old.t };
         return set(r); }
       var a = b.dataset.a;
-      if (a === 'add') { var r2 = cur(); if (rgLen(r2) + rgUi.t <= Math.min.apply(null, rgOnList().map(rgMax)) + 1e-6) { r2.push({ m: rgUi.m, t: rgUi.t }); set(r2); } }
-      if (a === 'del') { var r3 = cur(); if (r3.length > 1) { r3.pop(); if (rgUi.sel != null && rgUi.sel >= r3.length) rgUi.sel = null; set(r3); } }
+      if (a === 'add') { var r2 = cur(); if (rgLen(r2) + 0.5 <= Math.min.apply(null, rgOnList().map(rgMax)) + 1e-6) { r2.push({ m: (r2[r2.length - 1] || {}).m || rgUi.m, t: 0.5 }); set(r2); } }   // + : half an inch more of the grip's end cork
+      if (a === 'del') { var r3 = cur(); if (r3.length > 1 && rgLen(r3) > 2.01) { r3.pop(); if (rgUi.sel != null && rgUi.sel >= r3.length) rgUi.sel = null; set(r3); } }
     });
     function changed() { rgRender(); call('renderGripPreview'); updateAll(); }
   }
@@ -1743,14 +1745,14 @@
     var list = rgUi.tab === 'eva' ? rgList.eva.map(function (x) { return 'eva:' + x[0]; }) : rgList.cork.map(function (x) { return x[0]; });
     rgEl.querySelector('.rb-chips').innerHTML = list.map(function (id) { return '<button type="button" data-m="' + id + '" aria-pressed="' + (id === rgUi.m) + '"><img src="' + rgChip(id) + '" alt="" loading="lazy"><span>' + (rgIsEva(id) ? rgName(id).slice(4) : rgName(id)) + '</span></button>'; }).join('');
     var rings = G.g[rgUi.piece] || [], strip = rgEl.querySelector('.rb-strip'); strip.innerHTML = '';
-    rgPaint(strip, rings, strip.clientWidth || 600);
+    rgPaint(strip, rings, Math.max(200, (rgEl.querySelector('.rb-stripline').clientWidth || 710) - 110));
     var onL = rgOnList(), nm = function (k) { return (rgKeys().find(function (x) { return x[0] === k; }) || ['', 'Grip'])[1]; };
     var name = onL.length === 3 ? 'All 3 pieces' : onL.map(nm).join(' + ');
-    rgEl.querySelector('.rb-rg-pl').innerHTML = rgKeys().length === 3 ? 'Grips to design <span style="text-transform:none;letter-spacing:0;font-weight:400">· lit pieces all get the same design · tap one to turn it off or back on</span>' : 'Grip to design';
+    rgEl.querySelector('.rb-rg-pl').innerHTML = rgKeys().length === 3 ? 'Grips to design <span style="text-transform:none;letter-spacing:0;font-weight:400">· lit pieces share the design</span>' : 'Grip to design';
     rgEl.querySelector('.rb-rg-now').textContent = name + ' · ' + rgLen(rings).toFixed(2) + ' in';
-    rgEl.querySelector('.rb-rg-hint').textContent = rgUi.sel == null ? (RG_KIND[S.gripId] === 'cork' ? 'a cork color fills the grip · an EVA color goes in the center · tap a ring to color just that one' : 'a color fills the whole grip · tap a ring to color just that one') : 'ring ' + (rgUi.sel + 1) + ' picked · tap a color for it · tap the ring again for the whole grip';
-    rgEl.querySelector('.rb-rg-len').textContent = rings.length + ' rings · ' + rgLen(rings).toFixed(2) + ' in' + (rgUi.piece === 'full' ? ' (set for this rod)' : ' · up to ' + rgMax(rgUi.piece).toFixed(2) + ' in');
-    [].forEach.call(rgEl.querySelectorAll('.rb-mini[data-a="add"],.rb-mini[data-a="del"]'), function (b) { b.style.display = rgUi.piece === 'full' ? 'none' : ''; });
+    rgEl.querySelector('.rb-rg-hint').textContent = rgUi.sel == null ? (RG_KIND[S.gripId] === 'cork' ? 'tap a color to fill the grip · tap a ring first to color just that ring' : 'tap a color to fill the grip · tap a ring first to color just that ring') : 'ring ' + (rgUi.sel + 1) + ' picked · tap a color for it · tap the ring again for the whole grip';
+    rgEl.querySelector('.rb-rg-len').innerHTML = rgUi.piece === 'full' ? 'The rear grip fills the handle on this rod' : 'Tap <b>+</b> to make it longer (0.5 in each' + (RG_KIND[S.gripId] === 'cork' ? ', +$2.50 past 2.5 in' : ', no charge') + ') · <b>−</b> to shorten';
+    rgEl.querySelector('.rb-grow').style.display = rgUi.piece === 'full' ? 'none' : '';
     var x = rgExtra(), xs = rgEl.querySelector('.rb-rg-extra'); if (!xs) { xs = el('div', 'rb-rg-lbl rb-rg-extra'); rgEl.appendChild(xs); }
     var parts = []; if (x.len) parts.push('extra length +$' + x.len.toFixed(2)); if (x.eva) parts.push('EVA colors +$' + x.eva); if (x.colors) parts.push('extra colors +$' + x.colors);
     xs.innerHTML = parts.length ? '<b>Grip extras:</b> ' + parts.join(' · ') : '';
@@ -1832,7 +1834,7 @@
     if (rgOn() && !document.querySelector('.rb-rg-slot')) { var it = [].find.call(document.querySelectorAll('#sec-grip .option-item'), function (o) { return (o.getAttribute('onclick') || '').indexOf("'" + S.gripId + "'") > 0; });
       if (it) it.insertAdjacentElement('afterend', el('div', 'rb-rg-slot')); }
     var slot2 = document.querySelector('.rb-rg-slot');
-    if (slot2 && rgOn()) { if (!rgEl) rgBuild(); gsxMount(slot2); rgRender(); }
+    if (slot2 && rgOn()) { if (!rgEl) rgBuild(); slot2.appendChild(rgEl); rgRender(); }
     return r;
   };
   // the photo at the top of Grips: the customer's rings, piece by piece
