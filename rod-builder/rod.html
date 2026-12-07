@@ -615,13 +615,13 @@ function sfswSharpen(k, w) { const n = sfswSharpN[k] = (sfswSharpN[k] || 0) + 1;
   setTimeout(async () => { if (n !== sfswSharpN[k]) return; const old = unrolled[k]; if (!old) return;
     let ax = 2; try { ax = Math.max(2, +((w.wlCapture && w.wlCapture()) || {}).axes || 2); } catch (e) {}   // more axis lines: more pattern around the rod, so more pixels around it
     const Hs = Math.round((sfswLow ? 700 : 1024) * Math.min(2, ax / 2));   // up to 4096 x 2048 (32 MB): sharper, but well inside what any graphics chip holds
-    const r = w.WL_unrolled(sfswLow ? 2800 : 4096, Hs); if (!r || n !== sfswSharpN[k]) return; sfswFill(w, r);
+    const r = w.WL_unrolled(sfswLow ? 2800 : 4096, Hs); if (!r || n !== sfswSharpN[k]) return; if (window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r);
     if (window.__sfswAb && window.__sfswAb[k]) await window.__sfswAb[k](r); if (n !== sfswSharpN[k] || unrolled[k] !== old) return;
     r.canvas.__sfswShiny = old.canvas.__sfswShiny;
     rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { mp.image = r.canvas; mp.needsUpdate = true; sfswMetSet(mt, r.canvas); } });
     unrolled[k] = r; window.__sfswDirty = 12; }, 350); }
 async function readWrap(k) {
-  const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); const r = w.WL_unrolled(1280, 320); sfswFill(w, r); sfswSharpen(k, w);   // SFSW: a quick picture first, the sharp one follows if (!r) return null;
+  const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); const r = w.WL_unrolled(1280, 320); if (r && window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r); sfswSharpen(k, w);   // SFSW: a quick picture first, the sharp one follows if (!r) return null;
   if (r && window.__sfswAb && window.__sfswAb[k]) await window.__sfswAb[k](r);   // SFSW: abalone shell
   unrolled[k] = r; drawPrev($(k + 'Prev'), r.canvas);
   const box = $(k + 'Box').querySelector('b'); if (box) box.textContent = src[k] === 'cross' ? 'Cross Wrap Designer' : (k === 'split' ? 'Split wrap' : 'Wrap Designer');
@@ -2027,6 +2027,7 @@ const sfswBoot = (async () => {
     const key = JSON.stringify(spec) + (k === 'split' && L.split ? '|' + L.split.map(v => v.toFixed(2)).join(',') : ''); if (last[k] === key) return false; last[k] = key;
     if (spec.full) {   // a design from the SFSW Wrap Designer, exactly as the customer made it (regular or cross wrap)
       if (window.__sfswAb) window.__sfswAb[k] = null;   // no sheet / shell over a designer wrap
+      (window.__sfswUnder || (window.__sfswUnder = {}))[k] = spec.under ? (rr => paintUnder(k, rr, spec.under, spec.full).catch(e => console.warn('under', e))) : null;   // SFSW: abalone or dragon scales under the wrap
       src[k] = spec.kind === 'cross' ? 'cross' : 'taper'; if (src[k] === 'cross') await crossFrame(k);
       const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); w.__wlFitted = true;
       const full = clone(spec.full);
@@ -2056,6 +2057,27 @@ const sfswBoot = (async () => {
     ab[k] = spec.abalone ? (rr => paintAbalone(rr, spec.abalone.img, mm).catch(e => console.warn('abalone', e))) : spec.veil ? (rr => paintVeil(rr, spec.veil.colors || [], mm, spec.veil.name || '')) : null;
     try { if (w.WL_runNow) w.WL_runNow(); } catch (e) {} await wait(20); await readWrap(k);
     return true;
+  }
+  // SFSW: what shows under a wrap (where its threads leave the blank open): the abalone shell, or dragon scales drawn by the idle Wrap Designer
+  const dgCache = {};
+  async function paintUnder(k, r, u, full) {
+    const c = r.canvas, x = c.getContext('2d'), W = c.width, H = c.height, t = Math.round((r.trimMM || 0) / (r.lengthMM || 1) * W);
+    let src = null;
+    if (u.img) { const im = await loadImg(u.img); if (!im) return; const s = document.createElement('canvas'); s.width = W; s.height = H; const sx = s.getContext('2d'), th = H * 1.05, tw = im.width * th / im.height;
+      for (let yy = 0, row = 0; yy < H; yy += th, row++) for (let xx = -(row % 2) * tw / 2, col = 0; xx < W; xx += tw, col++) { sx.save(); sx.translate(xx + ((col + row) % 2 ? tw : 0), yy); sx.scale((col + row) % 2 ? -1 : 1, 1); sx.drawImage(im, 0, 0, tw, th); sx.restore(); }
+      src = s; c.__sfswShiny = true; }
+    else if (u.dragon) { const d = u.dragon, key = JSON.stringify([d, full && [full.len, full.dB, full.dM, full.dT, full.unit]]);
+      let hit = dgCache[k]; if (!hit || hit.key !== key) { const tw = await taperReady(k), o = clone(tw.wlCapture());
+          if (full) ['unit', 'len', 'dB', 'dM', 'dT'].forEach(f => { if (full[f] !== undefined) o[f] = full[f]; });
+          o.pattern = 'dragon'; o.axes = +d.sax || 8; o.angle = d.angle || '45'; o.dragon = { line: d.line || '#141414', metal: d.metal || '#8c8f94', over: { on: false, pattern: 'chevron', axes: 2, angle: 45 } }; o.nOverride = null;
+          if (o.trims) o.trims = Object.assign({}, o.trims, { on: false });
+          try { tw.wlApply(o); if (tw.WL_runNow) tw.WL_runNow(); } catch (e) {} await wait(30);
+          const rr = tw.WL_unrolled(2048, 512); hit = dgCache[k] = { key, canvas: rr && rr.canvas }; }
+      src = hit.canvas; }
+    if (!src) return;
+    let a0 = t, a1 = W - t; if (!t) { const im = x.getImageData(0, 0, W, H).data, col = i => { for (let y = 0; y < H; y += 3) if (im[(y * W + i) * 4 + 3] > 0) return true; return false; };   // no trims: only under the wrap itself
+      while (a0 < W && !col(a0)) a0++; while (a1 > a0 && !col(a1 - 1)) a1--; }
+    x.save(); x.beginPath(); x.rect(a0, 0, a1 - a0, H); x.clip(); x.globalCompositeOperation = 'destination-over'; x.drawImage(src, 0, 0, W, H); x.restore();
   }
   // SFSW: abalone shell laid between the trim bands (the photo, mirrored tile to tile so there are no seams)
   const abImg = {};

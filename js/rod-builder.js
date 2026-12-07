@@ -88,6 +88,7 @@
     '.rb-rbar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;padding:8px;background:var(--c-dark2,#14181d);border:1px solid var(--c-border);border-radius:var(--radius)}.rb-rnd-slot .rb-rbar{display:flex;margin:0 0 10px}.rb-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d1117;transition:opacity .4s}.rb-load-out{opacity:0;pointer-events:none}.rb-load-in{display:flex;flex-direction:column;align-items:center;gap:10px;color:#e6e8eb;font-family:var(--font-body,inherit);text-align:center}.rb-load-in b{font-size:20px;letter-spacing:.02em}.rb-load-in span{font-size:14px;color:#8a94a3}.rb-load-sp{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--c-gold,#d4a73c);animation:rbspin .8s linear infinite;margin-bottom:6px}@keyframes rbspin{to{transform:rotate(360deg)}}html.rb-loading{overflow:hidden}.rb-fbr{flex-basis:100%;height:2px}.rb-fax{display:flex;flex:0 0 auto;gap:0;margin:0;border:1px solid var(--c-border);border-radius:8px;overflow:hidden}.rb-exs .rb-fax button{background:none;border:0;border-right:1px solid var(--c-border);border-radius:0;color:var(--c-muted);padding:8px 14px;font:600 14px var(--font-body,inherit);cursor:pointer}.rb-exs .rb-fax button:last-child{border-right:0}.rb-exs .rb-fax button.on{background:var(--c-gold);color:#111}.rb-fax small{font-size:12px;opacity:.85}.rb-rg-sz.rb-rg-sz2{margin-left:24px;display:flex;align-items:center;gap:10px}.rb-len.rb-len-off{filter:blur(2px);opacity:.45;pointer-events:none;user-select:none}',
     '.gsx{display:flex;flex-direction:column;gap:16px;margin:10px 0 6px}.gsx-h{font:700 13px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gsx-h i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c-gold);color:#111;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.gsx-h small{font:400 12px var(--font-body,inherit);letter-spacing:0;text-transform:none;color:var(--c-muted)}.gsx-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.gsx-l{min-width:90px;color:var(--c-muted);font-size:14px}.gsx .rb-seg button small{color:#e0b13a;font-size:11px}.gsx .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}.gsx .rb-seg button[aria-pressed=true] small{color:#111}.gsx-acc{margin-bottom:10px}.gsx-adv summary{cursor:pointer;color:var(--c-muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}.gsx-adv[open] summary{margin-bottom:10px}'+
     '#grip-groups .option-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}#butt-options,#seat-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#grip-groups .option-list{display:grid!important;gap:8px}#grip-groups .option-list>:not(.option-item),#butt-options>:not(.option-item),#seat-options>:not(.option-item){grid-column:1/-1}#grip-groups .option-item,#butt-options .option-item,#seat-options .option-item{margin:0;min-width:0}#seat-options .option-item,#butt-options .option-item{flex-direction:column;align-items:stretch;gap:6px;text-align:left}#seat-options .option-item>.acc-thumb,#butt-options .option-item>.acc-thumb{width:100%!important;height:70px!important;flex:none}#seat-options .acc-thumb img,#butt-options .acc-thumb img{width:100%;height:100%;object-fit:contain}#seat-options .option-item-price,#butt-options .option-item-price{align-self:flex-start;margin:0}#seat-options .option-item-name,#butt-options .option-item-name{white-space:normal}@media(max-width:700px){#grip-groups .option-list,#butt-options,#seat-options{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+    '.rb-ovb{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--c-gold);border-radius:var(--radius);background:rgba(201,148,40,.05)}.rb-ovr{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.rb-ovr>span{font:700 12px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);min-width:150px}.rb-ovb .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}.rb-ovb small{color:#e0b13a;font-size:11px}.rb-ovb button[aria-pressed=true] small{color:#111}.rb-ovsh{display:flex;flex-wrap:wrap;gap:8px}.rb-ovsh button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid var(--c-border);border-radius:8px;background:none;color:inherit;font-size:11px;cursor:pointer}.rb-ovsh img{width:54px;height:30px;object-fit:cover;border-radius:4px}.rb-ovsh button[aria-pressed=true]{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.rb-ovmet{display:flex;flex-wrap:wrap;gap:6px}.rb-ovmet button{width:26px;height:26px;border-radius:50%;border:2px solid #555;cursor:pointer}.rb-ovmet button[aria-pressed=true]{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.45)}'+
     '.dc-item{flex-direction:column}.dc-hd2{display:flex;align-items:center;gap:12px;cursor:pointer}.dc-nm{flex:none}.dc-sum{flex:1;color:var(--c-muted);font-size:12px}.dc-hd2 .dc-x{margin-left:auto}.dc-item.act .dc-pick{margin:4px 0 2px}.dc-im{display:block;width:100%;height:100%;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.dc-th .dc-im{width:76px;height:30px}.dc-pick .dc-im{width:100px;height:34px;color:#f2f2f0}.dc-item{cursor:pointer}.dc-item.act{border-color:var(--c-gold)}.dc-s{background:none;border:1px solid var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-s.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}.dc-pick button.on{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.dc-pick-h{grid-column:1/-1;margin:0;color:var(--c-muted);font-size:13px}'+
     '.dc-box{display:flex;flex-direction:column;gap:10px;margin-top:10px}.dc-item{display:flex;gap:12px;padding:10px;border:1px solid var(--c-border);border-radius:var(--radius);background:rgba(255,255,255,.02)}.dc-th{width:84px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#3b3f45;border-radius:6px}.dc-th svg{width:76px;height:26px}.dc-th b{font-size:20px}.dc-main{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}.dc-hd{display:flex;justify-content:space-between;align-items:center}.dc-x{background:none;border:0;color:var(--c-muted);font-size:16px;cursor:pointer}.dc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dc-row>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);min-width:74px}.dc-row small{color:var(--c-muted)}.dc-c{width:24px;height:24px;border-radius:50%;border:2px solid #555;cursor:pointer}.dc-c.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.4)}.dc-row select,.dc-lines input,.dc-main textarea{background:#0f1318;color:inherit;border:1px solid var(--c-border);border-radius:6px;padding:7px 9px;font:inherit;max-width:100%}.dc-lines{display:flex;flex-direction:column;gap:6px}.dc-mini{align-self:flex-start;background:none;border:1px dashed var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-ph{max-width:120px;max-height:60px;border-radius:4px}.dc-add{align-self:flex-start;background:none;border:1px dashed var(--c-gold);color:var(--c-gold);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}.dc-add small{color:#e0b13a}.dc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.dc-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:#2f3338;border:1px solid var(--c-border);border-radius:8px;color:#f2f2f0;cursor:pointer;font-size:12px}.dc-pick button:hover{border-color:var(--c-gold)}.dc-pick svg{width:96px;height:32px}.dc-big{font-size:22px;line-height:32px}'+
     '.blank-colors{margin:10px 0 4px}.blank-colors-l{font-size:13px;color:var(--c-muted);margin-bottom:6px}.blank-colors-l b{color:var(--c-text,#eee)}.blank-colors-row{display:flex;flex-wrap:wrap;gap:7px}.blank-colors-row button{width:26px;height:26px;border-radius:50%;border:2px solid #555;cursor:pointer}.blank-colors-row button.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.45)}.blank-colors-p{align-self:center;color:#e0b13a;font-size:12px;margin-left:6px}.blank-colors-note{margin-top:8px;color:var(--c-gold);font-size:13px;font-weight:600}'+
@@ -450,6 +451,37 @@
     var extras = [].filter.call(list.children, function (c) { return !c.classList.contains('option-item'); }); if (!extras.length) return;
     var i = items.indexOf(sel), end = items[Math.min(items.length - 1, i - (i % 2) + 1)];
     extras.forEach(function (x) { end.parentNode.insertBefore(x, end.nextSibling); end = x; }); }); }
+  // ── the bar above the designer for wraps over dragon scales / abalone: wrap type, axes, presets, the shell or the scales' metallic ──
+  var ovBar = null;
+  function ovRender() { if (!dzBox) return; var on = OVER_IDS[S.wrapId] && S.wrapMode === 'build';
+    if (!ovBar) { ovBar = el('div', 'rb-ovb'); dzBox.insertBefore(ovBar, dzBox.firstChild);
+      ovBar.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; ovPick(b.dataset.g, b.dataset.v); }); }
+    ovBar.style.display = on ? '' : 'none'; if (!on) return;
+    var k = S.overKind || 'diamond', ax = S.overAx === 4 ? 4 : 2, ab = S.wrapId === 'abalone-over';
+    var seg = function (g, L, cur) { return '<div class="rb-seg">' + L.map(function (o) { return '<button type="button" data-g="' + g + '" data-v="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    var rc = (presetOf(S.wrapId) || {}).recs || [];
+    var h = '<div class="rb-ovr"><span>Wrap over the ' + (ab ? 'shell' : 'scales') + '</span>' + seg('kind', [['diamond', 'Diamond'], ['chevron', 'Chevron'], ['cross', 'Cross wrap']], k) + seg('ax', [[2, '2 axis'], [4, '4 axis <small>+$50</small>']], ax) + '</div>' +
+      '<div class="rb-ovr"><span>Presets</span>' + seg('pre', rc.slice(0, 5).map(function (r, i) { return [i, 'Preset ' + (i + 1)]; }), S.dgPre) + '</div>';
+    if (ab) { var C = ((val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: [] }).colors;
+      h += '<div class="rb-ovr"><span>Shell</span><div class="rb-ovsh">' + C.map(function (c, i) { return '<button type="button" data-g="shell" data-v="' + i + '" aria-pressed="' + ((S.abaloneColorIdx || 0) === i) + '"><img src="' + BASE + 'rod-parts/abalone/' + c.toLowerCase() + '.jpg" alt=""><span>' + c + '</span></button>'; }).join('') + '</div></div>'; }
+    else if (k === 'cross') { var W = dw(), G = []; try { G = W.WL_THREADS.groups([]).filter(function (g) { return /Metallic/.test(g[0]) && !/Twist/.test(g[0]); }); } catch (e) {}
+      var cur = (S.dgUnder || {}).metal;
+      h += '<div class="rb-ovr"><span>Scales metallic</span><div class="rb-ovmet">' + G.map(function (g) { return g[1].map(function (t) { return '<button type="button" data-g="met" data-v="' + t[1] + '" title="' + t[0] + '" aria-pressed="' + (cur === t[1]) + '" style="background:' + t[1] + '"></button>'; }).join(''); }).join('') + '</div></div>'; }
+    ovBar.innerHTML = h; }
+  async function ovPick(g, v) { var id = S.wrapId, w = dw();
+    if (g === 'pre') return dgPreset(+v);
+    if (g === 'shell') { S.abaloneColorIdx = +v; ovRender(); return updateAll(); }
+    if (g === 'met') { S.dgUnder = Object.assign({}, S.dgUnder || {}, { metal: v }); ovRender(); return updateAll(); }
+    if (g === 'ax') { S.overAx = +v; ovRender();
+      if (dzKind === 'cross') return dgPreset(S.dgPre || 0);   // the cross wrap redrawn on 2 or 4 axis lines
+      try { if (id === '2axis-dragon') press(w, '#ovAx [data-v="' + v + '"]'); else press(w, '#axes [data-v="' + v + '"]'); } catch (e) {}
+      clearTimeout(readT); readT = setTimeout(readDesign, 120); return; }
+    if (g === 'kind') { var was = S.overKind || 'diamond'; if (was === v) return;
+      if (id === '2axis-dragon' && dzKind !== 'cross') try { var cc = w.wlCapture(); if (cc.dragon) S.dgUnder = { metal: cc.dragon.metal, line: cc.dragon.line, sax: +cc.axes || 8, angle: cc.angle || '45' }; } catch (e) {}   // the scales go on under the cross wrap
+      S.overKind = v; S.dgPre = 0; ovRender();
+      if ((v === 'cross') !== (was === 'cross')) return dgPreset(0);   // a different designer: start on Preset 1
+      try { if (id === '2axis-dragon') press(w, '#ovPat [data-v="' + v + '"]'); else press(w, '#pattern [data-v="' + v + '"]'); } catch (e) {}
+      clearTimeout(readT); readT = setTimeout(readDesign, 120); } }
   var cur = 0, reached = 0;
   // the site menu only counts when it really stays pinned to the top of the window while the page scrolls
   function navH() { var n = document.querySelector('.nav'); if (!n) return 0; var pos = getComputedStyle(n).position;
@@ -630,6 +662,9 @@
     p.splitOn = !!sw; if (sw) p.split = sw.id === 'abalone' ? abSpec(S.splitAbaloneColorIdx) : wrapSpec(sw.id, main, sup, null, notes, 'split wrap');
     var loc = wrapLoc();   // Main / Split / Both: the same wrap on the split copies the main design
     if (loc === 'split' || (loc === 'both' && S.splitSame !== false)) { p.splitOn = true; p.split = JSON.parse(JSON.stringify(p.main)); }
+    if (S.wrapMode !== 'random' && OVER_IDS[S.wrapId] && p.main && p.main.full) {   // what goes under the wrap: the abalone shell, or (under a cross wrap) the dragon scales
+      if (S.wrapId === 'abalone-over') p.main = Object.assign({}, p.main, { under: { img: BASE + 'rod-parts/abalone/' + String((((val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }) || { colors: [] }).colors[S.abaloneColorIdx || 0]) || 'Classic').toLowerCase() + '.jpg' } });
+      else if (S.overKind === 'cross') p.main = Object.assign({}, p.main, { under: { dragon: S.dgUnder || { metal: '#8c8f94', line: '#141414', sax: 8, angle: '45' } } }); }
     if (loc === 'split') p.mainOn = false;
     if (slotDiff()) { var B = S.wrapSlot === 'split' ? slotSpec(true) : S.splitDesign ? withSlot(S.splitDesign, 'split', function () { return slotSpec(false); }) : null;   // the split's own wrap
       p.splitOn = !!(B && B.main); if (B && B.main) p.split = JSON.parse(JSON.stringify(B.main)); }
@@ -669,6 +704,7 @@
     try { rgPrice(); } catch (e) {}
     try { abPrice(); } catch (e) {}
     try { locSync(); gsSync(); } catch (e) {}
+    try { ovRender(); } catch (e) {}
     var r = _update.apply(this, arguments);
     try { locSync(); } catch (e) {}
     try { draftSave(); } catch (e) {}
@@ -771,7 +807,17 @@
   var WRAPS = val('ROD_WRAPS') || [];
   var wrapById = function (id) { return WRAPS.find(function (w) { return w.id === id; }); };
   var idByName = function (n) { var w = WRAPS.find(function (x) { return x.name === n; }); return w ? w.id : null; };
-  var presetOf = function (id) { var w = wrapById(id); return w ? PRESET[w.name] : null; };
+  // wraps over dragon scales / abalone: the wrap on top can be a diamond, chevron or cross wrap, 2 or 4 axis (S.overKind, S.overAx)
+  var OVER_IDS = { '2axis-dragon': 1, 'abalone-over': 1 };
+  PRESET['Wrap Over Abalone'] = { k: 'taper', p: 'diamond', a: 2, recs: [   // open diamonds / chevrons, the shell shows inside them
+    { trim: '862 Black', stripes: [['9860 Metallic Silver', 1], ['862 Black', 2], ['9860 Metallic Silver', 1]] },
+    { trim: '484 Deep Sea', stripes: [['9100 Metallic Gold', 1], ['484 Deep Sea', 2], ['807 White', 1], ['484 Deep Sea', 2]] },
+    { trim: '862 Black', chev: true, stripes: [['862 Black', 2], ['9440 Metallic Turquoise', 1], ['862 Black', 2]] }] };
+  var overCross = function (id) { var b = PRESET['2 Axis Cross Wrap'] || {}; return { k: 'cross', a: S.overAx === 4 ? 4 : 2, recs: (b.recs || []).filter(function (r) { return r && (r.cs || r.pat); }).map(function (r) { var o = Object.assign({}, r); delete o.between; return o; }) }; };   // no pattern between: the shell / scales show between the cross wraps
+  var presetOf = function (id) { var w = wrapById(id); if (!w) return null;
+    if (OVER_IDS[id] && S.overKind === 'cross') return overCross(id);
+    if (id === 'abalone-over') return Object.assign({}, PRESET[w.name], { p: S.overKind === 'chevron' ? 'chevron' : 'diamond', a: S.overAx === 4 ? 4 : 2 });
+    return PRESET[w.name]; };
   var wrapSec = $('sec-rod-wraps'), colorSec = secOf('sec-wrap-color'), optList = $('rod-wrap-options');
   if (optList) { var dwT = null; new MutationObserver(function (ms) {   // however and whenever the list gets drawn, it gets its Diamond / Chevron rows and examples
     var it = optList.querySelector('.option-item'); if (!it || it.__rbd) return;   // only a freshly drawn list (our own moves inside it don't count)
@@ -875,6 +921,7 @@
     return out;
   }
   function wrapIdFor(cap, kind) {
+    if (OVER_IDS[S.wrapId]) return S.wrapId;   // the wrap over dragon scales / abalone stays itself whatever its top pattern
     var ax = +cap.axes || 2;
     if (kind === 'cross') return idByName(ax >= 4 ? '4 Axis Cross Wrap' : '2 Axis Cross Wrap');   // a snowflake is a 2 axis cross wrap
     if (cap.pattern === 'trim') return idByName('Trim Band');
@@ -1049,10 +1096,10 @@
     clearTimeout(readT); readT = setTimeout(readDesign, 30); setTimeout(exButtons, 60);
   }
   var dgBusy = false;
-  async function dgPreset(i) { if (dgBusy || S.wrapId !== '2axis-dragon') return; dgBusy = true; S.dgPre = i;   // a preset = that example, in the customizer
-    try { recPick['2axis-dragon'] = i; S.wrapMode = 'example'; await toDesigner('2axis-dragon'); } catch (e) {}
+  async function dgPreset(i) { var id = S.wrapId; if (dgBusy || !OVER_IDS[id]) return; dgBusy = true; S.dgPre = i;   // a preset = that example (or, under a cross wrap, the cross wrap presets), in the customizer
+    try { recPick[id] = i; S.wrapMode = 'example'; await toDesigner(id); } catch (e) {}
     S.wrapMode = 'build'; dgBusy = false; try { renderModes(); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 150); setTimeout(dragonSync, 300); }
-  function overAxFee() { var d = designOn(), c = d && d.setup, o = c && c.pattern === 'dragon' && c.dragon && c.dragon.over; return o && o.on && +o.axes === 4 ? 50 : 0; }   // wrap over dragon scales: 4 axis +$50
+  function overAxFee() { if (!OVER_IDS[S.wrapId]) return 0; var d = designOn(), c = d && d.setup; if (!c) return 0; var o = c.pattern === 'dragon' && c.dragon && c.dragon.over, ax = o ? +o.axes : +c.axes; return ax === 4 ? 50 : 0; }   // over wraps: 4 axis +$50   // wrap over dragon scales: 4 axis +$50
   function dragonFee() { var d = designOn(), c = d && d.setup; return c && c.pattern === 'dragon' && !(c.dragon && c.dragon.over && c.dragon.over.on) ? (DRAG_AX[+c.axes] || 0) : 0; }
   // Dragon Scale: the metallic overwrap is picked from all the Metallic and Ultra-UV Metallic threads, shown right here (no color board);
   // a plain Dragon Scale has no "wrap over it" (that's the 2 Axis Wrap Over Dragon Scales), and presets don't apply to dragon scales
@@ -1062,16 +1109,7 @@
       var ov = dd.getElementById('ovOn'), ovl = ov && ov.closest('label'); if (ovl) ovl.style.display = S.wrapId === 'dragon' ? 'none' : '';
       var pb = dd.getElementById('sfswPresets'); if (pb) pb.style.display = drag ? 'none' : '';
       if (ovl && S.wrapId === '2axis-dragon') ovl.style.display = 'none';   // the wrap over is always on here
-      var a8 = dd.querySelector('#ovAx [data-v="8"]'); if (a8) a8.style.display = 'none';   // 2 or 4 axis
-      var a4 = dd.querySelector('#ovAx [data-v="4"]'); if (a4 && !a4.querySelector('small')) a4.insertAdjacentHTML('beforeend', ' <small style="color:#e0b13a;font-size:11px">+$50</small>');
-      var dp = dd.getElementById('sfswDgPre');
-      if (S.wrapId === '2axis-dragon' && S.wrapMode === 'build') { if (!dp) { dp = dd.createElement('div'); dp.id = 'sfswDgPre'; dp.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px';
-          var rc = (presetOf('2axis-dragon') || {}).recs || [];
-          dp.innerHTML = '<b style="font-size:15px">Presets</b>' + rc.map(function (r, i) { return '<button type="button" data-i="' + i + '" style="padding:7px 14px;border-radius:8px;border:1px solid #c9a227;background:none;color:inherit;cursor:pointer;font:inherit">Preset ' + (i + 1) + '</button>'; }).join('');
-          dp.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) dgPreset(+b.dataset.i); });
-          var host = dd.getElementById('dragonBox'); host.parentNode.insertBefore(dp, host); }
-        dp.style.display = ''; [].forEach.call(dp.querySelectorAll('button'), function (b) { var on = +b.dataset.i === S.dgPre; b.style.background = on ? '#c9a227' : 'none'; b.style.color = on ? '#111' : 'inherit'; }); }
-      else if (dp) dp.style.display = 'none';
+      var ovr = dd.getElementById('ovCtl'); if (ovr && S.wrapId === '2axis-dragon') { [].forEach.call(ovr.querySelectorAll('#ovPat,#ovAx'), function (x) { var l = x.previousElementSibling; x.style.display = 'none'; if (l && !l.id) l.style.display = 'none'; }); }   // wrap type and axes are picked above the designer
       if (!drag) return;
       var sw = dd.getElementById('dgSw'), mi = dd.getElementById('dgMetal'), ml = mi && mi.closest('label'); if (sw) sw.style.display = 'none'; if (ml) ml.style.display = 'none';
       var mine = dd.getElementById('sfswDgMet');
@@ -1399,7 +1437,7 @@
   function setMode(m, quiet) {
     var was = S.wrapMode; S.wrapMode = m; try { syncSkips(); } catch (e) {} try { if (dz && dz.contentWindow) crossPresetHook(dz.contentWindow); } catch (e) {}
     if (m === 'build' && was === 'example' && S.wrapId === 'cross-2') setTimeout(function () { try { var cw = dz.contentWindow, ps = cw.document.getElementById('pat'), k = 0; crossPresetHook(cw); if (ps && [].some.call(ps.options, function (o) { return o.value === '__sfswP' + k; })) { ps.value = '__sfswP' + k; ps.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {} }, 400);   // the customizer starts on Preset 1   // Builder's Choice hides the Trim Bands step
-    if (m === 'build' && was === 'example' && S.wrapId === '2axis-dragon') setTimeout(function () { dgPreset(0); }, 300);   // the wrap over dragon scales: Customize opens on Preset 1
+    if (m === 'build' && was === 'example' && OVER_IDS[S.wrapId]) setTimeout(function () { dgPreset(0); }, 300);   // the wrap over dragon scales: Customize opens on Preset 1
     if (m === 'build' && was !== 'build') { lastPreset = null; presetFill(); genericDesign(); if (S.wrapId === 'trim-band') try { var tps = dz.contentDocument.getElementById('sfswTrimPreset'); if (tps) { tps.value = '0'; tps.dispatchEvent(new Event('change')); } } catch (e) {}   /* every customizer starts on Preset 1 */ if (typeof setMore === 'function') { setMore(); setTimeout(fitDz, 60); } }
     if (m === 'random' && was !== 'random') { S.supportIdxs = (S.supportIdxs || []).slice(0, 3); call('renderSupportingRows'); }   // Builder's Choice starts at main + 3 supporting
     renderModes(); updTop(); if (quiet) return;
@@ -1510,6 +1548,7 @@
   var FAMILIES = [{ name: 'Diamond Wrap', ids: ['diam-2', 'diam-4', 'closed-4', 'axis-16'], ax: [2, 4, 8, 16] },
                   { name: 'Chevron Wrap', ids: ['chev-2', 'chev-4', 'chev-8', 'chev-16'], ax: [2, 4, 8, 16] },
                   { name: 'Dragon Scale', ids: ['dragon', '2axis-dragon'], labels: ['Scales Only', 'Wrap Over'] },
+                  { name: 'Abalone', ids: ['abalone', 'abalone-over'], labels: ['Shell Only', 'Wrap Over'] },
                   { name: 'Cross Wrap', ids: ['cross-2', 'cross-4'], ax: [2, 4] }];   // the wrap over the scales is a switch in the Dragon Scale row
   function famOf(id) { for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].ids.indexOf(id) >= 0) return FAMILIES[i]; return null; }
   function rowId(id) { var f = famOf(id); return f ? f.ids[0] : id; }   // the list row a wrap shows in
@@ -1639,6 +1678,8 @@
       it.lines.push({ label: 'Split Wrap', value: (sw0.name || sd.wrapId) + (sd.wrapMode === 'random' ? " (Builder's Choice)" : sd.customDesign && sd.customDesign.summary ? ' · ' + sd.customDesign.summary : '') + (sd.customDesign && sd.customDesign.colors ? ' · ' + sd.customDesign.colors.map(function (c) { return c.name; }).join(', ') : '') + '  +$' + slotFee() }); }
     if (it.lines && dcList().length) { var PL = {}; dcPlaces().forEach(function (q) { PL[q[0]] = q[1]; });
       it.lines.push({ label: 'Decals', value: dcList().map(function (d) { return dcName(d) + (d.k === 'text' ? ' "' + (d.lines || []).filter(Boolean).join(' / ') + '"' : d.k === 'other' ? (d.desc ? ': ' + d.desc : '') + (d.img ? ' (photo attached)' : '') : '') + ' (' + (DC_COL[d.c] || DC_COL.white)[0] + ', ' + (PL[d.at || 'above'] || 'Above the main wrap') + ', ' + (d.side === 'bottom' ? 'bottom' : 'top') + ' of the blank)'; }).join('; ') + '  +$' + (call('decalAdder') || 0) }); }
+    if (it.lines && OVER_IDS[S.wrapId] && S.wrapMode === 'build') { var ab0 = S.wrapId === 'abalone-over', AC = ((val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }) || { colors: [] }).colors;
+      it.lines.push({ label: ab0 ? 'Wrap Over Abalone' : 'Wrap Over Dragon Scales', value: ({ diamond: 'Diamond', chevron: 'Chevron', cross: 'Cross wrap' })[S.overKind || 'diamond'] + ' · ' + (S.overAx === 4 ? '4 axis +$50' : '2 axis') + (ab0 ? ' · ' + (AC[S.abaloneColorIdx || 0] || 'Classic') + ' shell' : S.overKind === 'cross' && S.dgUnder ? ' · scales ' + S.dgUnder.metal : '') }); }
     if (it.lines && splitTB()) it.lines.push({ label: 'Trim Band on Split', value: S.splitPair ? 'One on each side of the grips  +$25' : 'One in the center' });
     if (it.lines && crossTrimFee()) it.lines.push({ label: 'Cross Wrap Trims', value: crossTrimThreads() + ' thread' + (crossTrimThreads() === 1 ? '' : 's') + '  +$' + crossTrimFee() });
     if (it.lines && crossSizeFee()) it.lines.push({ label: 'Cross Wrap Pattern Size', value: (+S.customDesign.setup.sizePct || 0) + '%  +$' + crossSizeFee() });
