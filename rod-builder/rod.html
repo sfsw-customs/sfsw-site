@@ -1174,22 +1174,22 @@ let vtgTex = null;
 const vtgMouth = (x, th) => SS(0.26, 0.14, Math.abs(ANG(th, 0))) * SS(3.95, 4.05, x) * SS(4.45, 4.35, x);
 function vtgR(x, th) {   // SFSW: per Brett's photos: a long straight body; near the nose a raised hood hump on the reel-foot side whose ramp runs back diagonally down the sides; then a short slim nose tube
   const top = Math.cos(th), side = Math.abs(Math.sin(th));
-  let r = 0.47;
-  if (top > 0 && x > 1.9 && x < 3.9) r = Math.min(r, 0.44 / top);                                     // reel-foot flat on top
+  let r = 0.4;   // slimmer, per Brett
+  if (top > 0 && x > 1.9 && x < 3.9) r = Math.min(r, 0.38 / top);                                     // reel-foot flat on top
   if (top < 0.35) [1.8, 1.88, 1.96].forEach(g => { r -= 0.012 * SS(0.022, 0, Math.abs(x - g)) * SS(0.35, 0.05, top); });   // ribs below the hood
   // the hood hump: starts further back down the sides (diagonal ramp), peaks just behind the nose, then steps down into the nose tube
   const xs = 3.05 + 1.15 * SS(-0.6, 1, top), w = SS(-0.55, 0.9, top);
-  const hump = 0.13 * w * SS(xs, xs + 0.45, x) * (1 + 0.25 * SS(4.1, 4.55, x)) * SS(4.82, 4.68, x);
+  const hump = 0.12 * w * SS(xs, xs + 0.45, x) * (1 + 0.25 * SS(4.1, 4.55, x)) * SS(4.82, 4.68, x);
   r += hump;
   r -= 0.012 * w * SS(0.035, 0, Math.abs(x - xs)) * SS(0.15, 0.4, side);                              // the crease along the ramp's edge
-  r += (0.405 - r) * SS(4.7, 4.86, x);                                                                 // nose tube
+  r += (0.355 - r) * SS(4.7, 4.86, x);                                                                 // nose tube
   r += 0.014 * SS(5.3, 5.38, x) - 0.045 * SS(5.45, 5.5, x);                                            // bead at the open nose
   // sliding hood: a cup over the nut end, furthest along the top, with a U notch at the top center for the reel foot
   const at = Math.abs(ANG(th, 0)), e = 1.62 + 0.4 * Math.pow(Math.max(0, top), 1.4) - 0.28 * SS(0.3, 0.14, at);
-  const hoodR = 0.56 - 0.035 * (1 - SS(1.2, 1.27, x)) + 0.02 * Math.max(0, top) * SS(1.45, 1.85, x);
+  const hoodR = 0.5 - 0.035 * (1 - SS(1.2, 1.27, x)) + 0.02 * Math.max(0, top) * SS(1.45, 1.85, x);
   r += (hoodR - r) * SS(e + 0.06, e - 0.02, x);
   r -= 0.008 * SS(0.02, 0, Math.abs(x - 1.34)) + 0.008 * SS(0.02, 0, Math.abs(x - 1.42));
-  r += (Math.min(r, 0.44 / Math.max(0.4, top)) - r) * vtgMouth(x, th);                               // the hood mouth on the ramp, open toward the butt
+  r += (Math.min(r, 0.38 / Math.max(0.4, top)) - r) * vtgMouth(x, th);                               // the hood mouth on the ramp, open toward the butt
   return r;
 }
 function alpsVtgSeat() {
@@ -1321,7 +1321,7 @@ function alpsRubberButt(g, lathe) {
 // aluminum face, then the anodized band with two bright cut lines; the threaded stem sits inside the grip.
 function alpsAlumRubberButt(g, col, lathe) {
   const R = 0.64, hex = MC[col] || '#888', matte = col === 'Black';
-  lathe([[0.03, R * 0.7], [0.0, R * 0.74], [0.004, R * 0.86], [0.03, R * 0.97], [0.08, R], [0.2, R], [0.215, R * 0.985], [0.215, 0]], pebbled(), 0);
+  lathe([[0.03, R * 0.7], [0.0, R * 0.74], [0.004, R * 0.86], [0.03, R * 0.97], [0.06, R], [0.1, R], [0.11, R * 0.985], [0.11, 0]], pebbled(), 0);   // SFSW: rubber end half as long
   const brushed = document.createElement('canvas'); brushed.width = brushed.height = 256; const b = brushed.getContext('2d');
   const gr = b.createRadialGradient(110, 100, 10, 128, 128, 130); gr.addColorStop(0, '#dcd8ce'); gr.addColorStop(1, '#a9a59c'); b.fillStyle = gr; b.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 160; i++) { b.strokeStyle = `rgba(255,255,255,${Math.random() * 0.08})`; b.beginPath(); b.arc(128, 128, Math.random() * 128, 0, 7); b.stroke(); }
@@ -1329,9 +1329,9 @@ function alpsAlumRubberButt(g, col, lathe) {
   const face = new THREE.Mesh(new THREE.CircleGeometry(R * 0.73, 64), new THREE.MeshStandardMaterial({ map: bt, metalness: 0.75, roughness: 0.35 }));
   face.rotation.y = -Math.PI / 2; face.position.x = 0.028; face.userData.part = 's-butt'; g.add(face);
   const m = new THREE.MeshStandardMaterial({ color: hex, metalness: matte ? 0.35 : 0.9, roughness: matte ? 0.55 : 0.25 }), bright = metal('#e4e6ea', 0.18);
-  lathe([[0, 0], [0, R * 0.985], [0.2, R * 0.985], [0.215, R * 0.95], [0.215, 0]], m, 0.2);
-  [0.06, 0.13].forEach(t => lathe([[0, 0], [0, R * 0.99], [0.012, R * 0.99], [0.012, 0]], bright, 0.2 + t));
-  return 0.415;
+  lathe([[0, 0], [0, R * 0.985], [0.2, R * 0.985], [0.215, R * 0.95], [0.215, 0]], m, 0.095);
+  [0.06, 0.13].forEach(t => lathe([[0, 0], [0, R * 0.99], [0.012, R * 0.99], [0.012, 0]], bright, 0.095 + t));
+  return 0.31;
 }
 // ALPS Triangle Weighted Butt, from the product photos: a rounded black head cut with three flats, a metal disc in
 // the end, then the colored metal collar into the grip with a lip ring and two bright lines
