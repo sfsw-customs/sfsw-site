@@ -88,7 +88,7 @@
     '.rb-rbar{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;padding:8px;background:var(--c-dark2,#14181d);border:1px solid var(--c-border);border-radius:var(--radius)}.rb-rnd-slot .rb-rbar{display:flex;margin:0 0 10px}.rb-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0d1117;transition:opacity .4s}.rb-load-out{opacity:0;pointer-events:none}.rb-load-in{display:flex;flex-direction:column;align-items:center;gap:10px;color:#e6e8eb;font-family:var(--font-body,inherit);text-align:center}.rb-load-in b{font-size:20px;letter-spacing:.02em}.rb-load-in span{font-size:14px;color:#8a94a3}.rb-load-sp{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--c-gold,#d4a73c);animation:rbspin .8s linear infinite;margin-bottom:6px}@keyframes rbspin{to{transform:rotate(360deg)}}html.rb-loading{overflow:hidden}.rb-fbr{flex-basis:100%;height:2px}.rb-fax{display:flex;flex:0 0 auto;gap:0;margin:0;border:1px solid var(--c-border);border-radius:8px;overflow:hidden}.rb-exs .rb-fax button{background:none;border:0;border-right:1px solid var(--c-border);border-radius:0;color:var(--c-muted);padding:8px 14px;font:600 14px var(--font-body,inherit);cursor:pointer}.rb-exs .rb-fax button:last-child{border-right:0}.rb-exs .rb-fax button.on{background:var(--c-gold);color:#111}.rb-fax small{font-size:12px;opacity:.85}.rb-rg-sz.rb-rg-sz2{margin-left:24px;display:flex;align-items:center;gap:10px}.rb-len.rb-len-off{filter:blur(2px);opacity:.45;pointer-events:none;user-select:none}',
     '.gsx{display:flex;flex-direction:column;gap:16px;margin:10px 0 6px}.gsx-h{font:700 13px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gsx-h i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c-gold);color:#111;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.gsx-h small{font:400 12px var(--font-body,inherit);letter-spacing:0;text-transform:none;color:var(--c-muted)}.gsx-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.gsx-l{min-width:90px;color:var(--c-muted);font-size:14px}.gsx .rb-seg button small{color:#e0b13a;font-size:11px}.gsx .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}.gsx .rb-seg button[aria-pressed=true] small{color:#111}.gsx-acc{margin-bottom:10px}.gsx-adv summary{cursor:pointer;color:var(--c-muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}.gsx-adv[open] summary{margin-bottom:10px}'+
     '#grip-groups .option-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}#butt-options,#seat-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#grip-groups .option-list{display:grid!important;gap:8px}#grip-groups .option-list>:not(.option-item),#butt-options>:not(.option-item),#seat-options>:not(.option-item){grid-column:1/-1}#grip-groups .option-item,#butt-options .option-item,#seat-options .option-item{margin:0;min-width:0}#seat-options .option-item,#butt-options .option-item{flex-direction:column;align-items:stretch;gap:6px;text-align:left}#seat-options .option-item>.acc-thumb,#butt-options .option-item>.acc-thumb{width:100%!important;height:70px!important;flex:none}#seat-options .acc-thumb img,#butt-options .acc-thumb img{width:100%;height:100%;object-fit:contain}#seat-options .option-item-price,#butt-options .option-item-price{align-self:flex-start;margin:0}#seat-options .option-item-name,#butt-options .option-item-name{white-space:normal}@media(max-width:700px){#grip-groups .option-list,#butt-options,#seat-options{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
-    '.rb-gwz{margin:12px 0 4px}.rb-gwz-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.rb-gwz-bar button{padding:8px 16px;border-radius:999px;border:1px solid var(--c-border);background:none;color:inherit;font:inherit;cursor:pointer}.rb-gwz-bar button.on{border-color:var(--c-gold);color:var(--c-gold)}.rb-gwz-bar small{color:var(--c-muted);font-size:12px}'+
+    '.rb-gwz{margin:-2px 0 12px;padding:12px;border:1px solid var(--c-gold);border-top:0;border-radius:0 0 var(--radius) var(--radius)}.rb-gwz-top{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.rb-gwz-n{margin:0;color:var(--c-muted);font-size:13px}.rb-gwz-n b{color:#e0b13a}.rb-gwc{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--c-gold);background:none;color:var(--c-gold);font:600 13px var(--font-body,inherit);cursor:pointer}.rb-gwc.on{background:var(--c-gold);color:#111}#guide-wrap-options .option-item{display:flex;align-items:center;gap:12px}#guide-wrap-options .option-item-body{flex:1;text-align:left}#guide-wrap-options .option-item-price{min-width:64px;text-align:right}.rb-gwz .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}'+
     '.rb-fchk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;cursor:pointer;padding:6px 2px}.rb-fchk input{width:20px;height:20px;accent-color:var(--c-gold)}.rb-fchk small{color:#e0b13a;font-size:13px}.rb-dgm{display:flex;flex-direction:column;gap:8px;flex-basis:100%}.rb-dgm>span{font:700 12px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold)}.rb-dgg small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted);margin-bottom:5px}.rb-dgg>div{display:flex;flex-wrap:wrap;gap:7px}.rb-dgg button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer}.rb-dgg button.on{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.5)}'+
     '.rb-ovb{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--c-gold);border-radius:var(--radius);background:rgba(201,148,40,.05)}.rb-ovr{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.rb-ovr>span{font:700 12px var(--font-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold);min-width:150px}.rb-ovb .rb-seg button[aria-pressed=true]{background:var(--c-gold);color:#111}.rb-ovb small{color:#e0b13a;font-size:11px}.rb-ovb button[aria-pressed=true] small{color:#111}.rb-ovsh{display:flex;flex-wrap:wrap;gap:8px}.rb-ovsh button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid var(--c-border);border-radius:8px;background:none;color:inherit;font-size:11px;cursor:pointer}.rb-ovsh img{width:54px;height:30px;object-fit:cover;border-radius:4px}.rb-ovsh button[aria-pressed=true]{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.rb-ovmet{display:flex;flex-wrap:wrap;gap:6px}.rb-ovmet button{width:26px;height:26px;border-radius:50%;border:2px solid #555;cursor:pointer}.rb-ovmet button[aria-pressed=true]{border-color:var(--c-gold);box-shadow:0 0 0 2px rgba(201,162,39,.45)}'+
     '.dc-item{flex-direction:column}.dc-hd2{display:flex;align-items:center;gap:12px;cursor:pointer}.dc-nm{flex:none}.dc-sum{flex:1;color:var(--c-muted);font-size:12px}.dc-hd2 .dc-x{margin-left:auto}.dc-item.act .dc-pick{margin:4px 0 2px}.dc-im{display:block;width:100%;height:100%;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}.dc-th .dc-im{width:76px;height:30px}.dc-pick .dc-im{width:100px;height:34px;color:#f2f2f0}.dc-item{cursor:pointer}.dc-item.act{border-color:var(--c-gold)}.dc-s{background:none;border:1px solid var(--c-border);color:var(--c-muted);border-radius:6px;padding:5px 10px;font-size:13px;cursor:pointer}.dc-s.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}.dc-pick button.on{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}.dc-pick-h{grid-column:1/-1;margin:0;color:var(--c-muted);font-size:13px}'+
@@ -484,30 +484,66 @@
       if ((v === 'cross') !== (was === 'cross')) return dgPreset(0);   // a different designer: start on Preset 1
       try { if (id === '2axis-dragon') press(w, '#ovPat [data-v="' + v + '"]'); else press(w, '#pattern [data-v="' + v + '"]'); } catch (e) {}
       clearTimeout(readT); readT = setTimeout(readDesign, 120); } }
-  // ── Guide wraps: Customize opens the Guide Wrap Designer (the photos are for ideas); priced as the category picked ──
+  // ── Guide wraps: a Customize button on each style's row opens the Guide Wrap Designer under it, set up for that style ──
+  //   Standard: feet wraps only (no underwrap) · Deluxe / Signature: underwrap on · Abalone: the underwrap is the shell (pick its color) ·
+  //   Dragon Scale: the underwrap is 8 or 16 axis dragon scales (pick the metallic), center bands over them +$GW_DG_BAND
+  var GW_DG_BAND = 10, GW_SENT = '#010203';   // a stand-in underwrap color the 3D rod swaps for the shell / scales
   var gwBox = null, gwF = null, gwT = null;
-  function gwHexes() { return { main: hexOf(S.mainIdx), sup: (S.supportIdxs || []).map(hexOf) }; }
-  function gwMount() { var list = $('guide-wrap-options'); if (!list || gwBox) return;
-    gwBox = el('div', 'rb-gwz', '<div class="rb-gwz-bar"><button type="button" data-m="example">Photos</button><button type="button" data-m="build">Customize</button><small>Customize a guide wrap in the designer · priced as the style picked above</small></div><div class="rb-gwz-host"></div>');
-    list.parentNode.insertBefore(gwBox, list.nextSibling);
-    gwBox.addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; S.gwMode = b.dataset.m; if (!S.guideWrapUserSelected) { S.guideWrapUserSelected = true; } gwSync(true); updateAll(); }); }
-  function gwSync(open) { gwMount(); if (!gwBox) return; var on = S.gwMode === 'build';
-    [].forEach.call(gwBox.querySelectorAll('button[data-m]'), function (b) { b.classList.toggle('on', b.dataset.m === (on ? 'build' : 'example')); });
-    var host = gwBox.querySelector('.rb-gwz-host'); host.style.display = on ? '' : 'none';
+  function gwKind(id) { return id === 'gw-abalone' ? 'abalone' : id === 'dragon-scale' ? 'dragon' : id === 'under-wrapped' ? 'std' : 'under'; }
+  function gwCust() { return S.gwMode === 'build' && S.gwCustoms && S.gwCustoms[S.guideWrapId]; }
+  function gwBands(o) { return ((o && o.st && o.st.bands) || []).filter(function (b) { return b && +b.t > 0 && String(b.c).toLowerCase() !== GW_SENT; }).length; }
+  function gwFee() { var o = gwCust(); return o && gwKind(S.guideWrapId) === 'dragon' && gwBands(o) ? GW_DG_BAND : 0; }
+  function gwUnderSpec() { var k = gwKind(S.guideWrapId);
+    if (k === 'abalone') { var C = ((val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: ['Classic'] }).colors; return { kind: 'img', src: BASE + 'rod-parts/abalone/' + String(C[S.gwShell || 0] || 'Classic').toLowerCase() + '.jpg' }; }
+    if (k === 'dragon') return { kind: 'dragon', metal: S.gwDgMetal || '#8c8f94', ax: S.gwDgAx === 16 ? 16 : 8 };
+    return null; }
+  function gwShape(o) { var k = gwKind(S.guideWrapId); o.vals = o.vals || {};   // the style's rules on a designer setup
+    if (k === 'std') o.uOn = false; else o.uOn = true;
+    if (k === 'abalone') { o.vals.uC = GW_SENT; if (o.st) o.st.bands = []; }
+    if (k === 'dragon') o.vals.uC = GW_SENT;
+    return o; }
+  function gwStart(w) { var sp = guideWrapSpec(S.guideWrapId === 'dragon-scale' || S.guideWrapId === 'gw-abalone' ? 'gw-advanced' : S.guideWrapId, hexOf(S.mainIdx), (S.supportIdxs || []).map(hexOf), []), o = w.wlCapture();
+    o.uOn = !!sp.under; o.vals = o.vals || {}; o.vals.uC = sp.underC; o.vals.fC = sp.footC; o.st.bands = gwKind(S.guideWrapId) === 'dragon' ? [{ c: GW_SENT, t: 1 }] : sp.bands; o.st.trims = sp.trims; return gwShape(o); }
+  function gwRows() {   // the Customize button on each style's row; the designer opens under the row being customized
+    var list = $('guide-wrap-options'); if (!list) return;
+    [].forEach.call(list.querySelectorAll('.option-item'), function (it) { var m = /pickGuideWrap\('([^']+)'\)/.exec(it.getAttribute('onclick') || ''); if (!m) return; var id = m[1];
+      var b = it.querySelector('.rb-gwc'); if (!b) { b = el('button', 'rb-gwc', 'Customize'); b.type = 'button'; var pr = it.querySelector('.option-item-price'); pr ? it.insertBefore(b, pr) : it.appendChild(b);
+        b.addEventListener('click', function (e) { e.stopPropagation(); var on = S.gwMode === 'build' && S.guideWrapId === id; S.guideWrapId = id; S.guideWrapUserSelected = true; S.gwMode = on ? 'example' : 'build'; call('renderGuideWraps'); updateAll(); if (!on) setTimeout(function () { gwBox && gwBox.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80); }); }
+      var cur = S.gwMode === 'build' && S.guideWrapId === id; b.classList.toggle('on', cur); b.textContent = cur ? 'Close designer' : 'Customize'; }); }
+  function gwSync() { var list = $('guide-wrap-options'); if (!list) return; gwRows();
+    if (!gwBox) { gwBox = el('div', 'rb-gwz', '<div class="rb-gwz-top"></div><div class="rb-gwz-host"></div>');
+      gwBox.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; var g = b.dataset.g, v = b.dataset.v;
+        if (g === 'shell') S.gwShell = +v; if (g === 'met') S.gwDgMetal = v; if (g === 'ax') S.gwDgAx = +v; gwTop(); updateAll(); }); }
+    var on = S.gwMode === 'build', row = [].find.call(list.querySelectorAll('.option-item'), function (it) { return (it.getAttribute('onclick') || '').indexOf("'" + S.guideWrapId + "'") > 0; });
+    gwBox.style.display = on && row ? '' : 'none';
+    if (on && row && row.nextSibling !== gwBox) row.parentNode.insertBefore(gwBox, row.nextSibling);
     var pw = $('gw-photo-wrap'); if (pw) pw.closest('.wrap-preview').style.display = on ? 'none' : '';
-    if (on && !gwF) { gwF = document.createElement('iframe'); gwF.id = 'f-guide';   // (the id the designer knows as the Rod Builder's own: no sign-up card)
-      gwF.title = 'Guide Wrap Designer'; gwF.style.cssText = 'width:100%;border:0;height:1100px;background:transparent'; gwF.src = BASE + 'guide.html'; host.appendChild(gwF);
-      gwF.addEventListener('load', function () { var w = gwF.contentWindow; try { var st0 = w.document.createElement('style'); st0.textContent = '.wrap>header,.wlsave,.share,#shareBox,.howbox,.lockcard,[data-upgrade],.wrap>section.gw1,.wrap>section.panel:not(.gw){display:none!important}.wrap{padding-top:0!important;max-width:none!important}html,body{background:transparent!important}'; w.document.head.appendChild(st0); } catch (e) {}
-        var go = function () { if (!w.wlCapture) return setTimeout(go, 150);
-          try { var o = S.gwCustom ? JSON.parse(JSON.stringify(S.gwCustom)) : null;
-            if (!o) { var sp = guideWrapSpec(S.guideWrapId || 'under-wrapped', gwHexes().main, gwHexes().sup, []); o = w.wlCapture(); o.uOn = !!sp.under; o.vals = o.vals || {}; o.vals.uC = sp.underC; o.vals.fC = sp.footC; o.st.bands = sp.bands; o.st.trims = sp.trims; }
-            w.wlApply(o); } catch (e) {}
-          var rd = function () { clearTimeout(gwT); gwT = setTimeout(function () { try { S.gwCustom = JSON.parse(JSON.stringify(w.wlCapture())); updateAll(); } catch (e) {} }, 250); };
-          ['input', 'change', 'click', 'pointerup'].forEach(function (ev) { w.document.addEventListener(ev, rd, true); });
-          try { var fit = function () { var wr = w.document.querySelector('.wrap'); gwF.style.height = Math.max(400, Math.ceil((wr ? wr.getBoundingClientRect().height : w.document.body.scrollHeight)) + 24) + 'px'; }; fit(); new w.ResizeObserver(fit).observe(w.document.querySelector('.wrap') || w.document.body); } catch (e) {}
-          rd(); };
+    if (!on) return; gwTop();
+    if (!gwF) { gwF = document.createElement('iframe'); gwF.id = 'f-guide';   // (the id the designer knows as the Rod Builder's own: no sign-up card)
+      gwF.title = 'Guide Wrap Designer'; gwF.style.cssText = 'width:100%;border:0;height:900px;background:transparent'; gwF.src = BASE + 'guide.html'; gwBox.querySelector('.rb-gwz-host').appendChild(gwF);
+      gwF.addEventListener('load', function () { var w = gwF.contentWindow, d = w.document;
+        try { var st0 = d.createElement('style'); st0.textContent = '.wrap>header,.wlsave,.share,#shareBox,.howbox,.lockcard,[data-upgrade],.wrap>section.gw1,.wrap>section.panel:not(.gw),#uOnBox{display:none!important}.wrap{padding-top:0!important;max-width:none!important}html,body{background:transparent!important}html.k-std #uSec{display:none!important}html.k-abalone #uSec{display:none!important}html.k-dragon #uBox>.opts{display:none!important}html.k-dragon #bands>*:first-child{display:none!important}'; d.head.appendChild(st0); } catch (e) {}
+        var go = function () { if (!w.wlCapture) return setTimeout(go, 150); gwLoad();
+          var rd = function () { clearTimeout(gwT); gwT = setTimeout(function () { try { (S.gwCustoms = S.gwCustoms || {})[S.guideWrapId] = gwShape(JSON.parse(JSON.stringify(w.wlCapture()))); updateAll(); } catch (e) {} }, 250); };
+          ['input', 'change', 'click', 'pointerup'].forEach(function (ev) { d.addEventListener(ev, rd, true); });
+          try { var fit = function () { var wr = d.querySelector('.wrap'); gwF.style.height = Math.max(300, Math.ceil(wr ? wr.getBoundingClientRect().height : d.body.scrollHeight) + 24) + 'px'; }; fit(); new w.ResizeObserver(fit).observe(d.querySelector('.wrap') || d.body); } catch (e) {} };
         go(); }); }
-    if (open && on) setTimeout(function () { gwBox.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+    else if (gwF.__k !== S.guideWrapId) gwLoad(); }
+  function gwLoad() { var w = gwF && gwF.contentWindow; if (!w || !w.wlCapture) return; gwF.__k = S.guideWrapId; var k = gwKind(S.guideWrapId);
+    ['std', 'under', 'abalone', 'dragon'].forEach(function (x) { w.document.documentElement.classList.toggle('k-' + x, x === k); });
+    var o = S.gwCustoms && S.gwCustoms[S.guideWrapId]; try { w.wlApply(o ? JSON.parse(JSON.stringify(o)) : gwStart(w)); (S.gwCustoms = S.gwCustoms || {})[S.guideWrapId] = gwShape(JSON.parse(JSON.stringify(w.wlCapture()))); } catch (e) {} updateAll(); }
+  function gwTop() { var t = gwBox && gwBox.querySelector('.rb-gwz-top'); if (!t) return; var k = gwKind(S.guideWrapId), h = '';
+    var seg = function (g, L, cur) { return '<div class="rb-seg">' + L.map(function (o) { return '<button type="button" data-g="' + g + '" data-v="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    if (k === 'std') h = '<p class="rb-gwz-n">Standard guide wraps are the feet wraps and trims only.</p>';
+    if (k === 'abalone') { var C = ((val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: [] }).colors;
+      h = '<div class="rb-ovr"><span>Abalone underwrap</span><div class="rb-ovsh">' + C.map(function (c, i) { return '<button type="button" data-g="shell" data-v="' + i + '" aria-pressed="' + ((S.gwShell || 0) === i) + '"><img src="' + BASE + 'rod-parts/abalone/' + c.toLowerCase() + '.jpg" alt=""><span>' + c + '</span></button>'; }).join('') + '</div></div>'; }
+    if (k === 'dragon') { var W = gwF && gwF.contentWindow, G = []; try { G = W.WL_THREADS.groups([]).filter(function (g) { return /^Metallic ·|^Ultra-UV/.test(g[0]); }); } catch (e) {}
+      h = '<div class="rb-ovr"><span>Dragon scale underwrap</span>' + seg('ax', [[8, '8 axis'], [16, '16 axis']], S.gwDgAx === 16 ? 16 : 8) + '</div>' +
+        '<div class="rb-ovr"><span>Scales metallic</span><div class="rb-ovmet">' + G.map(function (g) { return g[1].map(function (x) { return '<button type="button" data-g="met" data-v="' + x[1] + '" title="' + x[0] + '" aria-pressed="' + ((S.gwDgMetal || '#8c8f94') === x[1]) + '" style="background:' + x[1] + '"></button>'; }).join(''); }).join('') + '</div></div>' +
+        '<p class="rb-gwz-n">Add center bands over the scales below · <b>+$' + GW_DG_BAND + '</b></p>';
+      if (!G.length) setTimeout(gwTop, 600); }
+    t.innerHTML = h; t.style.display = h ? '' : 'none'; }
+  var cur = 0, reached = 0;
   var cur = 0, reached = 0;
   // the site menu only counts when it really stays pinned to the top of the window while the page scrolls
   function navH() { var n = document.querySelector('.nav'); if (!n) return 0; var pos = getComputedStyle(n).position;
@@ -700,7 +736,7 @@
     p.decals = dcStrips();   // the decals, one picture per spot
     var HKC = { Black: ['#1c1c1e', 0.35], Silver: ['#d6d9dd', 0.18], Gunmetal: ['#55575b', 0.42], Titanium: ['#e4e6e9', 0.08] }, hkc = HKC[(S.hookKeeperColor || {})[S.hookKeeperId]] || HKC.Silver;   // titanium: polished silver; gunmetal: a satin dark grey
     p.hk = S.hookKeeperId ? { at: call('hookKeeperAt') || 'main', col: hkc[0], rough: hkc[1], thread: (function () { var tr = S.customDesign && S.customDesign.setup && S.customDesign.setup.trims; return (tr && tr.c) || main || '#141414'; })(), type: S.hookKeeperId === 'hk-basic' ? 'basic' : S.hookKeeperId === 'hk-dropshot' ? 'dropshot' : 'deluxe', sc: S.hookKeeperId === 'hk-basic' ? 0.42 : S.hookKeeperId === 'hk-dropshot' ? 0.6 : S.hookKeeperSize === 'Large' ? 0.76 : 0.6 } /* real sizes: basic is tiny; deluxe small / large */ : null;   // the hook keeper on the 3D rod
-    p.gw = S.gwMode === 'build' && S.gwCustom ? { full: S.gwCustom } : S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
+    p.gw = gwCust() ? { full: gwCust(), under: gwUnderSpec() } : S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
       : { under: false, underC: '#1a1a1a', footC: '#1a1a1a', bands: [], trims: [{ c: '#dabd66', t: 3 }] };   // black foot wraps with gold trim bands (9130 Metallic Gold) until a guide wrap is picked (wrap examples don't change them)
     return { p: p, notes: notes };
   }
@@ -1707,7 +1743,7 @@
     var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === o.wrapId; }) || {};
     return 50 + withSlot(o, S.wrapSlot === 'split' ? 'main' : 'split', function () { return (w.adder || 0) + (call('supportExtraFee') || 0) + feeHere() - pairFee() - gsFee(); }); }
   function exView() { return S.wrapMode === 'example' && S.wrapId !== 'abalone' && !!presetOf(S.wrapId); }   // an example is for ideas: only the wrap's own price shows
-  window.calcUVMetallicFee = function () { return slotFee() + feeHere() + (call('blankColorFee') || 0) + (exView() ? 0 : overAxFee()); };   // + a colored Judge blank
+  window.calcUVMetallicFee = function () { return gwFee() + slotFee() + feeHere() + (call('blankColorFee') || 0) + (exView() ? 0 : overAxFee()); };   // + a colored Judge blank
   function feeHere() { if (exView()) return pairFee() + gsFee(); return pairFee() + gsFee() + metFee() + lenFee() + (underOn() ? UNDER_FEE : 0) + (fillerOn() ? fillFee() : 0) + (innerOn() ? innerFee() : 0) + dragonFee() + tbLenFee() + tbPartFee() + crossSizeFee() + crossTrimFee() + bcScaleFee(); };   // (the wrap length rides along here)
   var _order = window.buildOrderItem;
   if (typeof _order === 'function') window.buildOrderItem = function () {
@@ -2106,6 +2142,7 @@
   }
   var _acc = window.renderAccessories;
   if (typeof _acc === 'function') window.renderAccessories = function () { var r = _acc.apply(this, arguments); renderTrims(); return r; };
+  var _gwr = window.renderGuideWraps; if (typeof _gwr === 'function') window.renderGuideWraps = function () { var r = _gwr.apply(this, arguments); try { gwSync(); } catch (e) {} return r; };
   var _seats2 = window.renderSeats;   // the ALPS Aluminum seat brings the 'below the reel seat' spot for the ALPS Trim Ring
   if (typeof _seats2 === 'function') window.renderSeats = function () { var r = _seats2.apply(this, arguments); var had = S.trimLoc && S.trimLoc.seat; trimLoc(); syncTrimQty(); renderTrims(); if (had && !S.trimLoc.seat) updateAll(); return r; };
   var _grips2 = window.renderGrips;   // full grips can't have the split rings

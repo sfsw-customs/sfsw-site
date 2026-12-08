@@ -1348,7 +1348,7 @@ function pickSplitAbaloneColor(i) {
   S.splitAbaloneColorIdx = parseInt(i);
   renderSplitWrapPreview();
 }
-function pickGuideWrap(id) { S.guideWrapId = id; S.guideWrapPhotoIdx = 0; S.guideWrapUserSelected = true; renderGuideWraps(); updateAll(); }
+function pickGuideWrap(id) { if (S.guideWrapId !== id) S.gwMode = 'example'; S.guideWrapId = id; S.guideWrapPhotoIdx = 0; S.guideWrapUserSelected = true; renderGuideWraps(); updateAll(); }
 function prevGuideWrapPhoto() {
   const gw = getGuideWrap();
   // A wrap may have no gallery photos (Blacked Out); `% 0` would yield NaN.
