@@ -873,8 +873,9 @@ const ROD_WRAPS = [
 
 // ── GUIDE WRAPS ──
 const GUIDE_WRAPS = [
-  {id:"under-wrapped", name:"Standard",      adder:0,   photos:["../preview/guide-wraps/guide-standard-1.png","../preview/guide-wraps/guide-standard-2.png","../preview/guide-wraps/guide-standard-3.png","../preview/guide-wraps/guide-standard-4.png","../preview/guide-wraps/guide-standard-5.png","../preview/guide-wraps/guide-standard-6.png","../preview/guide-wraps/guide-standard-7.png","../preview/guide-wraps/guide-standard-8.png","../preview/guide-wraps/guide-standard-9.png"]},
-  {id:"gw-advanced",   name:"Advanced",      adder:30,  photos:["../preview/guide-wraps/guide-advanced-1.png","../preview/guide-wraps/guide-advanced-2.png","../preview/guide-wraps/guide-advanced-3.png","../preview/guide-wraps/guide-advanced-4.png","../preview/guide-wraps/guide-advanced-5.png","../preview/guide-wraps/guide-advanced-6.png","../preview/guide-wraps/guide-advanced-7.png","../preview/guide-wraps/guide-advanced-8.png","../preview/guide-wraps/guide-advanced-9.png"]},
+  {id:"under-wrapped", name:"Standard",      adder:0,   photos:["../preview/guide-wraps/guide-standard-5.png","../preview/guide-wraps/guide-standard-9.png"]},
+  {id:"gw-advanced",   name:"Advanced",      adder:30,  photos:["../preview/guide-wraps/guide-standard-1.png","../preview/guide-wraps/guide-standard-2.png","../preview/guide-wraps/guide-standard-3.png","../preview/guide-wraps/guide-standard-4.png","../preview/guide-wraps/guide-standard-6.png","../preview/guide-wraps/guide-standard-7.png","../preview/guide-wraps/guide-standard-8.png"]},
+  {id:"gw-signature",  name:"Signature",     adder:50,  photos:["../preview/guide-wraps/guide-advanced-1.png","../preview/guide-wraps/guide-advanced-2.png","../preview/guide-wraps/guide-advanced-3.png","../preview/guide-wraps/guide-advanced-4.png","../preview/guide-wraps/guide-advanced-5.png","../preview/guide-wraps/guide-advanced-6.png","../preview/guide-wraps/guide-advanced-7.png","../preview/guide-wraps/guide-advanced-8.png","../preview/guide-wraps/guide-advanced-9.png"]},
   {id:"gw-abalone",    name:"Abalone",       adder:50,  photos:["../preview/guide-wraps/guide-abalone-1.png"]},
   {id:"dragon-scale",  name:"Dragon Scale",  adder:100, photos:["../preview/guide-wraps/dragon scale 1.png","../preview/guide-wraps/dragon scale 2.png","../preview/guide-wraps/dragon scale 3.png","../preview/guide-wraps/dragon scale 4.png","../preview/guide-wraps/dragon scale 5.png","../preview/guide-wraps/dragon scale 6.png","../preview/guide-wraps/dragon scale 7.png"]},
   {id:"blacked-out",   name:"Blacked Out",   adder:0,   photos:[]}
@@ -2233,7 +2234,7 @@ function updateAll() {
     ['Colors',      colorSummary + (extraFee ? '  +$'+extraFee : '')],
     ['Rod Wrap',    wrap.name + (wrap.adder ? '  +$'+wrap.adder : '')],
     ...(showSplitWrap && getSplitWrap() ? [['Split Wrap', getSplitWrap().name + (splitWrapAdder() ? '  +$' + splitWrapAdder() : '')]] : []),
-    ['Guide Wrap', gw.name + (guideWrapAdder() ? '  +$'+guideWrapAdder() : '')],
+    ['Guide Wrap', gw.name + (S.gwMode==='build' ? ' (customized)' : '') + (guideWrapAdder() ? '  +$'+guideWrapAdder() : '')],
     ['Accessories', accSummary],
   ].map(([l,v]) => `<div class="summary-line"><span class="sl-label">${l}</span><span class="sl-val">${v}</span></div>`).join('');
 
@@ -2315,7 +2316,7 @@ function buildOrderItem() {
       {label:'Colors',      value: colorLine},
       {label:'Rod Wrap',    value: getWrap().name + (S.customDesign ? ' — Custom Design: ' + S.customDesign.summary : '') + (getWrap().adder ? '  +$' + getWrap().adder : '')},
       ...(isSplitGrip() && getSplitWrap() ? [{label:'Split Wrap', value: getSplitWrap().name + (splitWrapAdder() ? '  +$' + splitWrapAdder() : '')}] : []),
-      {label:'Guide Wrap', value: getGuideWrap().name + (guideWrapAdder() ? '  +$' + guideWrapAdder() : '')},
+      {label:'Guide Wrap', value: getGuideWrap().name + (S.gwMode==='build' ? ' (customized)' : '') + (guideWrapAdder() ? '  +$' + guideWrapAdder() : '')},
       {label:'Accessories', value: accessoriesSummaryText()},
     ],
     total: calcTotal(),
