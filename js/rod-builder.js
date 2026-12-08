@@ -487,7 +487,7 @@
   // ── Guide wraps: a Customize button on each style's row opens the Guide Wrap Designer under it, set up for that style ──
   //   Standard: feet wraps only (no underwrap) · Deluxe / Signature: underwrap on · Abalone: the underwrap is the shell (pick its color) ·
   //   Dragon Scale: the underwrap is 8 or 16 axis dragon scales (pick the metallic), center bands over them +$GW_DG_BAND
-  var GW_DG_BAND = 10, GW_SENT = '#010203';   // a stand-in underwrap color the 3D rod swaps for the shell / scales
+  var GW_DG_BAND = 25, GW_SENT = '#010203';   // a stand-in underwrap color the 3D rod swaps for the shell / scales
   var gwBox = null, gwF = null, gwT = null;
   function gwKind(id) { return id === 'gw-abalone' ? 'abalone' : id === 'dragon-scale' ? 'dragon' : id === 'under-wrapped' ? 'std' : 'under'; }
   function gwCust() { return S.gwMode === 'build' && S.gwCustoms && S.gwCustoms[S.guideWrapId]; }
@@ -499,7 +499,7 @@
     return null; }
   function gwShape(o) { var k = gwKind(S.guideWrapId); o.vals = o.vals || {};   // the style's rules on a designer setup
     if (k === 'std') o.uOn = false; else o.uOn = true;
-    if (k === 'abalone') { o.vals.uC = GW_SENT; if (o.st) o.st.bands = []; }
+    if (k === 'abalone') { o.vals.uC = GW_SENT; if (o.st) o.st.bands = [{ c: GW_SENT, t: 1 }]; }   // all shell: no center threads
     if (k === 'dragon') o.vals.uC = GW_SENT;
     return o; }
   function gwStart(w) { var sp = guideWrapSpec(S.guideWrapId === 'dragon-scale' || S.guideWrapId === 'gw-abalone' ? 'gw-advanced' : S.guideWrapId, hexOf(S.mainIdx), (S.supportIdxs || []).map(hexOf), []), o = w.wlCapture();
@@ -520,13 +520,15 @@
     var pw = $('gw-photo-wrap'); if (pw) pw.closest('.wrap-preview').style.display = on ? 'none' : '';
     if (!on) return; gwTop();
     if (!gwF) { gwF = document.createElement('iframe'); gwF.id = 'f-guide';   // (the id the designer knows as the Rod Builder's own: no sign-up card)
-      gwF.title = 'Guide Wrap Designer'; gwF.style.cssText = 'width:100%;border:0;height:900px;background:transparent'; gwF.src = BASE + 'guide.html'; gwBox.querySelector('.rb-gwz-host').appendChild(gwF);
+      gwF.title = 'Guide Wrap Designer'; gwF.style.cssText = 'width:100%;border:0;height:0;opacity:0;background:transparent;transition:opacity .25s';   // hidden until it's set up, so the designer's own page never flashes
+      var ld = el('p', 'rb-gwz-n rb-gwz-ld', 'Loading the designer…'); gwBox.querySelector('.rb-gwz-host').appendChild(ld); gwF.src = BASE + 'guide.html'; gwBox.querySelector('.rb-gwz-host').appendChild(gwF);
       gwF.addEventListener('load', function () { var w = gwF.contentWindow, d = w.document;
         try { var st0 = d.createElement('style'); st0.textContent = '.wrap>header,.wlsave,.share,#shareBox,.howbox,.lockcard,[data-upgrade],.wrap>section.gw1,.wrap>section.panel:not(.gw),#uOnBox{display:none!important}.wrap{padding-top:0!important;max-width:none!important}html,body{background:transparent!important}html.k-std #uSec{display:none!important}html.k-abalone #uSec{display:none!important}html.k-dragon #uBox>.opts{display:none!important}html.k-dragon #bands>*:first-child{display:none!important}'; d.head.appendChild(st0); } catch (e) {}
         var go = function () { if (!w.wlCapture) return setTimeout(go, 150); gwLoad();
           var rd = function () { clearTimeout(gwT); gwT = setTimeout(function () { try { (S.gwCustoms = S.gwCustoms || {})[S.guideWrapId] = gwShape(JSON.parse(JSON.stringify(w.wlCapture()))); updateAll(); } catch (e) {} }, 250); };
           ['input', 'change', 'click', 'pointerup'].forEach(function (ev) { d.addEventListener(ev, rd, true); });
-          try { var fit = function () { var wr = d.querySelector('.wrap'); gwF.style.height = Math.max(300, Math.ceil(wr ? wr.getBoundingClientRect().height : d.body.scrollHeight) + 24) + 'px'; }; fit(); new w.ResizeObserver(fit).observe(d.querySelector('.wrap') || d.body); } catch (e) {} };
+          setTimeout(function () { gwF.__ok = 1; gwF.style.opacity = '1'; ld.remove(); fit && fit(); }, 350);
+          var fit; try { fit = function () { if (!gwF.__ok) return; var wr = d.querySelector('.wrap'); gwF.style.height = Math.max(300, Math.ceil(wr ? wr.getBoundingClientRect().height : d.body.scrollHeight) + 24) + 'px'; }; fit(); fit; new w.ResizeObserver(fit).observe(d.querySelector('.wrap') || d.body); } catch (e) {} };
         go(); }); }
     else if (gwF.__k !== S.guideWrapId) gwLoad(); }
   function gwLoad() { var w = gwF && gwF.contentWindow; if (!w || !w.wlCapture) return; gwF.__k = S.guideWrapId; var k = gwKind(S.guideWrapId);
@@ -654,6 +656,7 @@
   function guideWrapSpec(id, main, sup, notes) {
     var a = sup[0] || main, b = sup[1] || sup[0] || main;
     if (id === 'blacked-out') return { under: false, underC: '#1a1a1a', footC: '#1a1a1a', bands: [{ c: '#1a1a1a', t: 4 }], trims: [{ c: '#1a1a1a', t: 3 }] };
+    if (id === 'gw-abalone' || id === 'dragon-scale') return { under: true, underC: GW_SENT, footC: main, bands: [{ c: GW_SENT, t: 1 }], trims: [{ c: a, t: 2 }, { c: main, t: 1 }, { c: a, t: 2 }], uTex: gwUnderSpec() };
     if (id === 'under-wrapped') return { under: true, underC: a, footC: main, bands: [{ c: b, t: 1 }], trims: [{ c: b, t: 2 }] };
     if (id !== 'gw-advanced' && id !== 'gw-signature') notes.push('the guide wrap pattern');
     return { under: true, underC: a, footC: main, bands: [{ c: main, t: 2 }, { c: b, t: 1 }, { c: main, t: 2 }, { c: b, t: 1 }], trims: [{ c: a, t: 2 }, { c: main, t: 1 }, { c: a, t: 2 }] };
@@ -736,7 +739,7 @@
     p.decals = dcStrips();   // the decals, one picture per spot
     var HKC = { Black: ['#1c1c1e', 0.35], Silver: ['#d6d9dd', 0.18], Gunmetal: ['#55575b', 0.42], Titanium: ['#e4e6e9', 0.08] }, hkc = HKC[(S.hookKeeperColor || {})[S.hookKeeperId]] || HKC.Silver;   // titanium: polished silver; gunmetal: a satin dark grey
     p.hk = S.hookKeeperId ? { at: call('hookKeeperAt') || 'main', col: hkc[0], rough: hkc[1], thread: (function () { var tr = S.customDesign && S.customDesign.setup && S.customDesign.setup.trims; return (tr && tr.c) || main || '#141414'; })(), type: S.hookKeeperId === 'hk-basic' ? 'basic' : S.hookKeeperId === 'hk-dropshot' ? 'dropshot' : 'deluxe', sc: S.hookKeeperId === 'hk-basic' ? 0.42 : S.hookKeeperId === 'hk-dropshot' ? 0.6 : S.hookKeeperSize === 'Large' ? 0.76 : 0.6 } /* real sizes: basic is tiny; deluxe small / large */ : null;   // the hook keeper on the 3D rod
-    p.gw = gwCust() ? { full: gwCust(), under: gwUnderSpec() } : S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
+    p.gw = gwCust() ? { full: gwShape(gwCust()), uTex: gwUnderSpec() } : S.guideWrapUserSelected ? guideWrapSpec(S.guideWrapId, main, sup, notes)
       : { under: false, underC: '#1a1a1a', footC: '#1a1a1a', bands: [], trims: [{ c: '#dabd66', t: 3 }] };   // black foot wraps with gold trim bands (9130 Metallic Gold) until a guide wrap is picked (wrap examples don't change them)
     return { p: p, notes: notes };
   }

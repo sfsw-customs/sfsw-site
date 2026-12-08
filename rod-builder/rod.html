@@ -2135,7 +2135,7 @@ const sfswBoot = (async () => {
   async function setGuideWrap(spec) {
     const key = JSON.stringify(spec); if (last.gw === key) return false; last.gw = key;
     const w = await guideReady(); if (!w.wlCapture) return false;
-    globalThis.__sfswGUnder = spec.under || null;   // SFSW: an abalone or dragon scale underwrap
+    globalThis.__sfswGUnder = spec.uTex || null;   // SFSW: an abalone or dragon scale underwrap
     if (spec.full) { try { w.wlApply(clone(spec.full)); } catch (e) { console.warn('guide wrap', e); } await wait(120); return true; }   // SFSW: a customized guide wrap
     const o = w.wlCapture(); o.uOn = !!spec.under; o.vals = o.vals || {};
     o.vals.uC = spec.underC; o.vals.fC = spec.footC; if (spec.blank) o.vals.blankC = spec.blank;
