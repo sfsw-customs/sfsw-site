@@ -648,7 +648,7 @@
     if (S.wrapId === 'abalone') q.main = abSpec(S.abaloneColorIdx);
     else if (live && dzBusy && !rnd && presetOf(S.wrapId) && lastMain) q.main = lastMain;
     else if (!rnd && S.customDesign && S.customDesign.setup && S.customDesign.sfsw) q.main = { full: S.customDesign.setup, kind: S.customDesign.sfsw };
-    else if (!rnd && wrapLen() === BASE_LEN() && LOOK[(wrapNamed(S.wrapId) || {}).name]) q.main = { full: Object.assign({}, LOOK[wrapNamed(S.wrapId).name], { unit: 'in', len: wrapLen().toFixed(2) }), kind: 'taper' };   // until the designer is up: the wrap's own design
+    else if (!rnd && wrapLen() === BASE_LEN() && LOOK[(wrapNamed(S.wrapId) || {}).name]) q.main = { full: (function (o) { o.len = fullLen(o); return o; })(Object.assign({}, LOOK[wrapNamed(S.wrapId).name], { unit: 'in' })), kind: 'taper' };   // until the designer is up: the wrap's own design
     else q.main = wrapSpec(S.wrapId, main, sup, rnd ? null : S.customDesign, notes, 'rod wrap');
     if (q.main && !q.main.full && CFG.wrap) q.main.len = wrapLen();
     if (rnd && q.main && !q.main.full && S.wrapId !== 'abalone') q.main.trims = Object.assign({}, q.main.trims || {}, { on: false });   // Builder's Choice: no trim bands shown
@@ -1015,7 +1015,7 @@
     var base = pr.stripes.map(function (x) { return { c: hx(x[0]), t: x[1] }; }), sum = base.reduce(function (a, x) { return a + x.t; }, 0), keep = clean(w.wlCapture());
     presetClear(keep);
     if (fresh && pw) { keep.pattern = pw.p; keep.axes = pw.a; keep.nOverride = null; keep.chevTo = null; keep.center = { on: false, c: base[0].c, t: 1 };
-      keep.inner = { on: false, pattern: 'diamond', place: 'center', auto: true, stripes: [] }; keep.unit = 'in'; keep.len = wrapLen().toFixed(2); }
+      keep.inner = { on: false, pattern: 'diamond', place: 'center', auto: true, stripes: [] }; keep.unit = 'in'; keep.len = fullLen(keep); }
     var mk = function (T, measuring) { var c = JSON.parse(JSON.stringify(keep)), f = T / sum; c.stripes = base.map(function (x, i) { return { c: x.c, t: Math.max(i ? 1 : 2, Math.round(x.t * f)) }; });   /* the center starts with at least 2 threads */
       if (c.trims) { c.trims.c = hx(pr.trim); c.trims.bands = []; c.trims.noFill = false; c.trims.ends = []; } if (c.pattern === 'chevron') c.chevTo = pr.chevTo || null;   /* the preset's chevron direction */ if (measuring) { c.arms = 'show'; if (c.inner) c.inner.on = false; }
       else if (pr.inner) { c.inner = recInner(pr, hx); c.inner.stripes = c.inner.stripes.map(function (x) { return { c: x.c, t: Math.max(1, Math.round(x.t * f)) }; }); }   // the preset's own pattern between
@@ -1212,6 +1212,7 @@
     dzBusy = false; underSync(); axisSync(); dragonSync();
     var w = dw(); if (!w || !w.wlCapture || !presetOf(S.wrapId) || S.wrapMode === 'random') return;
     var cap; try { cap = clean(w.wlCapture()); } catch (e) { return; }
+    if (CFG.wrap && S.wrapId !== 'trim-band' && dzKind !== 'cross' && cap.unit === 'in' && Math.abs(+cap.len - +fullLen(cap)) > 0.02 && S.wrapSlot !== 'split') { try { var c3 = w.wlCapture(); c3.len = fullLen(c3); w.wlApply(c3); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 150); return; }   // trims changed width: keep the wrap itself at its length
     var kind = dzKind, cols = colorsOf(cap, kind), name = function (h) { try { return (w.WL_THREADS && (w.WL_THREADS.fullName || w.WL_THREADS.name)(h)) || h; } catch (e) { return h; } };
     var MET = {}, UV = {}; try { w.WL_THREADS.BRANDS.sfsw.metallic.forEach(function (h) { MET[h.toLowerCase()] = 1; }); w.WL_THREADS.BRANDS.fuji.metallic.forEach(function (h) { UV[h.toLowerCase()] = 1; }); } catch (e) {}
     var thumb = (S.customDesign && S.customDesign.thumb) || '';   // the thumbnail (cart / summary) is redrawn just after, out of the way of the 3D rod
@@ -1318,6 +1319,8 @@
   function LEN_RATE() { return isCrossWrap() ? 20 : 15; }   // +$15 each added inch (cross wraps +$20)
   function MAX_LEN() { return S.wrapId === 'abalone' ? 9 : BASE_LEN() + 12; }
   var MIN_LEN = 3, lenBox;   // lenBox: the wrap length box (in the designer, or beside the abalone colors)
+  function trimIn(c) { var t = c && c.trims; return t && t.on !== false && +t.mm ? 2 * (+t.mm) / 25.4 : 0; }   // both end trims, in inches
+  function fullLen(c) { return (wrapLen() + (S.wrapId === 'trim-band' || dzKind === 'cross' ? 0 : trimIn(c))).toFixed(2); }   // the designer's length = the wrap itself + its trims (the length picked doesn't count the trims)
   function wrapLen() { return Math.min(MAX_LEN(), Math.max(MIN_LEN, +S.wrapLen || BASE_LEN())); }
   // the Trim Band wrap: its band length in quarter inches; 2 in included, +$10 each extra inch ($2.50 a quarter inch)
   function tbLenQ() { var d = S.customDesign, t = d && d.setup && d.setup.trims; if (t && +t.actMM) return Math.max(Math.round((+t.userMM || 50.8) / 6.35), Math.floor((+(t.desMM || 0) + 0.6) / 6.35), 1);   // the band's real length (threads past the set width make it longer); a part-filled quarter inch isn't charged
@@ -1366,7 +1369,7 @@
   function lenFee() { return CFG.wrap && S.wrapId !== 'trim-band' && wrapLoc() !== 'split' && !(slotDiff() && S.wrapSlot === 'split') ? Math.max(0, wrapLen() - BASE_LEN()) * LEN_RATE() : 0; }   // the Trim Band wrap has no length to pick
   function setWrapLen(n) {
     S.wrapLen = Math.max(MIN_LEN, Math.min(MAX_LEN(), n)); renderLen();
-    var w = dw(); if (w && w.wlCapture && S.wrapMode !== 'random') { try { var c = w.wlCapture(); c.unit = 'in'; c.len = wrapLen().toFixed(2); w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 300); }
+    var w = dw(); if (w && w.wlCapture && S.wrapMode !== 'random') { try { var c = w.wlCapture(); c.unit = 'in'; c.len = fullLen(c); w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 300); }
     updateAll();
   }
   // abalone: 5 in and under +$30, 6-9 in +$60
@@ -1485,7 +1488,7 @@
     if (restore && restore.setup && restore.setup.unit === 'in' && +restore.setup.len) S.wrapLen = +restore.setup.len;
     if (fit) { cap.unit = fit.unit; cap.len = fit.len; cap.dB = fit.dB; cap.dM = fit.dM; cap.dT = fit.dT; }
     var WS = (window.SFSW_BUILDER || {}).wrap;   // this rod type's wrap: length (in) and butt / tip diameters (mm)
-    if (WS && !restore) { cap.unit = 'in'; cap.len = (+wrapLen()).toFixed(2); cap.dB = (+WS.dB).toFixed(1); cap.dT = (+WS.dT).toFixed(1); cap.dM = ((+WS.dB + +WS.dT) / 2).toFixed(1); }
+    if (WS && !restore) { cap.unit = 'in'; cap.len = fullLen(cap); cap.dB = (+WS.dB).toFixed(1); cap.dT = (+WS.dT).toFixed(1); cap.dM = ((+WS.dB + +WS.dT) / 2).toFixed(1); }
     if (!restore && dzKind === 'cross') { noCustom(w); cap.reps = null; }   // repetitions: auto, to fill the wrap
     if (!restore && REC && REC.stripes) { var hx0 = threadHex(w);   // the wrap's own design goes in first, so nothing else ever shows
       cap.stripes = REC.stripes.map(function (x) { return { c: hx0(x[0]), t: x[1] }; }); if (cap.trims) { cap.trims.c = hx0(REC.trim || REC.stripes[0][0]); cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; } if (REC.tb) cap.trims = tbOf(REC.tb, hx0); if (REC.dragon && cap.dragon) { cap.dragon.metal = hx0(REC.dragon.metal); cap.dragon.line = hx0(REC.dragon.line); if (REC.dragon.over) cap.dragon.over = Object.assign({}, cap.dragon.over, REC.dragon.over); } if (REC.sax) cap.axes = REC.sax; var ri0 = recInner(REC, hx0); if (ri0) cap.inner = ri0; else if (cap.inner) cap.inner.on = false; if (REC.chevTo) cap.chevTo = REC.chevTo; if (REC.angle || REC.dragon) cap.angle = REC.angle || '45'; }
