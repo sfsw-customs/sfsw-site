@@ -111,7 +111,7 @@
     '.rb-wflow{display:flex!important;flex-direction:column;gap:6px}.rb-wflat{display:contents!important}.rb-wflow>.rb-modes{margin:2px 0 8px}',
     '.rb-rnd-note{display:none;font-size:13px;color:var(--c-muted)}.rb-modes.rnd .rb-rnd-note{display:block}.rb-exs button.rb-exm{border-style:dashed}.rb-exs button.rb-exm.on{border-style:solid}','.rb-rpal{margin-top:4px}.rb-rp-h{font:600 11px var(--font-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--c-muted);margin:10px 0 6px}',
     '.rb-rp{display:flex;flex-wrap:wrap;gap:9px}.rb-rp button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);cursor:pointer;padding:0}.rb-rp button.on{box-shadow:0 0 0 2px var(--c-dark),0 0 0 4px var(--c-gold)}','.rb-wphoto{height:84px;margin:8px 0 2px;border-radius:var(--radius);border:1px solid var(--c-border);background:#0d0f12 center/cover no-repeat;cursor:zoom-in}',
-    '#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:17px;font-weight:600;line-height:1.25}@media(max-width:600px){#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:16px}}'+'.rb-exs button.rb-exm{order:-1;flex:1 1 40%;min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
+    '#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:17px;font-weight:600;line-height:1.25}@media(max-width:600px){#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:16px}}'+'.rb-exs>.rb-fax{order:-2}.rb-exs>.rb-fchk,.rb-exs>.rb-fbr{order:-3}.rb-exs>.rb-fax+*{}.rb-exs::before{content:"";order:-1;flex-basis:100%;height:0}'+'.rb-exs button.rb-exm{order:-1;flex:1 1 calc(50% - 3px);min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
     '.rb-modes{margin-top:14px;display:flex;flex-direction:column;gap:8px}.rb-ex-h{font:600 11px var(--font-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--c-muted);margin:4px 0 8px}',
     '.rb-ex-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rb-ex-none{color:var(--c-muted);font-size:13px;padding:6px 0}',
     '.rb-exc{flex:0 0 200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:var(--c-dark3);border:1px solid var(--c-border);border-radius:var(--radius);padding:6px;color:var(--c-text);font-size:13px;cursor:pointer;text-align:left}',
@@ -579,7 +579,7 @@
         '<button type="button" class="rb-tbs-x" data-x="' + k + '" aria-label="Remove">×</button></div>' + (tbsPal === k || tbsPal === k + 's' ? tbsPalette() : ''); };
     tbsBox.innerHTML =
       '<div class="rb-tbbc" style="margin-top:0"><span>Trim Band length</span><button type="button" data-l="-1"' + (q <= 8 ? ' disabled' : '') + ' aria-label="Shorter">−</button><b>' + (q / 4) + ' in</b><button type="button" data-l="1" aria-label="Longer">+</button>' +
-        '<small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' · +$10 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 4 fades included</small></div>' +
+        '<small>' + (q > 8 ? '+$' + ((q - 8) * 5) : '2 in included') + ' · +$20 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 2 fades included</small></div>' +
       '<div class="rb-tbs-h">Pick a preset to start from</div><div class="rb-tbs-looks"><button type="button" data-p="scratch">' + tbsStrip({ c: t.c, bands: [], ends: [] }) + '<span>Start from scratch</span></button>' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '">' + tbsStrip(T) + '<span>Preset ' + (i + 1) + (tbsPF(T) ? ' <b class="rb-tbs-fee">+$' + tbsPF(T) + '</b>' : '') + '</span></button>' : ''; }).join('') +
         '</div>' +
       '<div class="rb-tbs-uc"><span>Your colors <small>tap one to swap it everywhere</small></span><div>' + tbsColors(t).map(function (h, i) { return '<span class="rb-tbs-ucd"><button type="button" class="rb-tbs-dot' + (tbsPal === 'u' + i ? ' on' : '') + '" data-c="u' + i + '" title="' + nm(h) + '" style="background:' + h + '"></button><small>' + (i === 0 ? 'Main' : '') + '</small></span>'; }).join('') + '</div></div>' + (/^u/.test(tbsPal || '') ? tbsPalette() : '') +
@@ -1438,7 +1438,7 @@
       : 'Choose a main color and supporting colors, and we will do a unique design of our choice. 1 Main and 2 supporting colors included (3 colors) · +$10 per additional color (Black or White +$5)';
     var tbb = document.querySelector('.rb-tbbc'); if (S.wrapId === 'trim-band' && rn) { if (!tbb) { tbb = el('div', 'rb-tbbc'); rn.parentNode.insertBefore(tbb, rn.nextSibling);
         tbb.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; S.tbBcQ = Math.max(8, Math.min(48, (S.tbBcQ || 8) + 2 * +b.dataset.d)); renderRandom(); updateAll(); }); }
-      var q = S.tbBcQ || 8; tbb.innerHTML = '<span>Trim Band length</span><button type="button" data-d="-1" aria-label="Shorter"' + (q <= 8 ? ' disabled' : '') + '>\u2212</button><b>' + (q / 4) + ' in</b><button type="button" data-d="1" aria-label="Longer">+</button><small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' \u00b7 +$10 per inch longer</small>'; tbb.style.display = ''; }
+      var q = S.tbBcQ || 8; tbb.innerHTML = '<span>Trim Band length</span><button type="button" data-d="-1" aria-label="Shorter"' + (q <= 8 ? ' disabled' : '') + '>\u2212</button><b>' + (q / 4) + ' in</b><button type="button" data-d="1" aria-label="Longer">+</button><small>' + (q > 8 ? '+$' + ((q - 8) * 5) : '2 in included') + ' \u00b7 +$20 per inch longer</small>'; tbb.style.display = ''; }
     else if (tbb) tbb.style.display = 'none';
     if (bcDragon() && rndBar.__w !== S.wrapId) rndSlot = 'scale';   // the 2 Axis Wrap Over opens on the scales' metallic
     rndBar.__w = S.wrapId;
@@ -1479,12 +1479,12 @@
   function trimIn(c) { var t = c && c.trims; return t && t.on !== false && +t.mm ? 2 * (+t.mm) / 25.4 : 0; }   // both end trims, in inches
   function fullLen(c) { return (wrapLen() + (S.wrapId === 'trim-band' || dzKind === 'cross' ? 0 : trimIn(c))).toFixed(2); }   // the designer's length = the wrap itself + its trims (the length picked doesn't count the trims)
   function wrapLen() { return Math.min(MAX_LEN(), Math.max(MIN_LEN, +S.wrapLen || BASE_LEN())); }
-  // the Trim Band wrap: its band length in quarter inches; 2 in included, +$10 each extra inch ($2.50 a quarter inch)
+  // the Trim Band wrap: its band length in quarter inches; 2 in included, +$20 each extra inch ($5 a quarter inch)
   function tbLenQ() { if (S.wrapId === 'trim-band' && S.wrapMode === 'random') return S.tbBcQ || 8;   // Builder's Choice: 2 in to start, longer at the same rate
     var d = S.customDesign, t = d && d.setup && d.setup.trims; if (t && +t.actMM) return Math.max(Math.round((+t.userMM || 50.8) / 6.35), Math.floor((+(t.desMM || 0) + 0.6) / 6.35), 1);   // the band's real length (threads past the set width make it longer); a part-filled quarter inch isn't charged
     return Math.max(1, Math.round(((t && +t.mm) || 50.8) / 6.35)); }
-  // the Trim Band wrap, counted per side (each one is mirrored on the other side): 2 saw blades and 4 fades included, +$5 each extra
-  var TB_SAW = 2, TB_FADE = 4, TB_EACH = 5;
+  // the Trim Band wrap, counted per side (each one is mirrored on the other side): 2 saw blades and 2 fades included, +$10 each extra
+  var TB_SAW = 2, TB_FADE = 2, TB_EACH = 10;
   function tbCount(t) { var o = { saw: 0, fade: 0 }; if (!t) return o; var b = t.bands || [], e = t.ends || [];
     b.concat(e).forEach(function (x) { if (x.saw) o.saw++; else if (x.fade) o.fade++; });
     if (t.noFill && b.length > 1 && e.length && b[b.length - 1].fade && e[e.length - 1].fade) o.fade--;   // main color off: the center's last fade and the end bands' last fade meet as one fade
@@ -1523,7 +1523,7 @@
     var tst = d.createElement('style'); tst.textContent = '#addTrim::after{content:" \\00B7  +$1 per thread";color:#e0b13a;font-weight:600}#btKind [data-v="pattern"]::after{content:" +$50";color:#e0b13a;font-weight:600}'; d.head.appendChild(tst);   // added trims: +$1 a thread
     var paint = function () { var f = sizeFeeOf(sp.value); tag.textContent = f ? '+$' + f : 'Included'; };
     sp.addEventListener('input', paint); sp.addEventListener('change', paint); w.__sfswSzPaint = paint; paint(); } catch (e) {} }
-  function tbLenFee() { return S.wrapId === 'trim-band' ? Math.max(0, tbLenQ() - 8) * 2.5 : 0; }
+  function tbLenFee() { return S.wrapId === 'trim-band' ? Math.max(0, tbLenQ() - 8) * 5 : 0; }
   function lenFee() { return CFG.wrap && S.wrapId !== 'trim-band' && wrapLoc() !== 'split' && !(slotDiff() && S.wrapSlot === 'split') ? Math.max(0, wrapLen() - BASE_LEN()) * LEN_RATE() : 0; }   // the Trim Band wrap has no length to pick
   function setWrapLen(n) {
     S.wrapLen = Math.max(MIN_LEN, Math.min(MAX_LEN(), n)); renderLen();
