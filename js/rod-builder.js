@@ -1785,7 +1785,8 @@
   }
   if (dz) {
     var _pick = window.pickWrap, _render = window.renderWraps;
-    window.pickWrap = function (id) { var prev = designCols(); _pick(id); setTimeout(function () { toDesigner(id, null, prev); }, 40); };
+    window.pickWrap = function (id) { var prev = designCols(); if (id !== S.wrapId) { S.wrapLen = null; S.abLen = null; }   // a new wrap type starts at its own length
+      _pick(id); setTimeout(function () { toDesigner(id, null, prev); }, 40); };
     // the wrap the design is priced as stays lit in the list
     if (typeof _render === 'function') window.renderWraps = function () { var r = _render.apply(this, arguments);
       if (S.customDesign && optList) [].forEach.call(optList.querySelectorAll('.option-item'), function (o) { o.classList.toggle('selected', (o.getAttribute('onclick') || '').indexOf("'" + rowId(S.wrapId) + "'") > 0); });
