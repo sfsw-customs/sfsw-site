@@ -713,6 +713,7 @@ function render(){
   // chevrons both ways: the pattern between can sit right up against the next main chevron's first threads
   const against = chevMode && chev2 && IN.place==='against';
   if(against) cIn = 2 - W2/2;
+  else if(chev2 && (IN.place==='left' || IN.place==='right')){ const Fh=Math.max(0,F-W2)/2; cIn += (IN.place==='left'?-1:1)*Fh; }   // SFSW: a chevron between starts off one side of the open space, the center, or the other side
   const f2=chev2&&innerFlip(), uStart = chev2 ? (f2 ? cIn+W2/2 : cIn-W2/2) : cIn, offIn=(uStart-1)*st1;
   let towardS=state.from==='butt'?'tip':'butt', fromS=state.from==='butt'?'butt':'tip'; if(flipC) [towardS,fromS]=[fromS,towardS];
   const whereIn = Math.abs(offIn)<0.05 ? 'on each in-between mark' : `${Math.abs(offIn).toFixed(1)} mm toward the ${offIn>0?towardS:fromS} from each in-between mark`;
@@ -755,7 +756,7 @@ function render(){
       a=at(2*Math.abs(mod(u-v+1,2)-1)*st); b=at(2*Math.abs(mod(u+v+1,2)-1)*st);
     }
     // pattern between, in whatever space the main bands leave (scaled to this step's length)
-    if(inOn){ const kS=st/st1; if(!a) a=at2(d2of(dir*(u-v))*kS); if(!b) b=at2(d2of(dir*(u+v))*kS); }
+    if(inOn){ const kS=st/st1, a2=at2(d2of(dir*(u-v))*kS), b2=at2(d2of(dir*(u+v))*kS); if(IN.top){ if(a2) a=a2; if(b2) b=b2; } else { if(!a) a=a2; if(!b) b=b2; } }
     // Color filler (diamond): like the cross wrap, only the crossings show thread; the filler covers
     // the single bands running out to the sides and the open blank
     if(state.arms==='cover' && !chev && (!a||!b)) return [-1,0];
@@ -1167,7 +1168,7 @@ document.querySelectorAll('.howbox').forEach(d=>d.addEventListener('toggle',()=>
       pattern:state.pattern, dragon:{line:$('dgLine').value,metal:$('dgMetal').value,over:{...state.over}}, axes:state.axes, angle:state.angle, mode:state.mode, nOverride:state.nOverride ?? null,
       tsize:state.tsize, blankC:$('blankC').value, arms:state.arms, fillC:$('fillC').value, fill:$('fill').checked,
       stripes:stripes.map(s=>({c:s.c,t:s.t})), c1:1, center:{...state.center}, chevTo:state.chevTo, trims:JSON.parse(JSON.stringify(state.trims)),
-      inner:{on:state.inner.on,pattern:state.inner.pattern,chevTo:state.inner.chevTo||null,place:state.inner.place||'center',auto:state.inner.auto,stripes:state.inner.stripes.map(s=>({c:s.c,t:s.t})),fillOn:!!state.inner.fillOn,fill:(state.inner.fill||[]).map(s=>({c:s.c,t:s.t}))} };
+      inner:{top:!!state.inner.top,on:state.inner.on,pattern:state.inner.pattern,chevTo:state.inner.chevTo||null,place:state.inner.place||'center',auto:state.inner.auto,stripes:state.inner.stripes.map(s=>({c:s.c,t:s.t})),fillOn:!!state.inner.fillOn,fill:(state.inner.fill||[]).map(s=>({c:s.c,t:s.t}))} };
   }
   const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===String(v) || +b.dataset.v===+v)));
   function apply(o){
@@ -1186,7 +1187,7 @@ document.querySelectorAll('.howbox').forEach(d=>d.addEventListener('toggle',()=>
     $('fillC').value=o.fillC; $('fillC').dispatchEvent(new Event('input'));
     state.chevTo = o.chevTo==='tip'||o.chevTo==='butt' ? o.chevTo : null;
     state.center = {on:false,c:(o.center&&o.center.c)||'#1a1a1a',t:(o.center&&+o.center.t)||1};
-    if(o.inner) state.inner={on:!!o.inner.on,pattern:o.inner.pattern==='chevron'?'chevron':'diamond',chevTo:o.inner.chevTo==='tip'||o.inner.chevTo==='butt'?o.inner.chevTo:null,place:o.inner.place==='against'?'against':'center',auto:!!o.inner.auto,touched:!o.inner.auto,stripes:(o.inner.stripes||[]).map(s=>({c:s.c,t:+s.t||1}))};
+    if(o.inner) state.inner={top:!!o.inner.top,on:!!o.inner.on,pattern:o.inner.pattern==='chevron'?'chevron':'diamond',chevTo:o.inner.chevTo==='tip'||o.inner.chevTo==='butt'?o.inner.chevTo:null,place:['against','left','right'].includes(o.inner.place)?o.inner.place:'center',auto:!!o.inner.auto,touched:!o.inner.auto,stripes:(o.inner.stripes||[]).map(s=>({c:s.c,t:+s.t||1}))};
     if(o.inner){ state.inner.fillOn=!!o.inner.fillOn; state.inner.fill=(o.inner.fill||[]).map(s=>({c:s.c,t:Math.max(1,+s.t||1)})); }
     else state.inner.on=false;
     state.touched=true; state.autoT=false; stripes.length=0; (o.stripes||[]).forEach(s=>stripes.push({c:s.c,t:+s.t||1}));

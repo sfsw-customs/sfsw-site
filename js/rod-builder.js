@@ -651,9 +651,12 @@
     return extraColorFee(Object.keys(N), 3 + (p.inner ? 2 : 0)) + (p.inner ? INNER_FEE : 0); }
   function dsTile(p, hx) { var S2 = (p.stripes || []).map(function (x) { return [hx(x[0]), x[1]]; }), L = S2.slice(1).reverse().concat(S2);   // the thread lines, mirrored around the center
     return '<div class="rb-tbs-strip" style="background:' + (hx(p.trim) || '#111') + '"><i class="f"></i>' + L.map(function (x) { return '<i style="flex:0 0 ' + Math.max(2, x[1] * 2) + 'px;background:' + x[0] + '"></i>'; }).join('') + '<i class="f"></i></div>'; }
-  function dsInnerPresets(c) {   // a few looks for the pattern between, made from the colors already in the wrap
-    var H = dsColors(c), a = H[1] || H[0] || '#e7e5e3', b = H[2] || H[0] || '#1c1416', t = H[0] || a, d = H[3] || a;
-    return [[{ c: a, t: 2 }, { c: b, t: 2 }], [{ c: b, t: 1 }, { c: a, t: 3 }, { c: b, t: 1 }], [{ c: t, t: 2 }, { c: a, t: 1 }, { c: b, t: 2 }, { c: a, t: 1 }], [{ c: d, t: 1 }, { c: b, t: 2 }, { c: a, t: 2 }, { c: t, t: 1 }]]; }
+  function dsInnerPresets(c) {   // a few looks for the pattern between, made from the colors already in the wrap, each at least a quarter of the main pattern's threads
+    var H = dsColors(c), a = H[1] || H[0] || '#e7e5e3', b = H[2] || H[0] || '#1c1416', t = H[0] || a, d = H[3] || a, e = H[4] || b;
+    var main = (c.stripes || []).reduce(function (x, s) { return x + (+s.t || 1); }, 0), need = Math.max(6, Math.ceil(main * 0.25));
+    var looks = [[[a, 1], [b, 3], [a, 2], [t, 3]], [[b, 2], [a, 1], [b, 1], [a, 3], [d, 2]], [[t, 1], [a, 2], [b, 1], [a, 1], [b, 2], [e, 3]], [[d, 3], [b, 1], [a, 2], [b, 1], [t, 2], [a, 1], [b, 2]]];
+    return looks.map(function (L) { var sum = L.reduce(function (x, y) { return x + y[1]; }, 0), k = Math.max(1, need / sum);
+      return L.map(function (y) { return { c: y[0], t: Math.max(1, Math.round(y[1] * k)) }; }); }); }
   function dsRender() {
     if (!dsBox) return; var w = dw(), c = null; try { c = w && w.wlCapture && w.wlCapture(); } catch (e) {} if (!c || !c.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; }
     var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = presetsFor(), pi = S.dsPhotoI == null ? 0 : S.dsPhotoI, ph = pi >= 0 && P[pi] && P[pi].ex ? wrapPhotos(wrapNamed(S.wrapId))[pi] : '', tab = 'm';
@@ -684,8 +687,8 @@
       (inOn ? '<div class="rb-ds-inner"><div class="rb-tbs-h">Pattern between</div>' +
         '<div class="rb-ds-ang"><div><div class="rb-tbs-sub">Pattern</div><div class="rb-tbs-seg" style="margin-top:0">' + [['diamond', 'Diamond'], ['chevron', 'Chevron']].map(function (o) { return '<button type="button" data-ip="' + o[0] + '" aria-pressed="' + ((c.inner.pattern || 'diamond') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
         (c.inner.pattern === 'chevron' ? '<div><div class="rb-tbs-sub">Points toward</div><div class="rb-tbs-seg" style="margin-top:0">' + [['tip', 'The tip'], ['butt', 'The butt']].map(function (o) { return '<button type="button" data-ic="' + o[0] + '" aria-pressed="' + ((c.inner.chevTo || 'tip') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
-        (chev && c.inner.pattern === 'chevron' ? '<div><div class="rb-tbs-sub">Place it</div><div class="rb-tbs-seg" style="margin-top:0">' + [['center', 'Centered in the space'], ['against', 'Touching the chevron']].map(function (o) { return '<button type="button" data-ipl="' + o[0] + '" aria-pressed="' + ((c.inner.place || 'center') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' + (c.inner.place === 'against' ? '<small class="rb-ds-note">Points toward picks which side it touches</small>' : '') + '</div>' : '') +
-        '<div><div class="rb-tbs-sub">Thread angle <small>same as the main pattern</small></div><div class="rb-tbs-seg" style="margin-top:0">' + [['45', 'Square 45\u00b0'], ['30', '30\u00b0'], ['60', '60\u00b0']].map(function (o) { return '<button type="button" data-ang="' + o[0] + '" aria-pressed="' + (ang === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
+        (c.inner.pattern === 'chevron' ? '<div><div class="rb-tbs-sub">Start it off</div><div class="rb-tbs-seg" style="margin-top:0">' + [['left', 'Left'], ['center', 'Center'], ['right', 'Right']].map(function (o) { var pl = c.inner.place === 'against' ? 'right' : (c.inner.place || 'center'); return '<button type="button" data-ipl="' + o[0] + '" aria-pressed="' + (pl === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div><small class="rb-ds-note">of the open space between the ' + (chev ? 'chevrons' : 'diamonds') + '</small></div>' : '') +
+        '<div><div class="rb-tbs-sub">Layer it</div><div class="rb-tbs-seg" style="margin-top:0">' + [['under', 'Under the main wrap'], ['over', 'Over the main wrap']].map(function (o) { return '<button type="button" data-it="' + o[0] + '" aria-pressed="' + ((c.inner.top ? 'over' : 'under') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
         '<div class="rb-tbs-sub">Pick a preset <small>made from your colors</small></div><div class="rb-tbs-looks">' + dsInnerPresets(c).map(function (p, i) { return '<button type="button" data-ipre="' + i + '">' + dsTile({ trim: '', stripes: p.map(function (x) { return [x.c, x.t * 4]; }) }, function (h) { return h; }) + '<span>Preset ' + (i + 1) + '</span></button>'; }).join('') + '</div>' +
         '<div class="rb-tbs-sub">Thread lines, from the center out</div>' + (c.inner.stripes.length ? c.inner.stripes.map(function (x, i) { return row(x, i, 'i'); }).join('') : '<p class="rb-tbs-empty">No thread lines yet.</p>') +
         '<div class="rb-tbs-add"><button type="button" data-a="iline">+ Thread line</button></div></div>' : '');
@@ -713,6 +716,7 @@
         if (d.ip) return dsPut(function (c) { c.inner.pattern = d.ip; if (d.ip === 'chevron' && !c.inner.chevTo) c.inner.chevTo = 'tip'; });
         if (d.ic) return dsPut(function (c) { c.inner.chevTo = d.ic; });
         if (d.ipl) return dsPut(function (c) { c.inner.place = d.ipl; });
+        if (d.it) return dsPut(function (c) { c.inner.top = d.it === 'over'; });
         if (d.ipre != null) return dsPut(function (c) { c.inner.stripes = dsInnerPresets(c)[+d.ipre].map(function (x) { return { c: x.c, t: x.t }; }); }, true);
         if (d.ang) return dsPut(function (c) { c.angle = +d.ang; });
         if (d.p === 'scratch') { S.dsPhotoI = -1; presetScratch(); return setTimeout(dsRender, 300); }
