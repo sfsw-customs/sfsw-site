@@ -2106,7 +2106,7 @@ const sfswBoot = (async () => {
     if (spec.blank) o.blankC = spec.blank;
     try { w.wlApply(o); } catch (e) { console.warn('wrap', k, e); }
     const ab = window.__sfswAb || (window.__sfswAb = {}), mm = o.trims && o.trims.on ? +o.trims.mm : 0;   // every re-read of this wrap paints the shell again
-    ab[k] = spec.abalone ? (rr => paintAbalone(rr, spec.abalone.img, mm).catch(e => console.warn('abalone', e))) : spec.veil ? (rr => paintVeil(rr, spec.veil.colors || [], mm, spec.veil.name || '')) : null;
+    ab[k] = spec.abalone ? (rr => paintAbalone(rr, spec.abalone.img, mm).catch(e => console.warn('abalone', e))) : spec.veil ? (rr => paintVeil(rr, spec.veil.colors || [], spec.veil.full ? 0 : mm, spec.veil.name || '')) : null;
     try { if (w.WL_runNow) w.WL_runNow(); } catch (e) {} await wait(20); await readWrap(k);
     return true;
   }
@@ -2150,8 +2150,11 @@ const sfswBoot = (async () => {
     c.__sfswMet = null; c.__sfswMetTex = null;   // no metal from the design underneath (its outline would show through)
     x.save(); x.beginPath(); x.rect(x0, 0, x1 - x0, H); x.clip();
     x.fillStyle = '#111316'; x.fillRect(x0, 0, x1 - x0, H);   // plain black
-    const mid = (x0 + x1) / 2, fh = 5.2 * pxY, sx = pxX / pxY, n = cols.length;
-    const bw = 7 * pxX, bg = 2.2 * pxX, lead = 6 * pxX, BW = n ? lead + n * bw + (n - 1) * bg : 0;   // the bands: 7 mm wide, 2.2 mm apart
+    const mid = (x0 + x1) / 2, sx = pxX / pxY, n = cols.length;
+    let fh = 5.2 * pxY, bw = 7 * pxX, bg = 2.2 * pxX, lead = 6 * pxX, BW = n ? lead + n * bw + (n - 1) * bg : 0;
+    { x.font = '700 ' + Math.round(fh) + 'px "Barlow Condensed","Oswald","Arial Narrow",Arial,sans-serif';   // shrink it all to fit a short wrap (the Trim Band)
+      const nm0 = (wname || '').toUpperCase(), wTxt = (x.measureText('BUILDER’S CHOICE').width + (nm0 ? x.measureText(nm0).width + fh * .7 : 0)) * sx, k = Math.min(1, 0.9 * (x1 - x0) / (wTxt + BW));
+      fh *= k; bw *= k; bg *= k; lead *= k; BW *= k; }   // the bands: 7 mm wide, 2.2 mm apart
     let bandX = null;
     [H * .5, 0, H].forEach(cy => { x.save(); x.translate(mid, cy); x.scale(sx, -1);   /* the texture runs upside down on the rod */
       x.font = '700 ' + Math.round(fh) + 'px "Barlow Condensed","Oswald","Arial Narrow",Arial,sans-serif'; x.textBaseline = 'middle';
