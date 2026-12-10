@@ -580,11 +580,11 @@
     tbsBox.innerHTML =
       '<div class="rb-tbbc" style="margin-top:0"><span>Trim Band length</span><button type="button" data-l="-1"' + (q <= 8 ? ' disabled' : '') + ' aria-label="Shorter">−</button><b>' + (q / 4) + ' in</b><button type="button" data-l="1" aria-label="Longer">+</button>' +
         '<small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' · +$10 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 4 fades included</small></div>' +
-      '<div class="rb-tbs-h">1 · Pick a preset to start from</div><div class="rb-tbs-looks">' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '">' + tbsStrip(T) + '<span>Preset ' + (i + 1) + '</span></button>' : ''; }).join('') +
+      '<div class="rb-tbs-h">1 · Pick a preset to start from</div><div class="rb-tbs-looks"><button type="button" data-p="scratch">' + tbsStrip({ c: t.c, bands: [], ends: [] }) + '<span>Start from scratch</span></button>' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '">' + tbsStrip(T) + '<span>Preset ' + (i + 1) + '</span></button>' : ''; }).join('') +
         '</div>' +
       '<div class="rb-tbs-h">2 · Make it yours <small>Tap a color to change it, − / + to make a stripe thinner or thicker. Every stripe repeats on both sides. Watch it change on the 3D rod.</small></div>' +
       '<div class="rb-tbs-uc"><span>Your colors <small>tap one to swap it everywhere</small></span><div>' + tbsColors(t).map(function (h, i) { return '<button type="button" class="rb-tbs-dot' + (tbsPal === 'u' + i ? ' on' : '') + '" data-c="u' + i + '" title="' + nm(h) + '" style="background:' + h + '"></button>'; }).join('') + '</div></div>' + (/^u/.test(tbsPal || '') ? tbsPalette() : '') +
-      '<div class="rb-tbs-row base"><span class="rb-tbs-lab">Band color</span>' + dot('base', t.c) + '<span class="rb-tbs-n">' + nm(t.c) + ' <small>the color under everything</small></span></div>' + (tbsPal === 'base' ? tbsPalette() : '') +
+      '<div class="rb-tbs-row base"><span class="rb-tbs-lab">Main color</span>' + dot('base', t.c) + '<span class="rb-tbs-n">' + nm(t.c) + ' <small>the color under everything</small></span></div>' + (tbsPal === 'base' ? tbsPalette() : '') +
       '<div class="rb-tbs-seg"><button type="button" data-t="b" aria-pressed="' + (tab === 'b') + '">Center stripes</button><button type="button" data-t="e" aria-pressed="' + (tab === 'e') + '">End stripes</button></div>' +
       '<div class="rb-tbs-sub">' + (tab === 'b' ? 'From the center out <small>the middle of the band, repeated on both sides</small>' : 'From the outside end in <small>at both ends of the band, next to the wrap\u2019s edge</small>') + '</div>' +
       (L.length ? L.map(function (b, i) { return row(b, i, tab); }).join('') : '<p class="rb-tbs-empty">No ' + (tab === 'b' ? 'center' : 'end') + ' stripes yet. Add one below.</p>') +
@@ -596,8 +596,9 @@
   function tbsSync() {
     if (!dzBox) return; var on = tbsOn();
     if (!tbsBox && on) { tbsBox = el('div', 'rb-tbs'); dzBox.insertBefore(tbsBox, dz);
-      tbsBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
+      tbsBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.tbsMine = true; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
         var at = function (T, k) { return k[0] === 'e' ? T.ends : T.bands; }, ix = function (k) { return parseInt(k.slice(1), 10); };
+        if (d.p === 'scratch') return tbsPut(function (T) { T.bands = [{ c: hx ? hx('807 White') : '#e7e5e3', t: 2 }]; T.ends = [{ c: hx ? hx('807 White') : '#e7e5e3', t: 5 }]; T.noFill = false; });   // just a center stripe and an end trim to build on
         if (d.p != null) return tbsPut(function (T) { var q = tbLenQ(), P = tbsPresets()[+d.p]; T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; T.mm = T.userMM = q * 6.35; });
         if (d.c) { tbsPal = tbsPal === d.c ? null : d.c; return tbsRender(); }
         if (d.h) { var k = tbsPal; tbsPal = null; return tbsPut(function (T) { if (/^u/.test(k)) { var old = tbsColors(T)[+k.slice(1)], sw = function (b) { if (String(b.c).toLowerCase() === old) b.c = d.h; if (b.saw && String(b.c2).toLowerCase() === old) b.c2 = d.h; }; if (String(T.c).toLowerCase() === old) T.c = d.h; T.bands.forEach(sw); T.ends.forEach(sw); return; } if (k === 'base') T.c = d.h; else { var L = at(T, k), it = L[ix(k)]; if (it) { if (/s$/.test(k)) it.c2 = d.h; else it.c = d.h; } } }); }
@@ -614,8 +615,10 @@
     if (!tbsBox) return;
     tbsBox.style.display = on ? '' : 'none'; dzBox.classList.toggle('rb-tbs-on', on);
     var back = dzBox.querySelector('.rb-tbs-back'); if (false) { if (!back) { back = el('button', 'rb-tbs-back', '← Back to the simple designer'); back.type = 'button'; dzBox.insertBefore(back, dz); back.addEventListener('click', function () { S.tbAdv = false; tbsSync(); updateAll(); }); } back.style.display = ''; } else if (back) back.style.display = 'none';
-    if (on && !S.tbsInit) { var c0 = tbsCap(); if (!c0) { clearTimeout(tbsTimer); tbsTimer = setTimeout(tbsSync, 400); return; } S.tbsInit = true;
-      var t0 = c0.trims || {}; if (!((t0.bands || []).length || (t0.ends || []).length) || +t0.mm < 50) return tbsPut(function (T) { var P = tbsPresets()[0]; if (!(T.bands.length || T.ends.length)) { T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; } T.mm = T.userMM = Math.max(50.8, +T.userMM || 0); }); }
+    if (S.wrapId !== 'trim-band') S.tbsMine = false;   // another wrap: the Trim Band starts over on Preset 1 next time
+    if (on && !S.tbsMine && !tbsBox.__on) { var c0 = tbsCap(); if (!c0) { clearTimeout(tbsTimer); tbsTimer = setTimeout(tbsSync, 400); return; }
+      tbsBox.__on = true; return tbsPut(function (T) { var P = tbsPresets()[0]; T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; T.mm = T.userMM = 50.8; }); }   // the designer opens on Preset 1, 2 in
+    tbsBox.__on = on;
     if (on) tbsRender(); }
   var cur = 0, reached = 0;
   var cur = 0, reached = 0;
