@@ -547,7 +547,7 @@
     t.innerHTML = h; t.style.display = h ? '' : 'none'; }
   // ── Trim Band: the simple designer (anyone can use it: pick a look, tap a color, − / + for size); the full editor is under "Advanced" ──
   var tbsBox = null, tbsPal = null, tbsTimer = null;
-  function tbsOn() { return S.wrapId === 'trim-band' && S.wrapMode === 'build' && !S.tbAdv && wrapLoc() !== 'split'; }
+  function tbsOn() { return S.wrapId === 'trim-band' && S.wrapMode === 'build' && wrapLoc() !== 'split'; }
   function tbsNames() { var m = {}; try { dw().WL_THREADS.groups([]).forEach(function (g) { g[1].forEach(function (x) { m[String(x[1]).toLowerCase()] = String(x[0]).replace(/^\d+[A-Z]?\s+/, ''); }); }); } catch (e) {} return m; }
   function tbsCap() { try { var c = dw().wlCapture(); return c && c.trims ? c : null; } catch (e) { return null; } }
   function tbsPut(f) { var w = dw(); if (!w || !w.wlCapture) return; var c = w.wlCapture(); c.trims = c.trims || { on: true, mm: 50.8, c: '#1c1416', bands: [], ends: [] }; c.trims.bands = c.trims.bands || []; c.trims.ends = c.trims.ends || [];
@@ -590,7 +590,7 @@
       '<div class="rb-tbs-sub">' + (tab === 'b' ? 'From the center out <small>the middle of the band, repeated on both sides</small>' : 'From the outside end in <small>at both ends of the band, next to the wrap\u2019s edge</small>') + '</div>' +
       (L.length ? L.map(function (b, i) { return row(b, i, tab); }).join('') : '<p class="rb-tbs-empty">No ' + (tab === 'b' ? 'center' : 'end') + ' stripes yet. Add one below.</p>') +
       '<div class="rb-tbs-add"><button type="button" data-a="stripe">+ Stripe</button><button type="button" data-a="saw">+ Saw blade' + (cnt.saw >= TB_SAW ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button><button type="button" data-a="fade">+ Fade' + (cnt.fade >= TB_FADE ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button></div>' +
-      '<button type="button" class="rb-tbs-adv">Open the advanced editor</button>'; }
+      ''; }
   function tbsColors(t) { var L = []; var add = function (h) { h = String(h || '').toLowerCase(); if (h && L.indexOf(h) < 0) L.push(h); }; add(t.c); (t.bands || []).concat(t.ends || []).forEach(function (b) { if (!b.fade) { add(b.c); if (b.saw) add(b.c2); } }); return L; }
   function tbsPalette() { var G = []; try { G = dw().WL_THREADS.groups([]); } catch (e) {}
     return '<div class="rb-tbs-pal">' + G.map(function (g) { return '<div><span>' + String(g[0]).replace(/\s*·.*$/, '') + '</span><p>' + g[1].map(function (x) { return '<button type="button" data-h="' + x[1] + '" title="' + String(x[0]).replace(/^\d+[A-Z]?\s+/, '') + '" style="background:' + x[1] + '"></button>'; }).join('') + '</p></div>'; }).join('') + '</div>'; }
@@ -614,7 +614,7 @@
         if (b.classList.contains('rb-tbs-adv')) { S.tbAdv = true; tbsSync(); updateAll(); } }); }
     if (!tbsBox) return;
     tbsBox.style.display = on ? '' : 'none'; dzBox.classList.toggle('rb-tbs-on', on);
-    var back = dzBox.querySelector('.rb-tbs-back'); if (S.wrapId === 'trim-band' && S.wrapMode === 'build' && S.tbAdv) { if (!back) { back = el('button', 'rb-tbs-back', '← Back to the simple designer'); back.type = 'button'; dzBox.insertBefore(back, dz); back.addEventListener('click', function () { S.tbAdv = false; tbsSync(); updateAll(); }); } back.style.display = ''; } else if (back) back.style.display = 'none';
+    var back = dzBox.querySelector('.rb-tbs-back'); if (false) { if (!back) { back = el('button', 'rb-tbs-back', '← Back to the simple designer'); back.type = 'button'; dzBox.insertBefore(back, dz); back.addEventListener('click', function () { S.tbAdv = false; tbsSync(); updateAll(); }); } back.style.display = ''; } else if (back) back.style.display = 'none';
     if (on && !S.tbsInit) { var c0 = tbsCap(); if (!c0) { clearTimeout(tbsTimer); tbsTimer = setTimeout(tbsSync, 400); return; } S.tbsInit = true;
       var t0 = c0.trims || {}; if (!((t0.bands || []).length || (t0.ends || []).length) || +t0.mm < 50) return tbsPut(function (T) { var P = tbsPresets()[0]; if (!(T.bands.length || T.ends.length)) { T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; } T.mm = T.userMM = Math.max(50.8, +T.userMM || 0); }); }
     if (on) tbsRender(); }
