@@ -1185,128 +1185,117 @@ function fujiDTSeat(col) {
   grp.userData.len = 5.5;   // flipped when placed: head and trigger at the butt end, threads toward the tip
   return grp;
 }
-// ALPS VTG, from Brett's photos (built butt-first, threads at the butt). All soft-touch charcoal:
-// short ribbed threads; a rubber lock nut with a band of rings next to the threads and raised panels in recessed frames;
-// a sliding hood cup that reaches furthest along the reel-foot side with a U notch for the foot; a round body with the
-// reel-foot flat on top, shallow side scallops and two rings below the hood; the fixed hood rising in a concave sweep with
-// its mouth open toward the butt and wrapping down the sides; then the slim front tube with a bead at the open nose.
+// SFSW: ALPS VTG and MVT, rebuilt from the product photos: silhouettes traced from the side photos (inches, butt first,
+// threads at the butt, the reel-foot side is th = 0)
+const sfT = (P, x) => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a, ra] = P[i - 1], [b, rb] = P[i], t = (x - a) / (b - a); return ra + (rb - ra) * t * t * (3 - 2 * t); } return P[P.length - 1][1]; };
+// ALPS VTG (all soft-touch charcoal): ribbed threads; a rubber lock nut of raised panels; the sliding hood, a little bigger,
+// whose lip reaches furthest down the sides; a few exposed threads; the body tapering slimmer toward the front; the fixed
+// hood whose edge runs back diagonally down the sides, rising to a hump over the reel foot with its mouth open toward the
+// butt; then the slim nose tube.
 let vtgTex = null;
-const vtgMouth = (x, th) => SS(0.26, 0.14, Math.abs(ANG(th, 0))) * SS(3.95, 4.05, x) * SS(4.45, 4.35, x);
-function vtgR(x, th) {   // SFSW: per Brett's photos: a long straight body; near the nose a raised hood hump on the reel-foot side whose ramp runs back diagonally down the sides; then a short slim nose tube
-  const top = Math.cos(th), side = Math.abs(Math.sin(th));
-  let r = 0.4;   // slimmer, per Brett
-  if (top > 0 && x > 1.9 && x < 3.9) r = Math.min(r, 0.38 / top);                                     // reel-foot flat on top
-  if (top < 0.35) [1.8, 1.88, 1.96].forEach(g => { r -= 0.012 * SS(0.022, 0, Math.abs(x - g)) * SS(0.35, 0.05, top); });   // ribs below the hood
-  // the hood hump: starts further back down the sides (diagonal ramp), peaks just behind the nose, then steps down into the nose tube
-  const xs = 3.05 + 1.15 * SS(-0.6, 1, top), w = SS(-0.55, 0.9, top);
-  const hump = 0.12 * w * SS(xs, xs + 0.45, x) * (1 + 0.25 * SS(4.1, 4.55, x)) * SS(4.82, 4.68, x);
-  r += hump;
-  r -= 0.012 * w * SS(0.035, 0, Math.abs(x - xs)) * SS(0.15, 0.4, side);                              // the crease along the ramp's edge
-  r += (0.355 - r) * SS(4.7, 4.86, x);                                                                 // nose tube
-  r += 0.014 * SS(5.3, 5.38, x) - 0.045 * SS(5.45, 5.5, x);                                            // bead at the open nose
-  // sliding hood: a cup over the nut end, furthest along the top, with a U notch at the top center for the reel foot
-  const at = Math.abs(ANG(th, 0)), e = 1.62 + 0.4 * Math.pow(Math.max(0, top), 1.4) - 0.28 * SS(0.3, 0.14, at);
-  const hoodR = 0.5 - 0.035 * (1 - SS(1.2, 1.27, x)) + 0.02 * Math.max(0, top) * SS(1.45, 1.85, x);
-  r += (hoodR - r) * SS(e + 0.06, e - 0.02, x);
-  r -= 0.008 * SS(0.02, 0, Math.abs(x - 1.34)) + 0.008 * SS(0.02, 0, Math.abs(x - 1.42));
-  r += (Math.min(r, 0.38 / Math.max(0.4, top)) - r) * vtgMouth(x, th);                               // the hood mouth on the ramp, open toward the butt
+const VTG = { nut0: 0.3, nut1: 1.05, thr1: 1.92, hoodE: 4.95 };
+const vtgLip = th => 1.52 + 0.26 * Math.pow(Math.abs(Math.sin(th)), 1.5);
+const vtgEdge = th => 3.8 - 1.1 * (1 - Math.cos(th)) / 2;
+const vtgMouth = (x, th) => SS(0.32, 0.2, Math.abs(ANG(th, 0))) * SS(3.74, 3.82, x) * SS(4.14, 4.02, x);
+function vtgR(x, th) {
+  const top = Math.cos(th);
+  if (x < VTG.nut0) { const k = (((x - 0.02) / 0.07) % 1 + 1) % 1; return 0.315 + 0.02 * SS(0.15, 0.3, k) * SS(0.85, 0.7, k) - 0.03 * SS(0.03, 0, x); }
+  if (x < VTG.nut1 + 0.03) {
+    let r = 0.375 - 0.03 * SS(VTG.nut0 + 0.04, VTG.nut0, x) - 0.02 * SS(VTG.nut1 - 0.03, VTG.nut1 + 0.03, x);
+    const f = ((th / (Math.PI * 2) * 12) % 1 + 1) % 1, e = Math.min(f, 1 - f), xin = SS(0.42, 0.47, x) * SS(0.95, 0.9, x);
+    r -= 0.014 * (1 - SS(0.03, 0.07, e)) * xin;
+    r -= 0.008 * SS(0.012, 0, Math.abs(x - 0.36)) + 0.008 * SS(0.012, 0, Math.abs(x - 0.99));
+    return r; }
+  const lip = vtgLip(th);
+  if (x < lip + 0.04) { const hr = 0.42 + 0.075 * Math.max(0, top) * SS(1.12, 1.45, x);
+    return hr - 0.04 * SS(VTG.nut1 + 0.08, VTG.nut1 + 0.03, x) - 0.055 * SS(lip, lip + 0.04, x); }
+  if (x < VTG.thr1) { const k = (((x - lip) / 0.065) % 1 + 1) % 1; return 0.355 + 0.012 * SS(0.2, 0.35, k) * SS(0.8, 0.65, k); }
+  let r = 0.4 - 0.05 * SS(VTG.thr1, 3.6, x) - 0.01 * SS(VTG.thr1 + 0.03, VTG.thr1, x);
+  const ed = vtgEdge(th), sh = SS(ed - 0.02, ed + 0.03, x);
+  r += sh * (0.015 + 0.05 * SS(3.6, 4.0, x) + 0.13 * SS(3.75, 4.08, x) * SS(-0.3, 0.9, top));
+  r += (0.345 - r) * SS(VTG.hoodE - 0.08, VTG.hoodE + 0.06, x);
+  r += 0.01 * SS(5.38, 5.43, x) - 0.03 * SS(5.47, 5.5, x);
+  r += (Math.min(r, 0.37) - r) * vtgMouth(x, th);
   return r;
 }
 function alpsVtgSeat() {
   const grp = new THREE.Group();
-  const soft = new THREE.MeshStandardMaterial({ color: 0x2f3033, roughness: 0.74, metalness: 0.04 });
-  seatThreads(grp, soft, 0.46, 3);
-  // lock nut: ring band by the threads, then raised panels in recessed frames
-  grp.add(sculpt(0.42, 1.26, (x, th) => {
-    let r = 0.56 - 0.035 * (1 - SS(0.42, 0.48, x)) - 0.03 * (1 - SS(1.26, 1.2, x));
-    if (x < 0.69) { const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * (x - 0.48) / 0.07); r -= 0.016 * SS(0.6, 0.95, k) * SS(0.47, 0.5, x); }
-    else { const f = ((th / (Math.PI * 2) * 13) % 1 + 1) % 1, e = Math.min(f, 1 - f), xin = SS(0.72, 0.76, x) * SS(1.18, 1.14, x);
-      r -= 0.028 * (1 - SS(0.045, 0.09, e)) * xin;
-      r -= 0.01 * SS(0.17, 0.21, e) * SS(0.8, 0.84, x) * SS(1.11, 1.07, x); }
-    return r; }, soft, 140, 240));
-  if (!vtgTex) { const P = paintSculpt(2048, 1024, 1.2, 5.5, (x, th) => { const d = 1 - 0.75 * vtgMouth(x, th); const v = 47 * d; return [v, v + 1, v + 3, 0.74, 0.04]; });
-    P.text('ALPS', 2.3, Math.PI / 2 - 0.1, 54, '#c4c6ca'); P.text('ALPS', 2.3, -Math.PI / 2 + 0.25, 54, '#c4c6ca'); vtgTex = P.done(); }
-  grp.add(sculpt(1.2, 5.5, vtgR, new THREE.MeshStandardMaterial({ map: vtgTex.map, roughnessMap: vtgTex.rm, metalnessMap: vtgTex.rm, roughness: 1, metalness: 1 })));
-  // dark inside of the open nose
-  const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.395], [-0.04, 0.34], [-0.6, 0.34], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
+  if (!vtgTex) { const P = paintSculpt(2048, 1024, 0, 5.5, (x, th) => {
+      let v = 50;
+      if (x < VTG.nut0) v = 40;
+      else if (x < VTG.nut1 + 0.03) { const f = ((th / (Math.PI * 2) * 12) % 1 + 1) % 1, e = Math.min(f, 1 - f); v = e < 0.05 && x > 0.44 && x < 0.93 ? 30 : 54;
+        if (Math.abs(x - VTG.nut1 + 0.02) < 0.012) v = 120; }
+      else { const lip = vtgLip(th); if (x < lip + 0.04) v = Math.abs(x - lip - 0.01) < 0.012 ? 125 : 56; else if (x < VTG.thr1) v = 36;
+        else { const ed = vtgEdge(th); if (Math.abs(x - ed) < 0.012 && x < 4.6) v = 32; v *= 1 - 0.75 * vtgMouth(x, th); } }
+      return [v, v + 1, v + 3, 0.72, 0.05]; });
+    vtgTex = P.done(); }
+  grp.add(sculpt(0, 5.5, vtgR, new THREE.MeshStandardMaterial({ map: vtgTex.map, roughnessMap: vtgTex.rm, metalnessMap: vtgTex.rm, roughness: 1, metalness: 1 }), 520, 220));
+  const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.315], [-0.03, 0.29], [-0.6, 0.29], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
   nose.position.x = 5.5; grp.add(nose);
   grp.userData.len = 5.5; grp.userData.noFlip = true;
   return grp;
 }
-// ALPS MVT, from Brett's photos (built butt-first, threads at the butt): ribbed black rubber threads, a knurled aluminum
-// lock nut (blue or silver) with bright cut edges, a matte black sliding hood with a slanted lip reaching furthest along
-// the reel-foot side, a body that pinches in at the waist with a long wavy silver-carbon window on each side, a bulbous
-// fixed hood that wraps most of the way around with its mouth open toward the butt, a small oval carbon window on each
-// side of the front tube, and the open nose.
+// ALPS MVT: ribbed black threads; a knurled aluminum lock nut (in the seat's color); the matte black sliding hood, the
+// biggest part, with a slanted lip reaching furthest along the reel-foot side; a body that pinches in at the waist with a
+// long wavy silver-carbon window on each side; the fixed hood rising to a tall hump over the reel foot with its mouth open
+// toward the butt; then the nose tube, tapering a little, with a small carbon window on each side.
 let mvtTex = null, mvtKnurl = null;
-const mvtMouth = (x, th) => SS(0.36, 0.24, Math.abs(ANG(th, 0))) * SS(3.38, 3.48, x) * SS(3.98, 3.86, x);
-// signed distance (in) into the nearest carbon window; positive inside
+const mvtLip = th => 1.8 + 0.2 * Math.cos(th);
+const mvtMouth = (x, th) => SS(0.36, 0.24, Math.abs(ANG(th, 0))) * SS(3.45, 3.55, x) * SS(3.88, 3.78, x);
 function mvtWin(x, th) {
   let best = -1;
   for (const c of [1.32, -1.32]) {
-    const u = c > 0 ? c - ANG(th, 0) : ANG(th, 0) - c;          // radians toward the reel-foot side from the window's center line
-    if (x > 1.9 && x < 3.6) {
-      const env = Math.sqrt(Math.max(0, 1 - Math.pow((x - 2.74) / 0.72, 4)));
-      const up = (0.31 + 0.13 * Math.exp(-Math.pow((x - 3.18) / 0.13, 2)) - 0.04 * SS(2.6, 2.9, x)) * env;
-      const lo = (-0.31 + 0.17 * SS(2.82, 3.02, x)) * env;
-      best = Math.max(best, Math.min(up - u, u - lo) * 0.45);
-    }
-    const du = ANG(th, c * 0.95), dx = x - 5.02;
-    best = Math.max(best, (1 - Math.hypot(dx / 0.17, du / 0.33)) * 0.12);
+    const u = c > 0 ? c - ANG(th, 0) : ANG(th, 0) - c;
+    if (x > 2.0 && x < 3.5) {
+      const env = Math.sqrt(Math.max(0, 1 - Math.pow((x - 2.72) / 0.68, 4)));
+      const up = (0.31 + 0.13 * Math.exp(-Math.pow((x - 3.1) / 0.13, 2)) - 0.04 * SS(2.6, 2.9, x)) * env;
+      const lo = (-0.31 + 0.17 * SS(2.8, 3.0, x)) * env;
+      best = Math.max(best, Math.min(up - u, u - lo) * 0.45); }
+    const du = ANG(th, c * 0.95), dx = x - 4.95;
+    best = Math.max(best, (1 - Math.hypot(dx / 0.3, du / 0.3)) * 0.12);
   }
   return best;
 }
 function mvtR(x, th) {
-  const top = Math.cos(th), at = Math.abs(ANG(th, 0));
-  let rb = x < 2.1 ? 0.47 : x < 2.95 ? 0.47 - 0.045 * SS(2.1, 2.95, x) : x < 4.7 ? 0.425 + 0.02 * SS(2.95, 3.5, x) : 0.445;
-  if (x > 5.32) rb += 0.014 * SS(5.32, 5.38, x) - 0.06 * SS(5.42, 5.5, x);
-  let r = rb;
-  if (top > 0 && x > 1.6 && x < 4.2) r = Math.min(r, 0.39 / top);                                    // reel-foot flat
-  // sliding hood with a slanted lip, furthest along the reel-foot side
-  const e = 1.62 + 0.42 * (0.5 + 0.5 * top), hoodR = 0.6 - 0.045 * (1 - SS(1.2, 1.28, x)) + 0.02 * Math.max(0, top) * SS(1.5, 1.95, x);
-  r += (hoodR - r) * SS(e + 0.06, e - 0.02, x);
-  // bulbous fixed hood: biggest over the reel foot, wrapping most of the way around
-  const h = 0.16 * Math.pow(SS(3.2, 3.92, x), 1.6) * SS(4.8, 4.2, x), wrap = SS(0.0, 0.8, top);
-  if (h > 0) { let hr = rb + h * wrap; if (top > 0.2) hr = Math.min(hr, (0.39 + h * 1.1) / top); r += (Math.max(r, hr) - r) * SS(0, 0.03, h); }
-  r += (Math.min(r, 0.38 / Math.max(0.4, top)) - r) * mvtMouth(x, th);                              // hood mouth
-  r -= 0.013 * SS(0, 0.014, mvtWin(x, th));                                                          // carbon windows sit just below the surface
+  const top = Math.cos(th), lip = mvtLip(th);
+  if (x < lip + 0.04) { const hr = 0.5 + 0.04 * Math.max(0, top) * SS(1.3, 1.75, x); return hr - 0.03 * SS(1.26, 1.2, x) - 0.1 * SS(lip, lip + 0.04, x); }
+  let r = sfT([[1.85, 0.41], [2.3, 0.392], [2.8, 0.378], [3.3, 0.386], [3.5, 0.39]], x);
+  r += 0.2 * SS(3.42, 3.88, x) * SS(4.48, 4.05, x) * SS(-0.2, 0.9, top) + 0.02 * SS(3.42, 3.52, x) * SS(4.5, 4.4, x);
+  if (x > 4.3) r += (sfT([[4.4, 0.39], [5.4, 0.358]], x) - r) * SS(4.38, 4.52, x);
+  r += 0.012 * SS(5.36, 5.42, x) - 0.03 * SS(5.47, 5.5, x);
+  r += (Math.min(r, 0.37) - r) * mvtMouth(x, th);
+  r -= 0.012 * SS(0, 0.014, mvtWin(x, th));
   return r;
 }
 function alpsMvtSeat(col) {
   const grp = new THREE.Group();
   const black = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.6, metalness: 0.05 });
-  seatThreads(grp, black, 0.64, 5);
-  if (!knurl2) { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'); k.fillStyle = '#888'; k.fillRect(0, 0, 64, 64);
-    k.strokeStyle = '#fff'; k.lineWidth = 2; for (let i = -64; i < 128; i += 6) { k.beginPath(); k.moveTo(i, 0); k.lineTo(i + 64, 64); k.stroke(); k.beginPath(); k.moveTo(i + 64, 0); k.lineTo(i, 64); k.stroke(); }
-    knurl2 = new THREE.CanvasTexture(c); knurl2.wrapS = knurl2.wrapT = THREE.RepeatWrapping; knurl2.repeat.set(1, 14); }
-  const silver = col === 'Silver', lat = (pts, mat, x0) => { const me = new THREE.Mesh(AXIS(new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), 96)), mat); me.position.x = x0; grp.add(me); };
+  { const th = [[0, 0], [0, 0.33]], n = 5, p = 0.52 / n; for (let i = 0; i < n; i++) th.push([i * p + p * 0.18, 0.385], [i * p + p * 0.62, 0.385], [i * p + p, 0.345]); th.push([0.52, 0.35], [0.52, 0]);
+    grp.add(new THREE.Mesh(AXIS(new THREE.LatheGeometry(th.map(([x, r]) => new THREE.Vector2(r, x)), 72)), black)); }
+  const lat = (pts, mat, x0) => { const me = new THREE.Mesh(AXIS(new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), 96)), mat); me.position.x = x0; grp.add(me); };
   if (!mvtKnurl) { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d');
-    // one diamond of a knurl: bright peak, falling off to the grooves
     const im = k.createImageData(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = 255 * Math.max(0, 1 - (Math.abs(x - 31.5) + Math.abs(y - 31.5)) / 32), o = (y * 64 + x) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = v; im.data[o + 3] = 255; }
     k.putImageData(im, 0, 0); mvtKnurl = new THREE.CanvasTexture(c); mvtKnurl.wrapS = mvtKnurl.wrapT = THREE.RepeatWrapping; }
   const NUT = { Black: 0x1c1d21, Silver: 0xd5d8dd, Blue: 0x1d5ad6, Purple: 0x8a1fd0, Red: 0xc41a1a, Gold: 0xc9a038 }, nc = NUT[col] || NUT.Blue;
-  const anod = (rep) => { const t = mvtKnurl.clone(); t.needsUpdate = true; t.repeat.set(86, rep); return new THREE.MeshStandardMaterial({ color: nc, metalness: col === 'Black' ? 0.6 : 0.85, roughness: col === 'Black' ? 0.4 : 0.28, bumpMap: t, bumpScale: 1.6 }); };
+  const anod = rep => { const t = mvtKnurl.clone(); t.needsUpdate = true; t.repeat.set(80, rep); return new THREE.MeshStandardMaterial({ color: nc, metalness: col === 'Black' ? 0.6 : 0.85, roughness: col === 'Black' ? 0.4 : 0.28, bumpMap: t, bumpScale: 1.6 }); };
   const smooth = new THREE.MeshStandardMaterial({ color: nc, metalness: col === 'Black' ? 0.6 : 0.9, roughness: col === 'Black' ? 0.35 : 0.16 });
-  // knurled rings: side points only between the small chamfers, so the knurl lands on the side
-  const knurled = (x0, len) => lat([[0, 0], [0, 0.5], [0.02, 0.54], [len - 0.02, 0.54], [len, 0.5], [len, 0]], anod(Math.round(len / 0.035) * 5), x0);   // lathe v is per profile point: the side is 1 of 5 spans
-  knurled(0.62, 0.16);
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.04, 0.05), new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.8 })); slot.position.set(0.7, 0.53, 0); grp.add(slot);
-  lat([[0, 0], [0, 0.49], [0.03, 0.49], [0.03, 0]], black, 0.78);
-  knurled(0.81, 0.27);
-  lat([[0, 0], [0, 0.535], [0.04, 0.535], [0.045, 0.52], [0.06, 0.52], [0.065, 0.535], [0.1, 0.535], [0.105, 0.52], [0.12, 0.52], [0.125, 0.535], [0.16, 0.535], [0.16, 0]], smooth, 1.08);
+  const knurled = (x0, len) => lat([[0, 0], [0, 0.455], [0.02, 0.49], [len - 0.02, 0.49], [len, 0.455], [len, 0]], anod(Math.round(len / 0.035) * 5), x0);
+  knurled(0.52, 0.26);
+  lat([[0, 0], [0, 0.45], [0.03, 0.45], [0.03, 0]], black, 0.78);
+  knurled(0.81, 0.3);
+  lat([[0, 0], [0, 0.485], [0.04, 0.485], [0.045, 0.47], [0.06, 0.47], [0.065, 0.485], [0.1, 0.485], [0.1, 0]], smooth, 1.11);
   if (!mvtTex) {
     const P = paintSculpt(2048, 1024, 1.2, 5.5, (x, th) => {
       const d = mvtWin(x, th);
-      if (d > 0.012) { // silver carbon twill, about 0.04 in tows
-        const yi = (th / (Math.PI * 2)) * 2.9, a = Math.floor(x / 0.035), b = Math.floor(yi / 0.035), on = ((a + b) & 3) < 2;
+      if (d > 0.012) { const yi = (th / (Math.PI * 2)) * 2.9, a = Math.floor(x / 0.035), b = Math.floor(yi / 0.035), on = ((a + b) & 3) < 2;
         const fx = (x / 0.035) % 1, fy = (yi / 0.035) % 1, sh = on ? 0.55 + 0.45 * Math.sin(fx * Math.PI) : 0.45 + 0.4 * Math.sin(fy * Math.PI);
         const v = on ? 150 + 85 * sh : 95 + 70 * sh; return [v, v + 2, v + 6, 0.32, 0.55]; }
-      if (d > 0) return [12, 12, 13, 0.5, 0.1];                                                          // dark rim around each window
-      const m = 1 - 0.7 * mvtMouth(x, th), v = 26 * m; return [v, v + 1, v + 3, 0.6, 0.05]; });
-    P.text('ALPS', 2.1, 0.88, 42, '#e9eaec'); P.text('MVT', 2.62, 0.88, 24, '#c9cbcf', '700');
-    P.text('ALPS', 2.1, -0.88 + 0.14, 42, '#e9eaec'); mvtTex = P.done(); }
-  grp.add(sculpt(1.2, 5.5, mvtR, new THREE.MeshStandardMaterial({ map: mvtTex.map, roughnessMap: mvtTex.rm, metalnessMap: mvtTex.rm, roughness: 1, metalness: 1 })));
-  const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.395], [-0.04, 0.34], [-0.6, 0.34], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
+      if (d > 0) return [12, 12, 13, 0.5, 0.1];
+      const m = 1 - 0.7 * mvtMouth(x, th), v = (x < mvtLip(th) + 0.04 ? 30 : 26) * m; return [v, v + 1, v + 3, 0.6, 0.05]; });
+    P.text('ALPS', 2.15, 0.62, 40, '#e9eaec'); P.text('MVT', 2.65, 0.62, 22, '#c9cbcf', '700');
+    P.text('ALPS', 2.15, -0.62 + 0.14, 40, '#e9eaec'); mvtTex = P.done(); }
+  grp.add(sculpt(1.2, 5.5, mvtR, new THREE.MeshStandardMaterial({ map: mvtTex.map, roughnessMap: mvtTex.rm, metalnessMap: mvtTex.rm, roughness: 1, metalness: 1 }), 440, 220));
+  const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.33], [-0.03, 0.3], [-0.6, 0.3], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
   nose.position.x = 5.5; grp.add(nose);
   grp.userData.len = 5.5; grp.userData.noFlip = true;
   return grp;
