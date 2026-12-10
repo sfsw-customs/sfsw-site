@@ -111,7 +111,7 @@
     '.rb-wflow{display:flex!important;flex-direction:column;gap:6px}.rb-wflat{display:contents!important}.rb-wflow>.rb-modes{margin:2px 0 8px}',
     '.rb-rnd-note{display:none;font-size:13px;color:var(--c-muted)}.rb-modes.rnd .rb-rnd-note{display:block}.rb-exs button.rb-exm{border-style:dashed}.rb-exs button.rb-exm.on{border-style:solid}','.rb-rpal{margin-top:4px}.rb-rp-h{font:600 11px var(--font-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--c-muted);margin:10px 0 6px}',
     '.rb-rp{display:flex;flex-wrap:wrap;gap:9px}.rb-rp button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);cursor:pointer;padding:0}.rb-rp button.on{box-shadow:0 0 0 2px var(--c-dark),0 0 0 4px var(--c-gold)}','.rb-wphoto{height:84px;margin:8px 0 2px;border-radius:var(--radius);border:1px solid var(--c-border);background:#0d0f12 center/cover no-repeat;cursor:zoom-in}',
-    '#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:17px;font-weight:600;line-height:1.25}@media(max-width:600px){#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:16px}}'+'.rb-exs>.rb-fax{order:-2}.rb-exs>.rb-fchk,.rb-exs>.rb-fbr{order:-3}.rb-exs>.rb-fax+*{}.rb-exs::before{content:"";order:-1;flex-basis:100%;height:0}'+'.rb-exs button.rb-exm{order:-1;flex:1 1 calc(50% - 3px);min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
+    '#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:17px;font-weight:600;line-height:1.25}@media(max-width:600px){#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:16px}}'+'.rb-exs>.rb-fax{order:-2}.rb-exs>.rb-fchk,.rb-exs>.rb-fbr{order:-3}.rb-exs>.rb-fax+*{}.rb-exs::before{content:"";order:-1;flex-basis:100%;height:0}'+'.rb-exs .rb-brk{flex-basis:100%;height:4px}.rb-exs .rb-shl{align-self:center;font-size:13px;color:var(--c-muted);margin-right:4px}'+'.rb-exs button.rb-exm{order:-1;flex:1 1 calc(50% - 3px);min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
     '.rb-modes{margin-top:14px;display:flex;flex-direction:column;gap:8px}.rb-ex-h{font:600 11px var(--font-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--c-muted);margin:4px 0 8px}',
     '.rb-ex-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rb-ex-none{color:var(--c-muted);font-size:13px;padding:6px 0}',
     '.rb-exc{flex:0 0 200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:var(--c-dark3);border:1px solid var(--c-border);border-radius:var(--radius);padding:6px;color:var(--c-text);font-size:13px;cursor:pointer;text-align:left}',
@@ -1547,11 +1547,13 @@
   function isCrossWrap() { var pr = presetOf(S.wrapId); return !!(pr && pr.k === 'cross'); }
   function BASE_LEN() { return isCrossWrap() ? 8 : 9; }   // diamond, chevron and dragon scale start at 9 in included, cross wraps at 8 in; abalone 9 in (and only goes shorter)
   function LEN_RATE() { return isCrossWrap() ? 20 : 15; }   // +$15 each added inch (cross wraps +$20)
-  function MAX_LEN() { return S.wrapId === 'abalone' ? 9 : BASE_LEN() + 12; }
+  function MAX_LEN() { return isAb() ? 9 : BASE_LEN() + 12; }
   var MIN_LEN = 3, lenBox;   // lenBox: the wrap length box (in the designer, or beside the abalone colors)
   function trimIn(c) { var t = c && c.trims; return t && t.on !== false && +t.mm ? 2 * (+t.mm) / 25.4 : 0; }   // both end trims, in inches
   function fullLen(c) { return (wrapLen() + (S.wrapId === 'trim-band' || dzKind === 'cross' ? 0 : trimIn(c))).toFixed(2); }   // the designer's length = the wrap itself + its trims (the length picked doesn't count the trims)
-  function wrapLen() { return Math.min(MAX_LEN(), Math.max(MIN_LEN, +S.wrapLen || BASE_LEN())); }
+  function isAb() { return S.wrapId === 'abalone' || S.wrapId === 'abalone-over'; }
+  function wrapLen() { if (isAb()) return Math.min(9, Math.max(MIN_LEN, +S.abLen || 4));   // abalone: its pattern starts at 4 in
+    return Math.min(MAX_LEN(), Math.max(MIN_LEN, +S.wrapLen || BASE_LEN())); }
   // the Trim Band wrap: its band length in quarter inches; 2 in included, +$20 each extra inch ($5 a quarter inch)
   function tbLenQ() { if (S.wrapId === 'trim-band' && S.wrapMode === 'random') return S.tbBcQ || 8;   // Builder's Choice: 2 in to start, longer at the same rate
     var d = S.customDesign, t = d && d.setup && d.setup.trims; if (t && +t.actMM) return Math.max(Math.round((+t.userMM || 50.8) / 6.35), Math.floor((+(t.desMM || 0) + 0.6) / 6.35), 1);   // the band's real length (threads past the set width make it longer); a part-filled quarter inch isn't charged
@@ -1599,15 +1601,15 @@
   function tbLenFee() { return S.wrapId === 'trim-band' ? Math.max(0, tbLenQ() - 8) * 5 : 0; }
   function lenFee() { return CFG.wrap && S.wrapId !== 'trim-band' && wrapLoc() !== 'split' && !(slotDiff() && S.wrapSlot === 'split') ? Math.max(0, wrapLen() - BASE_LEN()) * LEN_RATE() : 0; }   // the Trim Band wrap has no length to pick
   function setWrapLen(n) {
-    S.wrapLen = Math.max(MIN_LEN, Math.min(MAX_LEN(), n)); renderLen();
+    if (isAb()) S.abLen = Math.max(MIN_LEN, Math.min(9, n)); else S.wrapLen = Math.max(MIN_LEN, Math.min(MAX_LEN(), n)); renderLen();
     var w = dw(); if (w && w.wlCapture && S.wrapMode !== 'random') { try { var c = w.wlCapture(); c.unit = 'in'; c.len = fullLen(c); w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 300); }
     updateAll();
   }
   // abalone: 5 in and under +$30, 6-9 in +$60
-  function abFee() { var L = Math.min(9, Math.max(MIN_LEN, +S.wrapLen || 9)); return L <= 5 ? 30 : 60; }
-  function abPrice() { var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }); if (w) w.adder = S.wrapId === 'abalone' ? abFee() : 60; }
-  function renderLen() { var b = lenBox; if (!b) return; var f = lenFee(), ab = S.wrapId === 'abalone';
-    b.querySelector('b').textContent = wrapLen() + ' in'; b.querySelector('.rb-len-fee').textContent = ab ? '+$' + abFee() : f ? '+$' + f : 'Included'; b.querySelector('[data-d="-1"]').disabled = wrapLen() <= MIN_LEN; var lab = b.querySelector('.rb-len-l small'); if (lab) lab.textContent = ab ? '5 in & under +$30 · 6-9 in +$60' : BASE_LEN() + ' in included · +$' + LEN_RATE() + ' each added inch';
+  function abFee() { var L = Math.min(9, Math.max(MIN_LEN, +S.abLen || 4)); return L <= 5 ? 30 : 60; }
+  function abPrice() { var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }); if (w) w.adder = S.wrapId === 'abalone' ? abFee() : 30; var wo = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone-over'; }); if (wo) wo.adder = 50 + (S.wrapId === 'abalone-over' ? abFee() - 30 : 0); }   // the wrap over: +$50 up to 5 in, +$80 for 6-9 in
+  function renderLen() { var b = lenBox; if (!b) return; var f = lenFee(), ab = isAb(); try { var l0 = b.querySelector('.rb-len-l'); if (l0 && l0.firstChild && l0.firstChild.nodeType === 3) l0.firstChild.textContent = ab ? 'Pattern length ' : 'Wrap length '; } catch (e) {}
+    b.querySelector('b').textContent = wrapLen() + ' in'; b.querySelector('.rb-len-fee').textContent = ab ? '+$' + (S.wrapId === 'abalone-over' ? 20 + abFee() : abFee()) : f ? '+$' + f : 'Included'; b.querySelector('[data-d="-1"]').disabled = wrapLen() <= MIN_LEN; var lab = b.querySelector('.rb-len-l small'); if (lab) lab.textContent = ab ? (S.wrapId === 'abalone-over' ? '5 in & under +$50 · 6-9 in +$80' : '5 in & under +$30 · 6-9 in +$60') : BASE_LEN() + ' in included · +$' + LEN_RATE() + ' each added inch';
     var off = S.wrapId === 'trim-band'; b.classList.toggle('rb-len-off', off); b.title = off ? 'Wrap length is set for the Trim Band wrap. Pick another wrap to change it.' : '';
     [].forEach.call(b.querySelectorAll('button'), function (x) { if (off) x.disabled = true; else if (x.dataset.d === '1') x.disabled = wrapLen() >= MAX_LEN(); }); }
   // Trim bands: on/off, width and thread color, written straight into the wrap design
@@ -1796,7 +1798,7 @@
   var FAMILIES = [{ name: 'Diamond Wrap', ids: ['diam-2', 'diam-4', 'closed-4', 'axis-16'], ax: [2, 4, 8, 16] },
                   { name: 'Chevron Wrap', ids: ['chev-2', 'chev-4', 'chev-8', 'chev-16'], ax: [2, 4, 8, 16] },
                   { name: 'Dragon Scale', ids: ['dragon', '2axis-dragon'], labels: ['Scales Only', 'Wrap Over'], check: 'Add a wrap over the scales' },
-                  { name: 'Abalone', ids: ['abalone', 'abalone-over'], labels: ['Shell Only', 'Wrap Over'] },
+                  { name: 'Abalone', ids: ['abalone', 'abalone-over'], labels: ['Shell Only', 'Wrap Over'], check: 'Add a wrap over the shell' },
                   { name: 'Cross Wrap', ids: ['cross-2', 'cross-4'], ax: [2, 4] }];   // the wrap over the scales is a switch in the Dragon Scale row
   function famOf(id) { for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].ids.indexOf(id) >= 0) return FAMILIES[i]; return null; }
   function rowId(id) { var f = famOf(id); return f ? f.ids[0] : id; }   // the list row a wrap shows in
@@ -1855,8 +1857,10 @@
       for (var i = 0; i < (id === 'abalone' || id === 'dragon' || id === 'trim-band' ? 0 : n); i++) { var b = el('button', i === cur && S.wrapMode === 'example' ? 'on' : '', 'Example ' + (i + 1)); b.type = 'button'; b.dataset.i = i;
         b.onclick = function () { var k = +this.dataset.i; recPick[id] = k; var was = S.wrapMode;
           if (recs[k] && (recs[k].stripes || recs[k].pat || (recs.some(function (r) { return r && r.pat; }) && pr.k === 'cross'))) { setMode('example', true); toDesigner(id, null, null); } else { setMode('example', was === 'example'); exButtons(); } }; box.appendChild(b); }
-      if (id === 'abalone' && w && w.colors) {   // abalone: pick the shell color here (no thread colors)
-        w.colors.forEach(function (c, k) { var b = el('button', (S.abaloneColorIdx || 0) === k ? 'on' : '', c); b.type = 'button';
+      var abw = id === 'abalone-over' ? (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }) : w;
+      if ((id === 'abalone' || id === 'abalone-over') && abw && abw.colors) {   // abalone: pick the shell color here (no thread colors)
+        if (id === 'abalone-over') { box.appendChild(el('div', 'rb-brk')); box.appendChild(el('span', 'rb-shl', 'Shell')); }
+        abw.colors.forEach(function (c, k) { var b = el('button', (S.abaloneColorIdx || 0) === k ? 'on' : '', c); b.type = 'button';
           b.onclick = function () { call('pickAbaloneColor', String(k)); setTimeout(exButtons, 30); }; box.appendChild(b); });
         if (lenBox) { lenBox.classList.add('rb-len-ab'); box.appendChild(lenBox); renderLen(); }   // abalone has no designer: its length sits to the right of the shell colors
       }
