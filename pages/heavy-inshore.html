@@ -1054,9 +1054,8 @@ const selectedSeatColor = () => {
 const slugSeatColor = n => n.toLowerCase().replace(/\+/g,'-').replace(/\s+/g,'-');
 const seatPhotoSrc = () => {
   const seat = getSeat();
-  if (selectedLockingRingColor()) return '../preview/seats/aluminum-locking-nut.png';
   const color = selectedSeatColor();
-  if (color) {
+  if (color && seat.id !== 'alps-mvt') {   // the MVT keeps its one photo: the lock nut color shows on the 3D rod
     const base = seat.colorPhotoPath || `../preview/seats/${seat.id}`;
     return `${base}-${slugSeatColor(color.name)}.png`;
   }
