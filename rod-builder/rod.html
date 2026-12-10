@@ -1341,17 +1341,17 @@ function alpsRubberButt(g, lathe) {
 // aluminum face, then the anodized band with two bright cut lines; the threaded stem sits inside the grip.
 function alpsAlumRubberButt(g, col, lathe) {
   const R = 0.64, hex = MC[col] || '#888', matte = col === 'Black';
-  lathe([[0.03, R * 0.7], [0.0, R * 0.74], [0.004, R * 0.86], [0.03, R * 0.97], [0.06, R], [0.1, R], [0.11, R * 0.985], [0.11, 0]], pebbled(), 0);   // SFSW: rubber end half as long
+  lathe([[0.015, R * 0.7], [0.0, R * 0.74], [0.002, R * 0.86], [0.015, R * 0.97], [0.03, R], [0.05, R], [0.055, R * 0.985], [0.055, 0]], pebbled(), 0);   // SFSW: rubber end a quarter of the original
   const brushed = document.createElement('canvas'); brushed.width = brushed.height = 256; const b = brushed.getContext('2d');
   const gr = b.createRadialGradient(110, 100, 10, 128, 128, 130); gr.addColorStop(0, '#dcd8ce'); gr.addColorStop(1, '#a9a59c'); b.fillStyle = gr; b.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 160; i++) { b.strokeStyle = `rgba(255,255,255,${Math.random() * 0.08})`; b.beginPath(); b.arc(128, 128, Math.random() * 128, 0, 7); b.stroke(); }
   const bt = new THREE.CanvasTexture(brushed); bt.colorSpace = THREE.SRGBColorSpace;
   const face = new THREE.Mesh(new THREE.CircleGeometry(R * 0.73, 64), new THREE.MeshStandardMaterial({ map: bt, metalness: 0.75, roughness: 0.35 }));
-  face.rotation.y = -Math.PI / 2; face.position.x = 0.028; face.userData.part = 's-butt'; g.add(face);
+  face.rotation.y = -Math.PI / 2; face.position.x = 0.014; face.userData.part = 's-butt'; g.add(face);
   const m = new THREE.MeshStandardMaterial({ color: hex, metalness: matte ? 0.35 : 0.9, roughness: matte ? 0.55 : 0.25 }), bright = metal('#e4e6ea', 0.18);
-  lathe([[0, 0], [0, R * 0.985], [0.2, R * 0.985], [0.215, R * 0.95], [0.215, 0]], m, 0.095);
-  [0.06, 0.13].forEach(t => lathe([[0, 0], [0, R * 0.99], [0.012, R * 0.99], [0.012, 0]], bright, 0.095 + t));
-  return 0.31;
+  lathe([[0, 0], [0, R * 0.985], [0.095, R * 0.985], [0.1075, R * 0.95], [0.1075, 0]], m, 0.05);   // SFSW: aluminum half as long
+  [0.03, 0.065].forEach(t => lathe([[0, 0], [0, R * 0.99], [0.01, R * 0.99], [0.01, 0]], bright, 0.05 + t));
+  return 0.1575;
 }
 // ALPS Triangle Weighted Butt, from the product photos: a rounded black head cut with three flats, a metal disc in
 // the end, then the colored metal collar into the grip with a lip ring and two bright lines
@@ -1401,7 +1401,7 @@ const sfswBC = c => c === 'Black' ? 'Gunmetal' : c === 'Gunmetal' ? 'SfswGunmeta
 function buttCap(g, img) {
   const b = BUTTS.find(x => x.id === st.butt), c = MC[sfswBC(st.buttCol[b.id])] || '#3a3d42', R = 0.6;
   // butt caps with a side photo are turned from the photo itself, rounded end at the butt
-  if (img) { const foam = b.foam && evaTile;
+  if (img && b.id !== 'eva-butt') { const foam = b.foam && evaTile;
     const geo = turned(img, null, b.dia || 1.2, { p: 1, uvTile: !!foam }), m = new THREE.Mesh(geo, foam ? new THREE.MeshStandardMaterial({ map: canvasTex(evaCanvas('black', evaTile, geo.userData.len)), roughness: 0.9 }) : photoMat(photoTex(img), 0.9));
     m.userData.part = 's-butt'; g.add(m); return geo.userData.len; }
   const lathe = (pts, mat, x0) => { const m = new THREE.Mesh(AXIS(new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), 56)), mat); m.position.x = x0; m.userData.part = 's-butt'; g.add(m); };
@@ -1413,7 +1413,7 @@ function buttCap(g, img) {
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 1);
     lathe([[0, 0], [0, 0.42], [0.03, 0.5], [0.09, 0.565], [0.18, 0.6], [0.3, 0.6], [0.62, 0.565], [0.62, 0]], new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95, bumpMap: tx, bumpScale: 1.5 }), 0);
     return 0.62; }
-  if (b.id === 'eva-butt') { lathe([...dome(0.6, R, 0.7), [0.6, R]], new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.95 }), 0); return 0.6; }
+  if (b.id === 'eva-butt') { const p = [[0, 0]]; for (let i = 0; i <= 48; i++) { const t = i / 48; p.push([0.6 * t, R * (0.7 + 0.3 * Math.sin(t * Math.PI / 2))]); } p.push([0.6, R]); lathe(p, new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 }), 0); return 0.6; }
   if (b.id === 'alps-aluminum-rubber-butt') return alpsAlumRubberButt(g, sfswBC(st.buttCol[b.id]), lathe);
   if (b.id === 'alps-aluminum-butt') return alpsAlumButt(g, sfswBC(st.buttCol[b.id]), lathe);
   if (b.id === 'alps-rubber-gimbal') return alpsRubberGimbal(g);
