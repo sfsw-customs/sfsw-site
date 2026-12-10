@@ -679,7 +679,7 @@
       return L.map(function (y) { return { c: y[0], t: Math.max(1, Math.round(y[1] * k)) }; }); }); }
   function dsRender() {
     if (!dsBox) return; var w = dw(), c = null; try { c = w && w.wlCapture && w.wlCapture(); } catch (e) {} if (!c || !c.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; }
-    var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = presetsFor(), pi = S.dsPhotoI == null ? 0 : S.dsPhotoI, ph = pi >= 0 && P[pi] && P[pi].ex ? wrapPhotos(wrapNamed(S.wrapId))[pi] : '', tab = 'm';
+    var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = presetsFor(), pi = S.dsPhotoI == null ? 0 : S.dsPhotoI, ph = pi >= 0 && P[pi] && P[pi].ex ? wrapPhotos(wrapNamed(S.wrapId))[P[pi].phI] : '', tab = 'm';
     var L = c.stripes, chev = c.pattern === 'chevron', inOn = !!(c.inner && c.inner.on);
     var dot = function (k, h, lab) { return '<button type="button" class="rb-tbs-dot" data-c="' + k + '" style="background:' + (h || '#1c1416') + '" aria-label="Change ' + (lab || 'color') + '"></button>'; };
     var row = function (s, i, kind) { var k = (kind || 'm') + i;
@@ -1266,7 +1266,9 @@
       CUSTOM_PRESETS[n[0]] = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]); }); })();   // its examples first, then all the other looks (more than 5 is fine)
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
-    return (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { name: 'Preset ' + (i + 1), trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
+    var P = (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
+    try { var F = P.map(function (p) { return dsPresetFee(p); }); P.sort(function (a, b) { return F[a.phI] - F[b.phI] || a.phI - b.phI; }); } catch (e) {}   // cheapest first; phI keeps each one's example photo
+    P.forEach(function (p, i) { p.name = 'Preset ' + (i + 1); }); return P;
   }
   function presetBox(dd) {
     var tb = dd.getElementById('threadsBox'); if (!tb || dd.getElementById('sfswPresets')) return;
