@@ -555,8 +555,8 @@
   function tbsStrip(t, big) {   // the band drawn flat: edges | base | stripes … center … stripes | base | edges (each stripe shown a little wider than life)
     var B = (t && t.bands) || [], E = (t && t.ends) || [], base = (t && t.c) || '#1c1416', u = big ? 6 : 3;
     var seg = function (b, i, side, list) { var w = Math.max(1, +b.t || 1) * u, st = '';
-      if (b.fade) { var nb = list[i + (side < 0 ? 1 : -1)] || list[i + (side < 0 ? -1 : 1)], pb = list[i + (side < 0 ? -1 : 1)];
-        var a1 = (nb && nb.c) || base, a2 = (pb && pb.c) || base; st = 'background:repeating-linear-gradient(90deg,' + (side < 0 ? a2 : a1) + ' 0 2px,' + (side < 0 ? a1 : a2) + ' 2px 4px)'; }
+      if (b.fade) { var ci = ((list[i - 1] && !list[i - 1].fade && list[i - 1].c) || base), co = ((list[i + 1] && !list[i + 1].fade && list[i + 1].c) || base);   // the stripe toward the center blending into the one outside it
+        st = 'background:linear-gradient(90deg,' + (side < 0 ? co + ',' + ci : ci + ',' + co) + ')'; }
       else if (b.saw) st = 'background:repeating-linear-gradient(' + (side < 0 ? 60 : 120) + 'deg,' + b.c + ' 0 5px,' + (b.c2 || base) + ' 5px 10px)';
       else st = 'background:' + (b.c || base);
       return '<i data-k="' + (list === E ? 'e' : 'b') + i + '" style="flex:0 0 ' + w + 'px;' + st + '"></i>'; };
@@ -564,7 +564,7 @@
     var eR = E.map(function (b, i) { return seg(b, i, 1, E); }).reverse(), eL = E.map(function (b, i) { return seg(b, i, -1, E); });
     return '<div class="rb-tbs-strip' + (big ? ' big' : '') + '" style="background:' + base + '">' + eL.join('') + '<i class="f"></i>' + left.join('') + right.join('') + '<i class="f"></i>' + eR.join('') + '</div>'; }
   function tbsPresets() { var w = dw(), hx = w ? threadHex(w) : function (x) { return x; }, ex = ((PRESET['Trim Band'] || {}).recs || [])[0];
-    return [0, 1, 2, 3, 4].map(function (i) { var T = i === 0 && ex ? ex.tb : TRIM_PRESETS[i]; return T ? tbOf({ mm: 50.8, c: T.c, bands: T.bands, ends: T.ends, noFill: T.noFill }, hx) : null; }); }
+    return [0, 1, 2, 3, 4].map(function (i) { var T = i === 0 && ex ? ex.tb : TRIM_PRESETS[i]; if (!T) return null; var o = tbOf({ mm: 50.8, c: T.c, bands: T.bands, ends: T.ends, noFill: T.noFill }, hx); var e0 = (o.ends || [])[0]; if (e0 && !e0.fade && !e0.saw) e0.t = Math.max(5, +e0.t || 0); return o; }); }   // edge stripes: 5 threads at least
   function tbsRender() {
     if (!tbsBox) return; var c = tbsCap(); if (!c) { clearTimeout(tbsTimer); tbsTimer = setTimeout(tbsRender, 400); return; }
     var t = c.trims, N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = tbsPresets(), cnt = tbCount(t), fee = tbFeeOf(cnt), q = tbLenQ();
@@ -577,6 +577,8 @@
         '<span class="rb-tbs-step"><button type="button" data-s="' + k + '" data-d="-1" aria-label="Thinner">−</button><b>' + (+b.t || 1) + '</b><button type="button" data-s="' + k + '" data-d="1" aria-label="Thicker">+</button></span>' +
         '<button type="button" class="rb-tbs-x" data-x="' + k + '" aria-label="Remove">×</button></div>' + (tbsPal === k || tbsPal === k + 's' ? tbsPalette() : ''); };
     tbsBox.innerHTML =
+      '<div class="rb-tbbc" style="margin-top:0"><span>Trim Band length</span><button type="button" data-l="-1"' + (q <= 8 ? ' disabled' : '') + ' aria-label="Shorter">−</button><b>' + (q / 4) + ' in</b><button type="button" data-l="1" aria-label="Longer">+</button>' +
+        '<small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' · +$10 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 4 fades included</small></div>' +
       '<div class="rb-tbs-h">1 · Pick a look to start from</div><div class="rb-tbs-looks">' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '">' + tbsStrip(T) + '<span>Look ' + (i + 1) + '</span></button>' : ''; }).join('') +
         '<button type="button" data-p="blank">' + tbsStrip({ c: t.c, bands: [], ends: [] }) + '<span>Start blank</span></button></div>' +
       '<div class="rb-tbs-h">2 · Make it yours <small>Tap a color to change it, − / + to make a stripe thinner or thicker. Every stripe repeats on both sides, just like the picture.</small></div>' +
@@ -587,8 +589,6 @@
       '<div class="rb-tbs-add"><button type="button" data-a="stripe">+ Stripe</button><button type="button" data-a="saw">+ Saw blade' + (cnt.saw >= TB_SAW ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button><button type="button" data-a="fade">+ Fade' + (cnt.fade >= TB_FADE ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button></div>' +
       '<div class="rb-tbs-sub">Edge stripes <small>at both outside ends of the band</small></div>' + t.ends.map(function (b, i) { return row(b, i, 'e'); }).join('') +
       '<div class="rb-tbs-add"><button type="button" data-a="edge">+ Edge stripe</button></div>' +
-      '<div class="rb-tbs-h">3 · Length</div><div class="rb-tbbc" style="margin-top:0"><span>Trim Band length</span><button type="button" data-l="-1"' + (q <= 8 ? ' disabled' : '') + ' aria-label="Shorter">−</button><b>' + (q / 4) + ' in</b><button type="button" data-l="1" aria-label="Longer">+</button>' +
-        '<small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' · +$10 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 4 fades included</small></div>' +
       '<button type="button" class="rb-tbs-adv">Open the advanced editor</button>'; }
   function tbsColors(t) { var L = []; var add = function (h) { h = String(h || '').toLowerCase(); if (h && L.indexOf(h) < 0) L.push(h); }; add(t.c); (t.bands || []).concat(t.ends || []).forEach(function (b) { if (!b.fade) { add(b.c); if (b.saw) add(b.c2); } }); return L; }
   function tbsPalette() { var G = []; try { G = dw().WL_THREADS.groups([]); } catch (e) {}
@@ -601,13 +601,13 @@
         if (d.p != null) return tbsPut(function (T) { var q = tbLenQ(); if (d.p === 'blank') { T.bands = []; T.ends = []; } else { var P = tbsPresets()[+d.p]; T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; } T.mm = T.userMM = q * 6.35; });
         if (d.c) { tbsPal = tbsPal === d.c ? null : d.c; return tbsRender(); }
         if (d.h) { var k = tbsPal; tbsPal = null; return tbsPut(function (T) { if (/^u/.test(k)) { var old = tbsColors(T)[+k.slice(1)], sw = function (b) { if (String(b.c).toLowerCase() === old) b.c = d.h; if (b.saw && String(b.c2).toLowerCase() === old) b.c2 = d.h; }; if (String(T.c).toLowerCase() === old) T.c = d.h; T.bands.forEach(sw); T.ends.forEach(sw); return; } if (k === 'base') T.c = d.h; else { var L = at(T, k), it = L[ix(k)]; if (it) { if (/s$/.test(k)) it.c2 = d.h; else it.c = d.h; } } }); }
-        if (d.s) return tbsPut(function (T) { var it = at(T, d.s)[ix(d.s)]; if (it) it.t = Math.max(1, Math.min(it.fade ? 8 : 30, (+it.t || 1) + +d.d)); });
+        if (d.s) return tbsPut(function (T) { var it = at(T, d.s)[ix(d.s)]; if (it) it.t = Math.max(d.s === 'e0' && !it.fade && !it.saw ? 5 : 1, Math.min(it.fade ? 8 : 30, (+it.t || 1) + +d.d)); });
         if (d.x) return tbsPut(function (T) { at(T, d.x).splice(ix(d.x), 1); tbsPal = null; });
         if (d.a) return tbsPut(function (T) { var last = T.bands[T.bands.length - 1], other = (last && last.c) || '#e7e5e3', main = hx ? hx('807 White') : '#e7e5e3';
           if (d.a === 'stripe') T.bands.push({ c: last && !last.fade && last.c === main ? (hx ? hx('862 Black') : '#1c1416') : main, t: 2 });
           if (d.a === 'saw') T.bands.push({ c: main, t: 1, saw: 'mid', c2: T.c || '#1c1416' });
           if (d.a === 'fade') T.bands.push({ c: '', t: 3, fade: true });
-          if (d.a === 'edge') T.ends.push({ c: other, t: 3 }); });
+          if (d.a === 'edge') T.ends.push({ c: other, t: 5 }); });
         if (d.l) return tbsPut(function (T) { var q = Math.max(8, Math.min(48, tbLenQ() + 2 * +d.l)); T.mm = T.userMM = q * 6.35; });
         if (b.classList.contains('rb-tbs-adv')) { S.tbAdv = true; tbsSync(); updateAll(); } }); }
     if (!tbsBox) return;
@@ -1164,8 +1164,8 @@
   var TRIM_PRESETS = [null];   // Preset 1-3 = the Trim Band examples 1-3 (Preset 1 is filled in where it's used), then Presets 4-5
   (function () { var R = (PRESET['Trim Band'] || {}).recs || []; [1, 2].forEach(function (i) { if (R[i] && R[i].tb) TRIM_PRESETS.push(R[i].tb); }); })();
   TRIM_PRESETS.push(
-    { c: '862 Black', bands: [['9520 Metallic Green', 4], ['807 White', 2], ['513 Guacamole', 3], ['', 3, 'fade']], ends: [['9520 Metallic Green', 4]] },
-    { c: '484 Deep Sea', bands: [['807 White', 2], ['484 Deep Sea', 3], ['807 White', 1, 'mid', '484 Deep Sea'], ['9860 Metallic Silver', 2]], ends: [['807 White', 3]] });
+    { c: '862 Black', bands: [['9520 Metallic Green', 4], ['807 White', 2], ['513 Guacamole', 3], ['', 3, 'fade']], ends: [['9520 Metallic Green', 5]] },
+    { c: '484 Deep Sea', bands: [['807 White', 2], ['484 Deep Sea', 3], ['807 White', 1, 'mid', '484 Deep Sea'], ['9860 Metallic Silver', 2]], ends: [['807 White', 5]] });
   function trimPresetBox(dd, fw, after) {
     var tw = dd.getElementById('trimWrap'); if (!tw || dd.getElementById('sfswTrimPreset')) return;
     var box = dd.createElement('div'); box.className = 'sfswTP'; box.style.cssText = 'margin:4px 0 12px';
