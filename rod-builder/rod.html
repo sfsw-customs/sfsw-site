@@ -347,7 +347,7 @@ const SEATS = {
     {id:'fuji-deluxe',name:'Fuji Deluxe',colors:['Silver','Grey','Polished'],lock:true},
     {id:'fuji-tvs',name:'Fuji TVS',p:1.8,lock:true},
     {id:'alps-vtg',name:'ALPS VTG',p:1.25,model:'alpsVtg',lock:true},
-    {id:'at-alum-spin',name:'AT Aluminum Spin',colors:['Silver','Black','Blue','Gunmetal','Red']},   // SFSW: the clean 3D aluminum seat, no photo or logo
+    {id:'at-alum-spin',name:'AT Aluminum Spin',colors:['Silver','Black','Blue','Gunmetal','Red'],model:'atAlumSpin'},   // SFSW: the 3D aluminum seat, shaped from the photos
     {id:'at-alum',name:'AT Aluminum',colors:C_ATALUM,model:'atAlum'},
     {id:'alps-mvt',name:'ALPS MVT',colors:['Black','Silver','Blue','Purple','Red','Gold'],p:1.8,model:'alpsMvt'},
     {id:'alps-alum',name:'ALPS Aluminum',colors:C_ALPSALUM,model:'alpsAlum'},
@@ -773,7 +773,7 @@ async function build() {
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, bumpMap: softBump(len), bumpScale: 0.3, side: THREE.DoubleSide });
     return tag(new THREE.Mesh(geo, mat), 's-grip'); };
   // seat at its distance from the butt; the rear grip(s) fill toward it from the butt cap
-  const seatModel = sd.model === 'alpsTriangle' ? alpsTriangleSeat(st.seatCol[sd.id], false) : sd.model === 'alpsTriangleIns' ? alpsTriangleSeat(st.seatCol[sd.id], true) : sd.model === 'alpsAlum' ? alpsTriangleSeat(st.seatCol[sd.id], false, true) : sd.model === 'alpsTrigger' ? alpsTriggerSeat(st.seatCol[sd.id]) : sd.model === 'atTrigger' ? alpsTriggerSeat(st.seatCol[sd.id], true) : sd.model === 'alpsMvt' ? alpsMvtSeat(st.seatCol[sd.id]) : sd.model === 'atSpin' ? atSpinSeat(st.seatCol[sd.id]) : sd.model === 'atAlum' ? atAlumSeat(st.seatCol[sd.id]) : sd.model === 'alpsVtg' ? alpsVtgSeat() : sd.model === 'fujiDT' ? fujiDTSeat(st.seatCol[sd.id]) : null;
+  const seatModel = sd.model === 'atAlumSpin' ? atAlumSpinSeat(st.seatCol[sd.id]) : sd.model === 'alpsTriangle' ? alpsTriangleSeat(st.seatCol[sd.id], false) : sd.model === 'alpsTriangleIns' ? alpsTriangleSeat(st.seatCol[sd.id], true) : sd.model === 'alpsAlum' ? alpsTriangleSeat(st.seatCol[sd.id], false, true) : sd.model === 'alpsTrigger' ? alpsTriggerSeat(st.seatCol[sd.id]) : sd.model === 'atTrigger' ? alpsTriggerSeat(st.seatCol[sd.id], true) : sd.model === 'alpsMvt' ? alpsMvtSeat(st.seatCol[sd.id]) : sd.model === 'atSpin' ? atSpinSeat(st.seatCol[sd.id]) : sd.model === 'atAlum' ? atAlumSeat(st.seatCol[sd.id]) : sd.model === 'alpsVtg' ? alpsVtgSeat() : sd.model === 'fujiDT' ? fujiDTSeat(st.seatCol[sd.id]) : null;
   // most seats are about 5.5 in long: every seat is set to that length (models are stretched to it, photos turned at it)
   const SEAT_LEN = 5.5;
   // the 3D seats are built hood-first from the butt; on Brett's rods the nuts and threads face the butt, so they're turned around
@@ -806,7 +806,7 @@ async function build() {
   }
   const seat = tag(seatModel || new THREE.Mesh(seatGeo, photoMat(photoTex(seatI), 0.35)), 's-seat');
   if ((seatModel && !seatModel.userData.noFlip) || (!seatModel && sd.flip)) { seat.scale.x = -Math.abs(seat.scale.x); seat.position.x = seatX + seatLen; if (!seatModel) seat.material.side = THREE.DoubleSide; } else seat.position.x = seatX;
-  const sfswTurn = { 'alps-vtg': Math.PI, 'alps-mvt': Math.PI, 'alps-triangle': Math.PI / 2, 'alps-tri': Math.PI / 2, 'at-alum-spin': -Math.PI / 2 }[sd.id];   // SFSW: each seat turned to face the way it sits on the rod
+  const sfswTurn = { 'alps-vtg': Math.PI, 'alps-mvt': Math.PI, 'alps-triangle': Math.PI / 2, 'alps-tri': Math.PI / 2, 'at-alum-spin': Math.PI }[sd.id];   // SFSW: each seat turned to face the way it sits on the rod
   if (sfswTurn) seat.rotation.x = sfswTurn;
   g.add(seat); x = seatX + seatLen - 0.15;
   if (sd.lock && st.lockOn) {   // one knurled aluminum ring, on the threads just behind the seat's nut
@@ -1302,6 +1302,43 @@ function alpsMvtSeat(col) {
     ax.putImageData(ai, 0, 0); mvtTex.alpha = new THREE.CanvasTexture(A); }
   grp.add(sculpt(1.2, 5.5, mvtR, new THREE.MeshStandardMaterial({ map: mvtTex.map, roughnessMap: mvtTex.rm, metalnessMap: mvtTex.rm, roughness: 1, metalness: 1, alphaMap: mvtTex.alpha, alphaTest: 0.5 }), 440, 220));
   const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.33], [-0.03, 0.3], [-0.6, 0.3], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
+  nose.position.x = 5.5; grp.add(nose);
+  grp.userData.len = 5.5; grp.userData.noFlip = true;
+  return grp;
+}
+// American Tackle aluminum spinning seat, from the product photos (butt first, reel-foot side th = 0): exposed threads; a
+// rounded barrel lock nut with small V notches cut in its front edge; a thin ring; the sliding hood, a cup that bulges out on
+// the reel-foot side with its lip slanting back on top; more exposed threads; the body with a raised contoured pad on its
+// back and a flat channel for the reel foot; the fixed hood cup bulging on the reel-foot side with its mouth open toward the
+// butt. All one anodized color, polished.
+let atsTex = null;
+const atsLip = th => 2.32 - 0.13 * SS(0.38, 0.16, Math.abs(ANG(th, 0)));   // a straight front edge with a U notch for the reel foot
+function atsR(x, th) {
+  const c = Math.cos(th), up = Math.pow(Math.max(0, c), 1.4), back = Math.pow(Math.max(0, -c), 1.6), a = Math.abs(ANG(th, 0));
+  const ribs = (x0, p, d) => { const k = (((x - x0) / p) % 1 + 1) % 1; return d * (SS(0.12, 0.3, k) * SS(0.88, 0.7, k)); };
+  if (x < 0.75) return 0.385 + ribs(0.03, 0.075, 0.025) - 0.04 * SS(0.04, 0, x);                               // threads
+  if (x < 1.62) {                                                                                               // barrel lock nut
+    let r = sfT([[0.75, 0.43], [0.85, 0.47], [1.05, 0.495], [1.3, 0.505], [1.5, 0.485], [1.62, 0.455]], x);
+    const f = ((th / (Math.PI * 2) * 8) % 1 + 1) % 1, e = Math.abs(f - 0.5);                                     // V notches in the front edge
+    r -= 0.03 * SS(0.08, 0.02, e) * SS(1.48, 1.58, x) * SS(0.06, 0, e - (x - 1.48) * 0.6);
+    return r; }
+  if (x < 1.7) return 0.45;                                                                                     // ring
+  const lip = atsLip(th);
+  const hood = sfT([[1.7, 0.465], [1.85, 0.475], [2.35, 0.47]], x) + up * sfT([[1.7, 0], [1.85, 0.05], [2.0, 0.11], [2.3, 0.13]], x);
+  let r = 0.395 + ribs(2.0, 0.075, 0.02) * (1 - SS(2.85, 2.95, x));                                              // exposed threads
+  const body = sfT([[2.9, 0.4], [3.3, 0.425], [4.0, 0.43], [4.7, 0.44]], x) + back * sfT([[3.1, 0], [3.4, 0.03], [3.7, 0.05], [3.95, 0.05], [4.2, 0.012], [4.4, 0]], x);
+  r += (body - r) * SS(2.88, 2.98, x);
+  if (c > 0.2 && x > 3.0 && x < 4.75) r = Math.min(r, (0.38 + 0.02 * SS(4.6, 4.75, x)) / c);                    // flat channel for the reel foot
+  const cup = sfT([[4.7, 0.44], [4.8, 0.445], [5.4, 0.44], [5.5, 0.43]], x) + up * sfT([[4.7, 0], [4.8, 0.16], [5.1, 0.18], [5.3, 0.13], [5.5, 0.08]], x);
+  r += (cup - r) * SS(4.68, 4.76, x);
+  r += (Math.min(r, 0.42) - r) * SS(0.42, 0.3, a) * SS(4.7, 4.76, x) * SS(5.0, 4.9, x);                          // the hood's mouth
+  return x < lip ? hood + (r - hood) * SS(lip - 0.02, lip, x) : r;
+}
+function atAlumSpinSeat(col) {
+  const grp = new THREE.Group(), C = { Silver: 0xc9ccd1, Black: 0x1b1c1f, Blue: 0x1f5ec4, Gunmetal: 0x4a4e55, Red: 0xc21d1d }, hex = C[col] || C.Silver;
+  const mat = new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0.9, roughness: col === 'Black' ? 0.3 : 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15 });
+  grp.add(sculpt(0, 5.5, atsR, mat, 520, 200));
+  const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.41], [-0.03, 0.36], [-0.6, 0.36], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
   nose.position.x = 5.5; grp.add(nose);
   grp.userData.len = 5.5; grp.userData.noFlip = true;
   return grp;

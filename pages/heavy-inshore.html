@@ -1821,9 +1821,7 @@ function renderSeatPreview() {
     const ringIdx = S.seatLockingRingColorIdx[seat.id];
     const ringSwatches = SEAT_COLORS.lockingRing.map((c,i) => `<div class="seat-swatch ${i===ringIdx?'active':''}" title="${c.name}" style="background:${c.hex}" onclick="pickLockingRingColor(${i})"></div>`).join('');
     stWrap.innerHTML = `
-      <button class="seat-st-toggle ${ringOn?'active':''}" onclick="toggleLockingRing()">
-        <span class="dot"></span>Aluminum Locking Nut<span class="seat-st-fee">+$${LOCKING_RING_FEE}</span>
-      </button>
+      <label class="rb-fchk" onclick="event.stopPropagation()"><input type="checkbox" ${ringOn?'checked':''} onchange="toggleLockingRing()"> Aluminum Locking Nut <small>+$${LOCKING_RING_FEE}</small></label>
       ${ringOn ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${ringSwatches}</div>` : ''}
     `;
   } else {
