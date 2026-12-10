@@ -756,12 +756,12 @@ function render(){
       a=at(2*Math.abs(mod(u-v+1,2)-1)*st); b=at(2*Math.abs(mod(u+v+1,2)-1)*st);
     }
     // pattern between, in whatever space the main bands leave (scaled to this step's length)
-    if(inOn){ const kS=st/st1, a2=at2(d2of(dir*(u-v))*kS), b2=at2(d2of(dir*(u+v))*kS); if(IN.top){ if(a2) a=a2; if(b2) b=b2; } else { if(!a) a=a2; if(!b) b=b2; } }
+    let ia=false, ib=false; if(inOn){ const kS=st/st1, a2=at2(d2of(dir*(u-v))*kS), b2=at2(d2of(dir*(u+v))*kS); if(IN.top){ if(a2){ a=a2; ia=true; } if(b2){ b=b2; ib=true; } } else { if(!a&&a2){ a=a2; ia=true; } if(!b&&b2){ b=b2; ib=true; } } }
     // Color filler (diamond): like the cross wrap, only the crossings show thread; the filler covers
     // the single bands running out to the sides and the open blank
     if(state.arms==='cover' && !chev && (!a||!b)) return [-1,0];
     if(!a&&!b) return null;
-    const top = !b ? a : !a ? b : (b[0]>=a[0]?b:a);
+    const top = !b ? a : !a ? b : ia!==ib ? (IN.top ? (ia?a:b) : (ia?b:a)) : (b[0]>=a[0]?b:a);
     return [top[1],top[2],top===a?1:-1,top[3]||0];   // [color, across the thread, which way it runs, which thread]
   };
   try{ if(chev||dragonSel){ window.__sfswOpen=null; } else { const sa=state.arms; state.arms='show'; let op=0,nn=0; for(let i=0;i<48;i++) for(let j=0;j<48;j++){ nn++; if(!surf(1+i/48,j/24,st1)) op++; } state.arms=sa; window.__sfswOpen=op/nn; } }catch(e){ window.__sfswOpen=null; }
