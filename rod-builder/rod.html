@@ -458,7 +458,7 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f98, 0.6));
 const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(10, 30, 25); scene.add(key);
 const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 3000);
-const controls = new OrbitControls(camera, cv);
+const controls = new OrbitControls(camera, cv); window.__sfswCC = { camera, controls };
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.3; controls.zoomSpeed = 1.4; controls.maxDistance = 500;
 controls.screenSpacePanning = true; controls.zoomToCursor = true;
 { let zT = null; const zoomBy = k => { const off = camera.position.clone().sub(controls.target), d = off.length(), nd = Math.max(controls.minDistance, Math.min(controls.maxDistance, d * k)); camera.position.copy(controls.target).add(off.multiplyScalar(nd / d)); controls.update(); };
@@ -854,6 +854,12 @@ async function build() {
   if (window.__sfswHoldMain === undefined) window.__sfswHoldMain = !!window.frameElement;   // SFSW: inside the site, wait for the page's wrap before drawing one
   L.wrap = st.mainOn && !GRIP && !window.__sfswHoldMain ? putWrap('main', st.chkFore && unrolled.main && unrolled.main.trimMM ? x - 0.01 :   /* SFSW: the trim band butts right up to the trim ring */ x + (unrolled.main && unrolled.main.trimMM ? -0.01 : 0.6)) : null;
   if (!L.wrap) L.wrap = [x + 0.6, x + 4.6];
+  try { const rg = g, ex = (L.wrap[0] + L.wrap[1]) / 2, c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d');
+    q.fillStyle = '#0b0d10'; q.beginPath(); q.arc(256, 256, 256, 0, Math.PI * 2); q.fill(); q.strokeStyle = '#d4a72c'; q.lineWidth = 14; q.beginPath(); q.arc(256, 256, 236, 0, Math.PI * 2); q.stroke();
+    q.textAlign = 'center'; q.fillStyle = '#e9e6df'; q.font = '700 44px Arial'; q.fillText('YOU FOUND IT', 256, 165); q.fillStyle = '#d4a72c'; q.font = '800 120px Arial'; q.fillText('$20 OFF', 256, 285);
+    q.fillStyle = '#e9e6df'; q.font = '600 38px Arial'; q.fillText('code', 256, 345); q.font = '800 56px Arial'; q.fillText('INSIDEJOB', 256, 405);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    [-1, 1].forEach(sd => { const m = new THREE.Mesh(new THREE.CircleGeometry(blankR(ex) * 0.92, 48), new THREE.MeshBasicMaterial({ map: t })); m.rotation.y = sd * Math.PI / 2; m.position.x = ex + sd * 0.002; rg.add(m); }); } catch (e) {}
   // split wrap: centered in the gap between the rear grips, never longer than the gap (an eighth of an inch clear at each end)
   L.splitNote = '';
   if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] + 0.02, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;

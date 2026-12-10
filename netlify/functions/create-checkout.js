@@ -20,7 +20,8 @@ const SHIPPING_COST = 55;
 const PROMO_CODES = {
   '50WRAPS':   { type: 'wrapSale', percent: 50,
                  freeWraps: ['Snowflake Wrap', '2 Axis Cross Wrap'],
-                 expires: '2026-11-30' }
+                 expires: '2026-11-30' },
+  'INSIDEJOB': { type: 'flat', value: 20 }   // the easter egg hidden inside the 3D rod's blank
 };
 
 // Performance-only builds are the ones carrying a "Performance Discount" line.
