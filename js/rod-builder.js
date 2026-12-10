@@ -582,9 +582,8 @@
         '<small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' · +$10 per inch longer' + (fee ? ' · extra saw blades / fades +$' + fee : '') + ' · 2 saw blades and 4 fades included</small></div>' +
       '<div class="rb-tbs-h">1 · Pick a preset to start from</div><div class="rb-tbs-looks">' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '">' + tbsStrip(T) + '<span>Preset ' + (i + 1) + '</span></button>' : ''; }).join('') +
         '</div>' +
-      '<div class="rb-tbs-h">2 · Make it yours <small>Tap a color to change it, − / + to make a stripe thinner or thicker. Every stripe repeats on both sides, just like the picture.</small></div>' +
+      '<div class="rb-tbs-h">2 · Make it yours <small>Tap a color to change it, − / + to make a stripe thinner or thicker. Every stripe repeats on both sides. Watch it change on the 3D rod.</small></div>' +
       '<div class="rb-tbs-uc"><span>Your colors <small>tap one to swap it everywhere</small></span><div>' + tbsColors(t).map(function (h, i) { return '<button type="button" class="rb-tbs-dot' + (tbsPal === 'u' + i ? ' on' : '') + '" data-c="u' + i + '" title="' + nm(h) + '" style="background:' + h + '"></button>'; }).join('') + '</div></div>' + (/^u/.test(tbsPal || '') ? tbsPalette() : '') +
-      tbsStrip(t, true) +
       '<div class="rb-tbs-row base"><span class="rb-tbs-lab">Band color</span>' + dot('base', t.c) + '<span class="rb-tbs-n">' + nm(t.c) + ' <small>the color under everything</small></span></div>' + (tbsPal === 'base' ? tbsPalette() : '') +
       '<div class="rb-tbs-seg"><button type="button" data-t="b" aria-pressed="' + (tab === 'b') + '">Center stripes</button><button type="button" data-t="e" aria-pressed="' + (tab === 'e') + '">End stripes</button></div>' +
       '<div class="rb-tbs-sub">' + (tab === 'b' ? 'From the center out <small>the middle of the band, repeated on both sides</small>' : 'From the outside end in <small>at both ends of the band, next to the wrap\u2019s edge</small>') + '</div>' +
