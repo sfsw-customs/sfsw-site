@@ -111,7 +111,7 @@
     '.rb-wflow{display:flex!important;flex-direction:column;gap:6px}.rb-wflat{display:contents!important}.rb-wflow>.rb-modes{margin:2px 0 8px}',
     '.rb-rnd-note{display:none;font-size:13px;color:var(--c-muted)}.rb-modes.rnd .rb-rnd-note{display:block}.rb-exs button.rb-exm{border-style:dashed}.rb-exs button.rb-exm.on{border-style:solid}','.rb-rpal{margin-top:4px}.rb-rp-h{font:600 11px var(--font-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--c-muted);margin:10px 0 6px}',
     '.rb-rp{display:flex;flex-wrap:wrap;gap:9px}.rb-rp button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);cursor:pointer;padding:0}.rb-rp button.on{box-shadow:0 0 0 2px var(--c-dark),0 0 0 4px var(--c-gold)}','.rb-wphoto{height:84px;margin:8px 0 2px;border-radius:var(--radius);border:1px solid var(--c-border);background:#0d0f12 center/cover no-repeat;cursor:zoom-in}',
-    '.rb-exs button.rb-exm{order:-1;flex:1 1 40%;min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
+    '#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:17px;font-weight:600;line-height:1.25}@media(max-width:600px){#rod-wrap-options .option-item-name,#split-wrap-options .option-item-name,#guide-wrap-options .option-item-name{font-size:16px}}'+'.rb-exs button.rb-exm{order:-1;flex:1 1 40%;min-height:50px;border-radius:12px;font:700 15px var(--font-body,inherit);letter-spacing:.01em;padding:10px 14px;background:var(--c-dark3);border:1px solid var(--c-border)}.rb-exs button.rb-exm.on{background:var(--c-gold);border-color:var(--c-gold);color:#111}'+'.rb-exs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;cursor:default}.rb-exs button{background:var(--c-dark3);border:1px solid var(--c-border);border-radius:999px;padding:4px 12px;color:var(--c-text);font-size:12.5px;cursor:pointer}.rb-exs button.on{border-color:var(--c-gold);color:var(--c-gold)}',
     '.rb-modes{margin-top:14px;display:flex;flex-direction:column;gap:8px}.rb-ex-h{font:600 11px var(--font-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--c-muted);margin:4px 0 8px}',
     '.rb-ex-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rb-ex-none{color:var(--c-muted);font-size:13px;padding:6px 0}',
     '.rb-exc{flex:0 0 200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:var(--c-dark3);border:1px solid var(--c-border);border-radius:var(--radius);padding:6px;color:var(--c-text);font-size:13px;cursor:pointer;text-align:left}',
@@ -589,7 +589,7 @@
       (L.length ? L.map(function (b, i) { return row(b, i, tab); }).join('') : '<p class="rb-tbs-empty">No ' + (tab === 'b' ? 'center' : 'end') + ' stripes yet. Add one below.</p>') +
       '<div class="rb-tbs-add"><button type="button" data-a="stripe">+ Stripe</button><button type="button" data-a="saw">+ Saw blade' + (cnt.saw >= TB_SAW ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button><button type="button" data-a="fade">+ Fade' + (cnt.fade >= TB_FADE ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button></div>' +
       ''; }
-  function tbsPF(T) { return tbFeeOf(tbCount(T)) + Math.max(0, tbsColors(T).length - 3) * (call('effectiveExtraColorFee') || 10); }   // a preset's price increase: extra saw blades / fades and colors past the 3 included
+  function tbsPF(T) { var N = tbsNames(); return tbFeeOf(tbCount(T)) + extraColorFee(tbsColors(T).map(function (h) { return N[h] || ''; }), 3); }   // a preset's price increase: extra saw blades / fades and colors past the 3 included
   function tbsColors(t) { var L = []; var add = function (h) { h = String(h || '').toLowerCase(); if (h && L.indexOf(h) < 0) L.push(h); }; add(t.c); (t.bands || []).concat(t.ends || []).forEach(function (b) { if (!b.fade) { add(b.c); if (b.saw) add(b.c2); } }); return L; }
   function tbsPalette() { var G = []; try { G = dw().WL_THREADS.groups([]); } catch (e) {}
     return '<div class="rb-tbs-pal">' + G.map(function (g) { return '<div><span>' + String(g[0]).replace(/\s*·.*$/, '') + '</span><p>' + g[1].map(function (x) { return '<button type="button" data-h="' + x[1] + '" title="' + String(x[0]).replace(/^\d+[A-Z]?\s+/, '') + '" style="background:' + x[1] + '"></button>'; }).join('') + '</p></div>'; }).join('') + '</div>'; }
@@ -1014,7 +1014,7 @@
     modeEl.innerHTML = (CFG.wrap ? '<div class="rb-len"><span class="rb-len-l">Wrap length <small>' + BASE_LEN() + ' in included · +$15 each added inch</small></span><button type="button" data-d="-1" aria-label="Shorter">−</button><b></b><button type="button" data-d="1" aria-label="Longer">+</button><span class="rb-len-fee"></span></div>' : '') +
 
       '<div class="rb-dz-slot"></div>' +
-      '<div class="rb-rnd-note">Choose a main color and supporting colors, and we will do a unique design of our choice. 1 Main and 2 supporting colors included (3 colors) · +$10 per additional color</div>' +
+      '<div class="rb-rnd-note">Choose a main color and supporting colors, and we will do a unique design of our choice. 1 Main and 2 supporting colors included (3 colors) · +$10 per additional color (Black or White +$5)</div>' +
       '<div class="rb-rnd-slot"><div class="rb-rpal"></div></div>';
     ($('wrap-abalone-colors') || optList).insertAdjacentElement('afterend', modeEl);
     modeEl.querySelector('.rb-dz-slot').appendChild(dzBox);
@@ -1329,7 +1329,8 @@
     row.insertAdjacentHTML('afterend', '<small id="sfswFillNote" style="font-size:13px;color:var(--muted)">' + (dd.getElementById('btOn') ? 'fills the open space between the cross wraps with one thread color · included with a pattern between' : 'fills the open space inside the diamonds with one thread color') + '</small>'); }
   // the color bubbles: one per different color in the design; past the included ones each shows its +$10 in gold
   function bubFill(dd, bub) { var d = designOn(), cs = (d && d.colors) || [], inc = 3 + innerFree(), ex = Math.max(0, cs.length - inc), nm = function (c) { return String(c.name || '').replace(/^\d+[A-Z]?\s+/, ''); };
-    var fe = cs.map(function (c, i) { return (i >= inc ? 10 : 0) + (c.uv || c.twist ? 10 : 0); }), tot = fe.reduce(function (a, b) { return a + b; }, 0);   // past the included: +$10; Ultra-UV / Metallic Twist: +$10 more
+    var bw = function (c) { return /^(\d+[a-z]?\s+)?(black|white)$/i.test(String(c.name || '').trim()); }, ord = cs.map(function (c, i) { return i; }).sort(function (a, b) { return (bw(cs[a]) ? 1 : 0) - (bw(cs[b]) ? 1 : 0) || a - b; }), free = ord.slice(0, inc);
+    var fe = cs.map(function (c, i) { return (free.indexOf(i) < 0 ? (bw(c) ? 5 : 10) : 0) + (c.uv || c.twist ? 10 : 0); }), tot = fe.reduce(function (a, b) { return a + b; }, 0);   // past the included: +$10; Ultra-UV / Metallic Twist: +$10 more
     var h = cs.length ? '<div class="sfswBubH">Your colors <span>' + cs.length + ' · ' + Math.min(cs.length, inc) + ' included</span>' + (tot ? ' <b>+$' + tot + '</b>' : '') + '</div><div class="sfswBubs">'
       + cs.map(function (c, i) { var f = fe[i]; return '<span class="sfswB' + (f ? ' x' : '') + '" title="' + nm(c) + '"><i style="background:' + c.hex + '"></i>' + (f ? '<em>+$' + f + '</em>' : '') + '</span>'; }).join('') + '</div>' : '';
     if (bub.innerHTML !== h) bub.innerHTML = h;
@@ -1342,7 +1343,7 @@
       var n = dd.getElementById('sfswExtra');
       if (!n) { n = dd.createElement('div'); n.id = 'sfswExtra'; n.style.cssText = 'font-size:13px;color:var(--muted);margin:2px 0 10px'; ob.parentNode.insertBefore(n, ob); }
       var total = window.SFSW_designColors ? SFSW_designColors() : null, extra = total == null ? 0 : Math.max(0, total - 3);
-      n.innerHTML = extra ? '<b style="color:#d4a73c">+$' + extra * 10 + '</b> for ' + extra + ' extra color' + (extra > 1 ? 's' : '') + ' <span>(' + total + ' different colors · 3 included · +$10 each extra)</span>' : '';
+      n.innerHTML = extra ? '<b style="color:#d4a73c">+$' + (window.SFSW_colorExtraFee ? SFSW_colorExtraFee() : extra * 10) + '</b> for ' + extra + ' extra color' + (extra > 1 ? 's' : '') + ' <span>(' + total + ' different colors · 3 included · +$10 each extra, Black or White +$5)</span>' : '';
       n.style.display = extra ? '' : 'none';
       // above the thread colors: a bubble for each different color in the design; past the included ones each shows its +$10 in gold
       var st = dd.getElementById('stripes'), box = st && st.closest('.f'), bub = dd.getElementById('sfswBub');
@@ -1434,7 +1435,7 @@
   function renderRandom() {
     var W = val('WRAP_COLORS') || []; if (!rndBar || !W.length) return; var sup = S.supportIdxs || (S.supportIdxs = []), inc = 2, fee = 10;
     var rn = document.querySelector('.rb-rnd-note'); if (rn) rn.textContent = bcDragon() ? 'Builder\u2019s Choice: Choose a metallic for the dragon scales, then a main and supporting colors for the wrap over them, and we will do a unique design of our choice. The scales\u2019 metallic plus 3 colors for the wrap over included · +$10 each extra color.'
-      : 'Choose a main color and supporting colors, and we will do a unique design of our choice. 1 Main and 2 supporting colors included (3 colors) · +$10 per additional color';
+      : 'Choose a main color and supporting colors, and we will do a unique design of our choice. 1 Main and 2 supporting colors included (3 colors) · +$10 per additional color (Black or White +$5)';
     var tbb = document.querySelector('.rb-tbbc'); if (S.wrapId === 'trim-band' && rn) { if (!tbb) { tbb = el('div', 'rb-tbbc'); rn.parentNode.insertBefore(tbb, rn.nextSibling);
         tbb.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; S.tbBcQ = Math.max(8, Math.min(48, (S.tbBcQ || 8) + 2 * +b.dataset.d)); renderRandom(); updateAll(); }); }
       var q = S.tbBcQ || 8; tbb.innerHTML = '<span>Trim Band length</span><button type="button" data-d="-1" aria-label="Shorter"' + (q <= 8 ? ' disabled' : '') + '>\u2212</button><b>' + (q / 4) + ' in</b><button type="button" data-d="1" aria-label="Longer">+</button><small>' + (q > 8 ? '+$' + ((q - 8) * 2.5) : '2 in included') + ' \u00b7 +$10 per inch longer</small>'; tbb.style.display = ''; }
@@ -1596,6 +1597,13 @@
   function innerFree() { var d = designOn(), c = d && d.setup; if (!c || !c.inner || !c.inner.on || S.wrapMode !== 'build') return 0;
     var lc = function (x) { return String(x || '').toLowerCase(); }, main = {}; (c.stripes || []).forEach(function (x) { main[lc(x.c)] = 1; }); if (c.center && c.center.on) main[lc(c.center.c)] = 1;
     var nw = {}; (c.inner.stripes || []).forEach(function (x) { if (!main[lc(x.c)]) nw[lc(x.c)] = 1; }); return Math.min(2, Object.keys(nw).length); }
+  // Colors past the 3 included: +$10 each, but plain Black or White only +$5 (the 3 included cover the dearest ones first)
+  var isBW = function (n) { return /^(\d+[a-z]?\s+)?(black|white)$/i.test(String(n || '').trim()); };
+  function extraColorFee(names, inc) { var c = names.map(function (n) { return isBW(n) ? 5 : 10; }).sort(function (a, b) { return b - a; }); return c.slice(inc).reduce(function (a, x) { return a + x; }, 0); }
+  window.SFSW_colorExtraFee = function () { var d = designOn(); if (exView()) return 0;
+    if (d) return extraColorFee(d.colors.map(function (c) { return c.name; }), 3 + innerFree());
+    var W = val('WRAP_COLORS') || [], L = [S.mainIdx]; (S.supportIdxs || []).forEach(function (i) { if (L.indexOf(i) < 0) L.push(i); });
+    return extraColorFee(L.map(function (i) { return (W[i] || {}).name; }), 3); };
   window.SFSW_designColors = function () { if (exView()) return 1; var d = designOn(); return d && d.colors ? d.colors.length - innerFree() : null; };
   function setMode(m, quiet) {
     var was = S.wrapMode; S.wrapMode = m; try { syncSkips(); } catch (e) {} try { if (dz && dz.contentWindow) crossPresetHook(dz.contentWindow); } catch (e) {}

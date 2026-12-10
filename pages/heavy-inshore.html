@@ -1028,7 +1028,7 @@ const effectiveSupportIncluded = () => SUPPORT_INCLUDED_COUNT;
 const effectiveExtraColorFee   = () => EXTRA_COLOR_FEE;
 const extraSupportCount = () => (window.SFSW_designColors && SFSW_designColors() != null) ? Math.max(0, SFSW_designColors() - 1 - effectiveSupportIncluded())   // a design: its different thread colors
   : Math.max(0, new Set(S.supportIdxs.filter(i => i !== S.mainIdx)).size - effectiveSupportIncluded());   // only different colors count; the same color again is free
-const supportExtraFee   = () => extraSupportCount() * effectiveExtraColorFee();
+const supportExtraFee   = () => window.SFSW_colorExtraFee ? SFSW_colorExtraFee() : extraSupportCount() * effectiveExtraColorFee();   // black / white extras +$5
 
 const lockingRingActive = () => {
   const seat = getSeat();
