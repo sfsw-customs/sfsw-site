@@ -21,7 +21,7 @@ const PROMO_CODES = {
   '50WRAPS':   { type: 'wrapSale', percent: 50,
                  freeWraps: ['Snowflake Wrap', '2 Axis Cross Wrap'],
                  expires: '2026-11-30' },
-  'INSIDEJOB': { type: 'flat', value: 20 }   // the easter egg hidden inside the 3D rod's blank
+  'INSIDEJOB': { type: 'wrapFlat', value: 50 }   // the easter egg hidden inside the 3D rod's blank: $50 off what they added on in Rod Wraps
 };
 
 // Performance-only builds are the ones carrying a "Performance Discount" line.
@@ -62,6 +62,18 @@ function wrapSaleDiscount(promo, items) {
     });
   });
   return Math.round(d * 100) / 100;
+}
+
+// Everything the customer added on in Rod Wraps, summed from the cart lines' "+$NN" adders
+// (the wrap itself, its colors, length, extras, split wrap, trim band parts). Guide Wraps are not Rod Wraps.
+const ROD_WRAP_LABELS = ['Rod Wrap', 'Colors', 'Split Wrap', 'Wrap Length', 'Dragon Scale', 'Pattern Between', 'Closed-in wrap', 'Color Filler', 'Underwrap',
+  'Saw Blades / Fades', 'Trim Band Length', 'Trim Band on Split', 'Cross Wrap Trims', 'Cross Wrap Pattern Size', 'Wrap Over Abalone', 'Wrap Over Dragon Scales'];
+function rodWrapExtras(items) {
+  let t = 0;
+  (items || []).forEach(item => { if (/^Stock\b/.test(String(item.rodType || ''))) return;
+    (item.lines || []).forEach(l => { if (ROD_WRAP_LABELS.indexOf(l.label) < 0 && !/^Dragon Scales/.test(l.label)) return;
+      (String(l.value).match(/\+\$([\d.]+)/g) || []).forEach(m => { t += parseFloat(m.slice(2)); }); }); });
+  return Math.round(t * 100) / 100;
 }
 
 function wrapTargetLabel(target) { return target === 'splitwrap' ? 'Split Wrap' : 'Rod Wrap'; }
@@ -130,6 +142,12 @@ exports.handler = async function(event) {
         shipping = 0;
       } else if (qualifies && promo.type === 'wrapSale') {
         const d = Math.min(wrapSaleDiscount(promo, items), rodSubtotal);
+        if (d > 0) {
+          appliedPromoCode = String(promoCode).trim().toUpperCase();
+          discount = d;
+        }
+      } else if (qualifies && promo.type === 'wrapFlat') {
+        const d = Math.min(promo.value, rodWrapExtras(items), rodSubtotal);
         if (d > 0) {
           appliedPromoCode = String(promoCode).trim().toUpperCase();
           discount = d;

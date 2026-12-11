@@ -453,12 +453,23 @@
     '50WRAPS':   { type: 'wrapSale', percent: 50,
                    freeWraps: ['Snowflake Wrap', '2 Axis Cross Wrap'],
                    expires: '2026-11-30' },
-  'INSIDEJOB': { type: 'flat', value: 20 }   // the easter egg hidden inside the 3D rod's blank
+  'INSIDEJOB': { type: 'wrapFlat', value: 50 }   // the easter egg hidden inside the 3D rod's blank: $50 off what they added on in Rod Wraps
   };
   let appliedPromo = null; // { code, type, value, minItems?, target?, perItem?, extraPerItem? }
 
   // Sums the "+$NN" adder parsed out of a cart-item line's value text (e.g. "Diamond Wrap  +$50").
   // Abalone Wrap is excluded from every wrap-related promo discount.
+  // Everything the customer added on in Rod Wraps, summed from the cart lines' "+$NN" adders
+  // (the wrap itself, its colors, length, extras, split wrap, trim band parts). Guide Wraps are not Rod Wraps.
+  const ROD_WRAP_LABELS = ['Rod Wrap', 'Colors', 'Split Wrap', 'Wrap Length', 'Dragon Scale', 'Pattern Between', 'Closed-in wrap', 'Color Filler', 'Underwrap',
+    'Saw Blades / Fades', 'Trim Band Length', 'Trim Band on Split', 'Cross Wrap Trims', 'Cross Wrap Pattern Size', 'Wrap Over Abalone', 'Wrap Over Dragon Scales'];
+  function rodWrapExtras(items) {
+    let t = 0;
+    (items || []).forEach(item => { if (/^Stock\b/.test(String(item.rodType || ''))) return;
+      (item.lines || []).forEach(l => { if (ROD_WRAP_LABELS.indexOf(l.label) < 0 && !/^Dragon Scales/.test(l.label)) return;
+        (String(l.value).match(/\+\$([\d.]+)/g) || []).forEach(m => { t += parseFloat(m.slice(2)); }); }); });
+    return Math.round(t * 100) / 100;
+  }
   function sumLineAdder(cart, label) {
     let total = 0;
     cart.forEach(item => {
@@ -508,6 +519,10 @@
     if (promo.type === 'shipping') return { discount: 0, freeShipping: true };
     if (promo.type === 'wrapSale') {
       const d = Math.min(wrapSaleDiscount(promo, cart), rodSubtotal);
+      return d > 0 ? { discount: d, freeShipping: false } : { discount: 0, freeShipping: false, ineligible: true };
+    }
+    if (promo.type === 'wrapFlat') {
+      const d = Math.min(promo.value, rodWrapExtras(cart), rodSubtotal);
       return d > 0 ? { discount: d, freeShipping: false } : { discount: 0, freeShipping: false, ineligible: true };
     }
     if (promo.type === 'wrapPlusTier') {

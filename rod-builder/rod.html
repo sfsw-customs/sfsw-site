@@ -856,8 +856,8 @@ async function build() {
   if (!L.wrap) L.wrap = [x + 0.6, x + 4.6];
   try { const rg = g, ex = (L.wrap[0] + L.wrap[1]) / 2, c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d');
     q.fillStyle = '#0b0d10'; q.beginPath(); q.arc(256, 256, 256, 0, Math.PI * 2); q.fill(); q.strokeStyle = '#d4a72c'; q.lineWidth = 14; q.beginPath(); q.arc(256, 256, 236, 0, Math.PI * 2); q.stroke();
-    q.textAlign = 'center'; q.fillStyle = '#e9e6df'; q.font = '700 44px Arial'; q.fillText('YOU FOUND IT', 256, 165); q.fillStyle = '#d4a72c'; q.font = '800 120px Arial'; q.fillText('$20 OFF', 256, 285);
-    q.fillStyle = '#e9e6df'; q.font = '600 38px Arial'; q.fillText('code', 256, 345); q.font = '800 56px Arial'; q.fillText('INSIDEJOB', 256, 405);
+    q.textAlign = 'center'; q.fillStyle = '#e9e6df'; q.font = '700 44px Arial'; q.fillText('YOU FOUND IT', 256, 165); q.fillStyle = '#d4a72c'; q.font = '800 120px Arial'; q.fillText('$50 OFF', 256, 285);
+    q.fillStyle = '#e9e6df'; q.font = '700 36px Arial'; q.fillText('ROD WRAPS · code', 256, 345); q.font = '800 56px Arial'; q.fillText('INSIDEJOB', 256, 405);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     [-1, 1].forEach(sd => { const m = new THREE.Mesh(new THREE.CircleGeometry(blankR(ex) * 0.92, 48), new THREE.MeshBasicMaterial({ map: t })); m.rotation.y = sd * Math.PI / 2; m.position.x = ex + sd * 0.002; rg.add(m); }); } catch (e) {}
   // split wrap: centered in the gap between the rear grips, never longer than the gap (an eighth of an inch clear at each end)
