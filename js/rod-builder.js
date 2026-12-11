@@ -687,7 +687,8 @@
   function dsRender() {
     if (!dsBox) return; var w = dw(), c = null; try { c = w && w.wlCapture && w.wlCapture(); } catch (e) {} if (!c || !c.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; }
     var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = presetsFor(), pi = S.dsPhotoI == null ? 0 : S.dsPhotoI, ph = pi >= 0 && P[pi] && P[pi].ex ? wrapPhotos(wrapNamed(S.wrapId))[P[pi].phI] : '', tab = 'm';
-    var L = c.stripes, chev = c.pattern === 'chevron', inOn = !!(c.inner && c.inner.on);
+    var L = c.stripes, chev = c.pattern === 'chevron', ax16 = S.wrapId === 'axis-16' || S.wrapId === 'chev-16', inOn = !ax16 && !!(c.inner && c.inner.on);
+    if (ax16 && c.inner && c.inner.on) { setTimeout(function () { dsPut(function (c2) { c2.inner.on = false; }); }, 0); }   // 16 axis: the pattern between comes off
     var dot = function (k, h, lab) { return '<button type="button" class="rb-tbs-dot" data-c="' + k + '" style="background:' + (h || '#1c1416') + '" aria-label="Change ' + (lab || 'color') + '"></button>'; };
     var row = function (s, i, kind) { var k = (kind || 'm') + i;
       return '<div class="rb-tbs-row" data-r="' + k + '"><span class="rb-tbs-grip" title="Drag to move">⠇⠇</span><span class="rb-tbs-lab">' + (i === 0 ? 'Center' : 'Line ' + (i + 1)) + '</span><span class="rb-tbs-dots">' + dot(k, s.c) + '</span><span class="rb-tbs-n">' + nm(s.c) + '</span>' +
@@ -712,7 +713,7 @@
       '<div class="rb-tbs-h">Extras</div>' +
       (chev ? '' : ext('fill', c.arms === 'cover', 'Color filler', '+$' + FILL_FEE, 'fc', c.fillC, window.SFSW_closedIn && SFSW_closedIn() ? 'your threads already close the open space, so this wrap is priced the same as Color filler' : 'fills the open space inside the diamonds with one color')) +
       ext('under', S.under && S.under.on, 'Underwrap', '+$' + UNDER_FEE, 'uw', S.under && S.under.c, 'a thread color laid under the whole wrap') +
-      ext('inner', inOn, 'Pattern between', '+$' + INNER_FEE, null, null, 'a second pattern in the open space · up to 2 new colors included') +
+      (ax16 ? '' : ext('inner', inOn, 'Pattern between', '+$' + INNER_FEE, null, null, 'a second pattern in the open space · up to 2 new colors included')) +   // no room for one on the 16 axis
       (inOn ? '<div class="rb-ds-inner"><div class="rb-tbs-h">Pattern between</div>' +
         '<div class="rb-ds-ang"><div><div class="rb-tbs-sub">Pattern</div><div class="rb-tbs-seg" style="margin-top:0">' + [['diamond', 'Diamond'], ['chevron', 'Chevron']].map(function (o) { return '<button type="button" data-ip="' + o[0] + '" aria-pressed="' + ((c.inner.pattern || 'diamond') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
         (c.inner.pattern === 'chevron' ? '<div><div class="rb-tbs-sub">Points toward</div><div class="rb-tbs-seg" style="margin-top:0">' + [['tip', 'The tip'], ['butt', 'The butt']].map(function (o) { return '<button type="button" data-ic="' + o[0] + '" aria-pressed="' + ((c.inner.chevTo || 'tip') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
@@ -1269,12 +1270,19 @@
   // every Diamond wrap (2 / 4 / 8 / 16 axis): its own examples come first as Presets 1-3 (1-4 where there are four), then the white / gunmetal / deep blue look, then the black-out silver
   (function () { var b3 = BASE_PRESETS[3], map = { '319 Redfish': '9460 Metallic Deep Blue', '740 Copper': '807 White', '862 Black': '9870 Metallic Gunmetal' };
     var p4 = { trim: map[b3.trim] || b3.trim, open: b3.open, stripes: b3.stripes.map(function (x) { return [map[x[0]] || x[0], x[1]]; }) };
-    [['Diamond — 2 Axis', 2], ['Diamond — 4 Axis', 4], ['8 Axis Wrap', 8], ['16 Axis Wrap', 16]].forEach(function (n) { var ex = ((PRESET[n[0]] || {}).recs || []).filter(function (r) { return r && r.stripes; });
-      var L = ex.map(function (r) { return { trim: r.trim, stripes: r.stripes, inner: r.inner, exact: true, ax: n[1], ex: true }; });
-      CUSTOM_PRESETS[n[0]] = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]); }); })();   // its examples first, then all the other looks (more than 5 is fine)
+    // every diamond axis gets every diamond axis's examples (its own first, then the others at their own thread counts), then the base looks;
+    // on the 16 axis a look with more thread than its own examples hold (over 1.25x their biggest) is left out
+    var AX = [['Diamond — 2 Axis', 2], ['Diamond — 4 Axis', 4], ['8 Axis Wrap', 8], ['16 Axis Wrap', 16]], EX = {};
+    var tot = function (p) { return (p.stripes || []).reduce(function (x, y) { return x + (+y[1] || 1); }, 0); };
+    AX.forEach(function (n) { EX[n[0]] = ((PRESET[n[0]] || {}).recs || []).filter(function (r) { return r && r.stripes; }).map(function (r) { return { trim: r.trim, stripes: r.stripes, inner: r.inner, exact: true, ax: n[1], ex: true }; }); });
+    AX.forEach(function (n) { var L = EX[n[0]].slice();
+      AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, exact: true }); }); });   // another axis's look, same thread counts
+      L = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]);
+      if (n[1] === 16) { L = L.map(function (p) { return p.inner ? Object.assign({}, p, { inner: null }) : p; }); var cap = Math.max.apply(null, EX[n[0]].map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
+      CUSTOM_PRESETS[n[0]] = L; }); })();   // its examples first, then all the other looks (more than 5 is fine)
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
-    var P = (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
+    var P = (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
     try { var F = P.map(function (p) { return dsPresetFee(p); }); P.sort(function (a, b) { return F[a.phI] - F[b.phI] || a.phI - b.phI; }); } catch (e) {}   // cheapest first; phI keeps each one's example photo
     P.forEach(function (p, i) { p.name = 'Preset ' + (i + 1); }); return P;
   }
