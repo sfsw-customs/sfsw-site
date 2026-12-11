@@ -712,12 +712,12 @@
       '<div class="rb-ds-ang"><div><div class="rb-tbs-h">Thread angle</div><div class="rb-tbs-seg" style="margin-top:0">' + [['45', 'Square 45°'], ['30', '30°'], ['60', '60°']].map(function (o) { return '<button type="button" data-ang="' + o[0] + '" aria-pressed="' + (ang === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' + (chev ? '<div><div class="rb-tbs-h">Points toward</div><div class="rb-tbs-seg" style="margin-top:0">' + [['tip', 'The tip'], ['butt', 'The butt']].map(function (o) { return '<button type="button" data-cto="' + o[0] + '" aria-pressed="' + ((c.chevTo || (c.from === 'butt' ? 'tip' : 'butt')) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
       (ph ? '<img class="rb-ds-ph" src="' + ph + '" alt="Photo of this preset on a rod">' : '') + '</div>' +
       '<div class="rb-tbs-uc"><span>Your colors <em class="rb-tbs-inc">' + (3 + (c.inner && c.inner.on ? 2 : 0)) + ' colors included</em><small>tap one to swap it everywhere</small></span><div>' + colorDots(dsColors(c), N, 3 + (inOn ? 2 : 0), dsPal, c.trims && c.trims.on ? 'Trims' : '', nm) + '</div>' +
-        costBoard([].concat(lenFee() ? [['Wrap length ' + wrapLen() + ' in', lenFee()]] : [], c.arms === 'cover' && !chev ? [['Color filler', FILL_FEE]] : !chev && window.SFSW_closedIn && SFSW_closedIn() ? [['Closed-in wrap (no blank showing)', FILL_FEE]] : [], S.under && S.under.on ? [['Underwrap', UNDER_FEE]] : [], inOn ? [(function (n) { return ['Pattern between (' + n + ' thread' + (n === 1 ? '' : 's') + ')', innerTierFee(c.inner)]; })(c.inner.stripes.reduce(function (x, s) { return x + (+s.t || 1); }, 0))] : [], colorCostItems(dsColors(c), N, 3 + (inOn ? 2 : 0), nm))) + '</div>' + (/^u/.test(dsPal || '') ? tbsPalette() : '') +
+        costBoard([].concat(lenFee() ? [['Wrap length ' + wrapLen() + ' in', lenFee()]] : [], c.arms === 'cover' ? [['Color filler', FILL_FEE]] : window.SFSW_closedIn && SFSW_closedIn() ? [['Closed-in wrap (no blank showing)', FILL_FEE]] : [], S.under && S.under.on ? [['Underwrap', UNDER_FEE]] : [], inOn ? [(function (n) { return ['Pattern between (' + n + ' thread' + (n === 1 ? '' : 's') + ')', innerTierFee(c.inner)]; })(c.inner.stripes.reduce(function (x, s) { return x + (+s.t || 1); }, 0))] : [], colorCostItems(dsColors(c), N, 3 + (inOn ? 2 : 0), nm))) + '</div>' + (/^u/.test(dsPal || '') ? tbsPalette() : '') +
       '<div class="rb-tbs-sub">Thread lines, from the center out <small>the number is how many threads of that color</small></div>' +
       (L.length ? L.map(function (x, i) { return row(x, i, 'm'); }).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') +
       '<div class="rb-tbs-add"><button type="button" data-a="line">+ Thread line</button></div>' +
       '<div class="rb-tbs-h">Extras</div>' +
-      (chev ? '' : ext('fill', c.arms === 'cover', 'Color filler', '+$' + FILL_FEE, 'fc', c.fillC, window.SFSW_closedIn && SFSW_closedIn() ? 'your threads already close the open space, so this wrap is priced the same as Color filler' : 'fills the open space inside the diamonds with one color')) +
+      (ext('fill', c.arms === 'cover', 'Color filler', '+$' + FILL_FEE, 'fc', c.fillC, window.SFSW_closedIn && SFSW_closedIn() ? 'your threads already close the open space, so this wrap is priced the same as Color filler' : chev ? 'fills the open blank between the chevrons with one color' : 'fills the open space inside the diamonds with one color')) +
       ext('under', S.under && S.under.on, 'Underwrap', '+$' + UNDER_FEE, 'uw', S.under && S.under.c, 'a thread color laid under the whole wrap') +
       (ax16 ? '' : ext('inner', inOn, 'Pattern between', inOn ? '+$' + innerTierFee(c.inner) : 'from +$20', null, null, 'a second pattern in the open space · 1-2 threads +$20, 3-5 +$40, 6 or more +$50 · up to 2 new colors included')) +   // no room for one on the 16 axis
       (inOn ? '<div class="rb-ds-inner"><div class="rb-tbs-h">Pattern between</div>' +
@@ -1285,6 +1285,7 @@
       AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, chevTo: p.chevTo, exact: true }); }); });
       L = L.concat(rest).filter(function (p) { var k = sig(p); if (have[k]) return false; have[k] = 1; return true; });   // no repeats
       var DROPC = ['9600 Metallic Purple|862 Black:3,9600 Metallic Purple:1,862 Black:2', '519 Rainforest|862 Black:3,519 Rainforest:2,862 Black:2', '319 Redfish|740 Copper:2,862 Black:5,319 Redfish:12'];   // Brett took these off every chevron
+      if (n[1] >= 8) DROPC = DROPC.concat(['484 Deep Sea|807 White:2,9860 Metallic Silver:4,807 White:3', '484 Deep Sea|807 White:5,862 Black:2,807 White:4', '862 Black|807 White:3,850 Storm Cloud:1,807 White:2']);   // and these off the 8 and 16 axis
       L = L.filter(function (p) { return DROPC.indexOf(p.trim + '|' + (p.stripes || []).slice(0, 3).map(function (x) { return x[0] + ':' + x[1]; }).join(',')) < 0; });
       if (n[1] === 16) { var own = EX[n[0]].length ? EX[n[0]] : EX['Chevron — 4 Axis'], cap = Math.max.apply(null, own.map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
       CUSTOM_PRESETS[n[0]] = L; }); })();
@@ -1377,7 +1378,7 @@
     closedBusy = true; var sel = (L[S.dsPhotoI == null ? 0 : S.dsPhotoI] || {}).phI, hit = false;
     try { var fw = await measFrame(), hx = threadHex(w); if (!fw) return;
       for (var i = 0; i < todo.length; i++) { var pr = todo[i], k = presetKey(pr), keep = clean(w.wlCapture());
-        if (keep.pattern !== 'diamond' || !pr.exact || (pr.inner && !/16$/.test(S.wrapId))) { closedMemo[k] = false; continue; }   // fitted presets keep open space by design
+        if ((keep.pattern !== 'diamond' && keep.pattern !== 'chevron') || !pr.exact || (pr.inner && !/16$/.test(S.wrapId))) { closedMemo[k] = false; continue; }   // fitted presets keep open space by design
         presetClear(keep); var B = presetBuilder(pr, keep, hx), c = B.mk(B.sum * (pr.ax ? pr.ax / (+keep.axes || pr.ax) : 1)); c.arms = 'show';
         fw.wlApply(c); await new Promise(function (r) { setTimeout(r, 0); }); var o = fw.__sfswOpen; closedMemo[k] = o != null && o < 0.03; if (closedMemo[k]) hit = true; }
     } catch (e) {} finally { closedBusy = false; }
@@ -2071,9 +2072,9 @@
   function innerTierFee(inr) { var n = ((inr && inr.stripes) || []).reduce(function (x, s) { return x + (+(s.t != null ? s.t : s[1]) || 1); }, 0); return n <= 2 ? 20 : n <= 5 ? 40 : INNER_FEE; }
   function innerFee() { if (!isCrossWrap()) { var d0 = designOn(); return innerTierFee(d0 && d0.setup && d0.setup.inner); } var d = designOn(), b = d && d.setup && d.setup.between; return b && b.kind === 'pattern' ? 100 : 50; }   // a cross wrap's pattern between: +$50 diamond or chevron, +$100 another cross wrap
   function fillFee() { return isCrossWrap() && innerOn() ? 0 : FILL_FEE; }   // on a cross wrap with a pattern between, Color filler is included
-  function closedIn() { var d = designOn(), c = d && d.setup, o = null; if (!(S.wrapMode === 'build' && c && c.pattern === 'diamond' && c.arms !== 'cover' && d.sfsw !== 'cross') || (c.inner && c.inner.on)) return false;   /* a pattern between: no closed-in charge */ try { o = dw().__sfswOpen; } catch (e) {} return o != null && o < 0.03; }   // threads added until no blank shows: priced like Color filler, so it can't be dodged
+  function closedIn() { var d = designOn(), c = d && d.setup, o = null; if (!(S.wrapMode === 'build' && c && (c.pattern === 'diamond' || c.pattern === 'chevron') && c.arms !== 'cover' && d.sfsw !== 'cross') || (c.inner && c.inner.on)) return false;   /* a pattern between: no closed-in charge */ try { o = dw().__sfswOpen; } catch (e) {} return o != null && o < 0.03; }   // threads added until no blank shows: priced like Color filler, so it can't be dodged
   window.SFSW_closedIn = closedIn;
-  function fillerOn() { var d = designOn(), c = d && d.setup; return !!(S.wrapMode === 'build' && c && c.arms === 'cover' && (c.pattern === 'diamond' || d.sfsw === 'cross')); }
+  function fillerOn() { var d = designOn(), c = d && d.setup; return !!(S.wrapMode === 'build' && c && c.arms === 'cover' && (c.pattern === 'diamond' || c.pattern === 'chevron' || d.sfsw === 'cross')); }
   function slotFee() {   // Both + Different wrap: +$50, plus the wrap that isn't on screen (its price, extra colors and add-ons)
     if (!slotDiff()) return 0; var o = otherSlot(); if (!o) return 50;
     var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === o.wrapId; }) || {};

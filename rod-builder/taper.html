@@ -760,11 +760,12 @@ function render(){
     // Color filler (diamond): like the cross wrap, only the crossings show thread; the filler covers
     // the single bands running out to the sides and the open blank
     if(state.arms==='cover' && !chev && (!a||!b)) return [-1,0];
+    if(state.arms==='cover' && chev && !a && !b) return [-1,0];
     if(!a&&!b) return null;
     const top = !b ? a : !a ? b : ia!==ib ? (IN.top ? (ia?a:b) : (ia?b:a)) : (b[0]>=a[0]?b:a);
     return [top[1],top[2],top===a?1:-1,top[3]||0];   // [color, across the thread, which way it runs, which thread]
   };
-  try{ if(chev||dragonSel){ window.__sfswOpen=null; } else { const sa=state.arms; state.arms='show'; let op=0,nn=0; for(let i=0;i<48;i++) for(let j=0;j<48;j++){ nn++; if(!surf(1+i/48,j/24,st1)) op++; } state.arms=sa; window.__sfswOpen=op/nn; } }catch(e){ window.__sfswOpen=null; }
+  try{ if(dragonSel){ window.__sfswOpen=null; } else { const sa=state.arms; state.arms='show'; let op=0,nn=0; for(let i=0;i<48;i++) for(let j=0;j<48;j++){ nn++; if(!surf(1+i/48,j/24,st1)) op++; } state.arms=sa; window.__sfswOpen=op/nn; } }catch(e){ window.__sfswOpen=null; }
   const shadeThread=(c,fr,k)=>{ const m=0.82+0.18*Math.sin(Math.PI*fr); return [c[0]*m*k,c[1]*m*k,c[2]*m*k]; };
   // Dragon scale: single size-D lines cross on every mark (the diamond lattice, u±v even), and the metallic overwrap
   // rides over them. Each cell dips between its four lines, so the wrap there leans one of four ways; the light
