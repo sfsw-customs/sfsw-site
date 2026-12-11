@@ -1064,7 +1064,7 @@
           ['9860 Metallic Silver', 2], ['862 Black', 4], ['9860 Metallic Silver', 3], ['862 Black', 3], ['9860 Metallic Silver', 4], ['862 Black', 2], ['9860 Metallic Silver', 5]] },   // example 3 has a chevron pattern between, against the main pattern, pointing to the butt
       { trim: '862 Black', chevTo: 'butt', stripes: [['807 White', 3], ['850 Storm Cloud', 1], ['807 White', 2], ['850 Storm Cloud', 2], ['807 White', 1], ['850 Storm Cloud', 3], ['862 Black', 1], ['850 Storm Cloud', 2],
           ['862 Black', 2], ['850 Storm Cloud', 1], ['862 Black', 3], ['325 Fire Red', 8], ['862 Black', 3]],
-        inner: { pattern: 'chevron', place: 'against', chevTo: 'tip', top: false, stripes: [['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 4]] } }] },   // laid under the main wrap
+        inner: { pattern: 'chevron', place: 'against', chevTo: 'tip', stripes: [['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 4]] } }] },
     'Chevron — 8 Axis': { k: 'taper', p: 'chevron', a: 8, recs: [   // Brett's three 8 axis examples (all point toward the tip)
       { trim: '9470 Metallic Bluefin', chevTo: 'tip', stripes: [['807 White', 4], ['9470 Metallic Bluefin', 4], ['807 White', 4], ['9470 Metallic Bluefin', 4]] },
       { trim: '9470 Metallic Bluefin', chevTo: 'tip', stripes: [['807 White', 4], ['9300 Metallic Red', 4], ['807 White', 2], ['9470 Metallic Bluefin', 2], ['807 White', 2], ['9470 Metallic Bluefin', 2],
@@ -1284,6 +1284,8 @@
     AX.forEach(function (n) { var L = EX[n[0]].slice(), have = {};
       AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, chevTo: p.chevTo, exact: true }); }); });
       L = L.concat(rest).filter(function (p) { var k = sig(p); if (have[k]) return false; have[k] = 1; return true; });   // no repeats
+      var DROPC = ['9600 Metallic Purple|862 Black:3,9600 Metallic Purple:1,862 Black:2', '519 Rainforest|862 Black:3,519 Rainforest:2,862 Black:2', '319 Redfish|740 Copper:2,862 Black:5,319 Redfish:12'];   // Brett took these off every chevron
+      L = L.filter(function (p) { return DROPC.indexOf(p.trim + '|' + (p.stripes || []).slice(0, 3).map(function (x) { return x[0] + ':' + x[1]; }).join(',')) < 0; });
       if (n[1] === 16) { var own = EX[n[0]].length ? EX[n[0]] : EX['Chevron — 4 Axis'], cap = Math.max.apply(null, own.map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
       CUSTOM_PRESETS[n[0]] = L; }); })();
   // every Diamond wrap (2 / 4 / 8 / 16 axis): its own examples come first as Presets 1-3 (1-4 where there are four), then the white / gunmetal / deep blue look, then the black-out silver
