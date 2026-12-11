@@ -1273,8 +1273,17 @@
     var more = [3, 4].map(function (i) { var b = BASE_PRESETS[i]; return { trim: b.trim, exact: true, stripes: b.stripes.map(function (x) { return [x[0], Math.max(1, Math.round(x[1] * 2.3))]; }) }; });
     var L4 = [0, 1, 2].map(function (i) { return of(ex[i], 4) || BASE_PRESETS[i]; }).concat(more);
     var L2 = [of(ex2[0], 2) || L4[0], of(ex2[1], 2) || L4[1], L4[2]].concat(more);
-    CUSTOM_PRESETS['Chevron — 2 Axis'] = L2;
-    ['Chevron — 4 Axis', 'Chevron — 8 Axis', 'Chevron — 16 Axis'].forEach(function (n) { CUSTOM_PRESETS[n] = L4; }); })();
+    // like the diamonds: every chevron axis gets every chevron axis's examples (its own first, the others at their own counts), then the other looks;
+    // on the 16 axis a look with more thread than 1.25x its own biggest example (or 1.25x the 4 axis looks when it has none) is left out
+    var AX = [['Chevron — 2 Axis', 2], ['Chevron — 4 Axis', 4], ['Chevron — 8 Axis', 8], ['Chevron — 16 Axis', 16]], EX = {}, seen = {};
+    var tot = function (p) { return (p.stripes || []).reduce(function (x, y) { return x + (+y[1] || 1); }, 0); }, sig = function (p) { return p.trim + '|' + JSON.stringify(p.stripes); };
+    AX.forEach(function (n) { EX[n[0]] = ((PRESET[n[0]] || {}).recs || []).filter(function (r) { return r && r.stripes; }).map(function (r) { return of(r, n[1]); }); });
+    var rest = [L4[2]].concat(more).concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2]]);
+    AX.forEach(function (n) { var L = EX[n[0]].slice(), have = {};
+      AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, chevTo: p.chevTo, exact: true }); }); });
+      L = L.concat(rest).filter(function (p) { var k = sig(p); if (have[k]) return false; have[k] = 1; return true; });   // no repeats
+      if (n[1] === 16) { var own = EX[n[0]].length ? EX[n[0]] : EX['Chevron — 4 Axis'], cap = Math.max.apply(null, own.map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
+      CUSTOM_PRESETS[n[0]] = L; }); })();
   // every Diamond wrap (2 / 4 / 8 / 16 axis): its own examples come first as Presets 1-3 (1-4 where there are four), then the white / gunmetal / deep blue look, then the black-out silver
   (function () { var b3 = BASE_PRESETS[3], map = { '319 Redfish': '9460 Metallic Deep Blue', '740 Copper': '807 White', '862 Black': '9870 Metallic Gunmetal' };
     var p4 = { trim: map[b3.trim] || b3.trim, open: b3.open, stripes: b3.stripes.map(function (x) { return [map[x[0]] || x[0], x[1]]; }) };
@@ -1297,7 +1306,7 @@
   window.SFSW_presetsFor = function () { return presetsFor(); };
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
-    var P = (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
+    var P = (/Diamond|Axis Wrap|Chevron/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
     try { var F = P.map(function (p) { return dsPresetFee(p); }); P.sort(function (a, b) { return F[a.phI] - F[b.phI] || a.phI - b.phI; }); } catch (e) {}   // cheapest first; phI keeps each one's example photo
     P.forEach(function (p, i) { p.name = 'Preset ' + (i + 1); }); return P;
   }
@@ -1677,7 +1686,7 @@
   // wrap length: starts at the rod type's length (9 in here); each extra inch is +$10
   // wrap length: included length per wrap (cross wraps 8 in, the rest this rod type's length); longer costs per inch (cross wraps +$20, the rest +$10); shorter is allowed and doesn't lower the price
   function isCrossWrap() { var pr = presetOf(S.wrapId); return !!(pr && pr.k === 'cross'); }
-  function BASE_LEN() { return isCrossWrap() ? 8 : 9; }   // diamond, chevron and dragon scale start at 9 in included, cross wraps at 8 in; abalone 9 in (and only goes shorter)
+  function BASE_LEN() { return 8; }   // every rod wrap (diamond, chevron, dragon scale, cross) starts at 8 in included
   function LEN_RATE() { return isCrossWrap() ? 20 : 15; }   // +$15 each added inch (cross wraps +$20)
   function MAX_LEN() { return isAb() ? 9 : BASE_LEN() + 12; }
   var MIN_LEN = 3, lenBox;   // lenBox: the wrap length box (in the designer, or beside the abalone colors)
