@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Photos — SFSW</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/favicon-192x192.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+    .ph-grid button{display:block;padding:0;border:1px solid var(--c-border);border-radius:var(--radius-md);overflow:hidden;background:#0d0f11;aspect-ratio:16/9;cursor:pointer;transition:border-color .15s,transform .15s}
+    .ph-grid button:hover{border-color:var(--c-gold);transform:translateY(-2px)}
+    .ph-grid img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.3)}
+    @media(max-width:600px){.ph-grid{grid-template-columns:1fr;gap:8px}}
+    .ph-lb{position:fixed;inset:0;z-index:300;background:rgba(6,8,10,.96);display:none;align-items:center;justify-content:center}
+    .ph-lb.on{display:flex}
+    .ph-lb img{max-width:92vw;max-height:84vh;object-fit:contain;border-radius:6px}
+    .ph-lb button{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e8e4dc;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer}
+    .ph-lb .x{top:18px;right:18px}.ph-lb .p{left:16px;top:50%;transform:translateY(-50%)}.ph-lb .n{right:16px;top:50%;transform:translateY(-50%)}
+    .ph-lb .c{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#8a9ab0;font-size:13px}
+  </style>
+</head>
+<body>
+<div id="nav-mount"></div>
+<div class="page-hero">
+  <h1 class="page-hero-title">Rod <em>Photos</em></h1>
+</div>
+<hr class="divider">
+<section class="section">
+  <div class="section-inner">
+    <div class="ph-grid" id="ph-grid"></div>
+  </div>
+</section>
+<div class="ph-lb" id="ph-lb"><img id="ph-img" alt=""><button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous">‹</button><button class="n" aria-label="Next">›</button><div class="c" id="ph-c"></div></div>
+<div id="footer-mount"></div>
+<script src="../js/sfsw.js"></script>
+<script>
+  document.getElementById('nav-mount').innerHTML = buildNav('Photos');
+  document.getElementById('footer-mount').innerHTML = buildFooter();
+  // every rod photo on file (finished builds, then the wrap photos)
+  const PHOTOS = [
+"../preview/Builds/29.png",
+"../preview/Builds/30.png",
+"../preview/Builds/31.png",
+"../preview/Builds/32.png",
+"../preview/Builds/33.png",
+"../preview/Builds/34.png",
+"../preview/Builds/35.png",
+"../preview/Builds/36.png",
+"../preview/Builds/build-b-1.png",
+"../preview/Builds/build-b-2.png",
+"../preview/Builds/build-b-3.png",
+"../preview/Builds/build-b-4.png",
+"../preview/Builds/build-b-5.png",
+"../preview/Builds/build-c-1.png",
+"../preview/Builds/build-c-2.png",
+"../preview/Builds/build-c-3.png",
+"../preview/Builds/build-d-1.png",
+"../preview/Builds/build-d-2.png",
+"../preview/Builds/build-d-3.png",
+"../preview/Builds/build-d-4.png",
+"../preview/Builds/build-d-5.png",
+"../preview/Builds/build-d-6.png",
+"../preview/Builds/build-d-7.png",
+"../preview/Builds/build-d-8.png",
+"../preview/Builds/build-e-1.png",
+"../preview/Builds/build-e-2.png",
+"../preview/Builds/build-e-3.png",
+"../preview/Builds/build-e-4.png",
+"../preview/Builds/build-e-5.png",
+"../preview/Builds/build-f-1.png",
+"../preview/Builds/build-f-2.png",
+"../preview/Builds/build-f-3.png",
+"../preview/Builds/build-f-4.png",
+"../preview/Builds/build-f-5.png",
+"../preview/Builds/build-g-1.png",
+"../preview/Builds/build-g-2.png",
+"../preview/Builds/build-g-3.png",
+"../preview/Builds/build-g-4.png",
+"../preview/Builds/build-g-5.png",
+"../preview/Builds/build-h-1.png",
+"../preview/Builds/build-h-2.png",
+"../preview/Builds/build-h-3.png",
+"../preview/Builds/build-i-2.png",
+"../preview/Builds/build-i-3.png",
+"../preview/Builds/build-i-4.png",
+"../preview/Builds/build-j-1.png",
+"../preview/Builds/build-j-2.png",
+"../preview/Builds/build-j-3.png",
+"../preview/Builds/build-j-4.png",
+"../preview/Builds/build-j-5.png",
+"../preview/Builds/build-j-6.png",
+"../preview/Builds/build-k-1.png",
+"../preview/Builds/build-k-2.png",
+"../preview/Builds/build-k-3.png",
+"../preview/Builds/build-k-4.png",
+"../preview/Builds/build-l-1.png",
+"../preview/Builds/build-l-2.png",
+"../preview/Builds/build-l-3.png",
+"../preview/Builds/build-m-1.png",
+"../preview/Builds/build-m-2.png",
+"../preview/Builds/build-m-3.png",
+"../preview/Builds/build-m-4.png",
+"../preview/Builds/build-m-5.png",
+"../preview/Builds/build-m-6.png",
+"../preview/Builds/build-m-7.png",
+"../preview/Builds/build-m-8.png",
+"../preview/Builds/build-n-1.png",
+"../preview/Builds/build-n-2.png",
+"../preview/Builds/build-n-3.png",
+"../preview/Builds/build-n-4.png",
+"../preview/Builds/build-o-1.png",
+"../preview/Builds/build-o-2.png",
+"../preview/Builds/build-o-3.png",
+"../preview/Builds/build-o-4.png",
+"../preview/Builds/build-o-5.png",
+"../preview/Builds/build-o-6.png",
+"../preview/Builds/build-o-7.png",
+"../preview/Builds/build-o-8.png",
+"../preview/Builds/build-p-1.png",
+"../preview/Builds/build-p-2.png",
+"../preview/Builds/build-p-3.png",
+"../preview/Builds/build-p-4.png",
+"../preview/Builds/build-q-1.png",
+"../preview/Builds/build-q-2.png",
+"../preview/Builds/build-q-3.png",
+"../preview/Builds/build-q-4.png",
+"../preview/Builds/build-q-5.png",
+"../preview/Builds/build-q-6.png",
+"../preview/Builds/build-q-7.png",
+"../preview/Builds/build-q-8.png",
+"../preview/Builds/build-r-1.png",
+"../preview/Builds/build-r-2.png",
+"../preview/Builds/build-r-3.png",
+"../preview/Builds/build-r-4.png",
+"../preview/Builds/build-r-5.png",
+"../preview/Builds/build-r-6.png",
+"../preview/Builds/build-s-1.png",
+"../preview/Builds/build-s-2.png",
+"../preview/Builds/build-s-3.png",
+"../preview/Builds/build-s-4.png",
+"../preview/Builds/build-t-1.png",
+"../preview/Builds/build-t-2.png",
+"../preview/Builds/build-t-3.png",
+"../preview/Builds/build-t-4.png",
+"../preview/Builds/build-t-5.png",
+"../preview/Builds/build-t-6.png",
+"../preview/Builds/build-t-7.png",
+"../preview/Builds/build-t-8.png",
+"../preview/Builds/build-t-9.png",
+"../preview/Builds/build-v-1.png",
+"../preview/Builds/build-v-2.png",
+"../preview/Builds/build-v-3.png",
+"../preview/Builds/build-v-4.png",
+"../preview/Builds/build-v-5.png",
+"../preview/Builds/build-v-6.png",
+"../preview/Builds/build-v-7.png",
+"../preview/Builds/build-v-8.png",
+"../preview/Builds/build-v-9.png",
+"../preview/Builds/build-v-10.png",
+"../preview/Builds/build-v-11.png",
+"../preview/Builds/build-w-1.png",
+"../preview/Builds/build-w-2.png",
+"../preview/Builds/build-w-3.png",
+"../preview/Builds/build-w-4.png",
+"../preview/Builds/build-w-5.png",
+"../preview/Builds/build-w-6.png",
+"../preview/Builds/build-w-7.png",
+"../preview/Builds/build-w-8.png",
+"../preview/Builds/build-x-1.png",
+"../preview/Builds/build-x-2.png",
+"../preview/Builds/build-x-3.png",
+"../preview/Builds/build-x-4.png",
+"../preview/Builds/build-x-5.png",
+"../preview/Builds/build-x-6.png",
+"../preview/Builds/build-x-7.png",
+"../preview/Builds/build-y-1.png",
+"../preview/Builds/build-y-2.png",
+"../preview/Builds/build-y-3.png",
+"../preview/Builds/build-y-4.png",
+"../preview/Builds/build-y-5.png",
+"../preview/Builds/build-y-6.png",
+"../preview/Builds/build-y-7.png",
+"../preview/Builds/TEMPMID_Build-f-1.png",
+"../preview/Builds/TEMPMID_Build-f-2.png",
+"../preview/Builds/TEMPMID_Build-f-3.png",
+"../preview/Builds/TEMPMID_Build-f-4.png",
+"../preview/Builds/TEMPMID_Build-f-5.png",
+"../preview/rod-wraps/2axis-dragon-1.png",
+"../preview/rod-wraps/2axis-dragon-2.png",
+"../preview/rod-wraps/2axis-dragon-3.png",
+"../preview/rod-wraps/2axis-dragon-4.png",
+"../preview/rod-wraps/2axis-dragon-5.png",
+"../preview/rod-wraps/abalone.png",
+"../preview/rod-wraps/chev-2-1.png",
+"../preview/rod-wraps/chev-2-2.png",
+"../preview/rod-wraps/dragon-1.png",
+"../preview/rod-wraps/dragon-2.png",
+"../preview/rod-wraps/dragon-3.png",
+"../preview/rod-wraps/Trim-wrap-1.png",
+"../preview/rod-wraps/Trim-wrap-2.png",
+"../preview/rod-wraps/wrap-2axis-d-1.png",
+"../preview/rod-wraps/wrap-2axis-d-2.png",
+"../preview/rod-wraps/wrap-2axis-d-3.png",
+"../preview/rod-wraps/wrap-4axis-c-1.png",
+"../preview/rod-wraps/wrap-4axis-c-2.png",
+"../preview/rod-wraps/wrap-4axis-c-3.png",
+"../preview/rod-wraps/wrap-4axis-c-4.png",
+"../preview/rod-wraps/wrap-4axis-c-5.png",
+"../preview/rod-wraps/wrap-4axis-c-6.png",
+"../preview/rod-wraps/wrap-4axis-c-7.png",
+"../preview/rod-wraps/wrap-4axis-c-8.png",
+"../preview/rod-wraps/wrap-4axis-c-9.png",
+"../preview/rod-wraps/wrap-4axis-d-1.png",
+"../preview/rod-wraps/wrap-4axis-d-2.png",
+"../preview/rod-wraps/wrap-4axis-d-3.png",
+"../preview/rod-wraps/wrap-4axis-d-4.png",
+"../preview/rod-wraps/wrap-4axis-d-5.png",
+"../preview/rod-wraps/wrap-4axis-d-6.png",
+"../preview/rod-wraps/wrap-4axis-d-7.png",
+"../preview/rod-wraps/wrap-4axis-d-8.png",
+"../preview/rod-wraps/wrap-4axis-d-9.png",
+"../preview/rod-wraps/wrap-4axis-d-10.png",
+"../preview/rod-wraps/wrap-4axis-dec-1.png",
+"../preview/rod-wraps/wrap-4axis-dec-2.png",
+"../preview/rod-wraps/wrap-4axis-dec-3.png",
+"../preview/rod-wraps/wrap-8axis-c-1.png",
+"../preview/rod-wraps/wrap-8axis-c-2.png",
+"../preview/rod-wraps/wrap-8axis-c-3.png",
+"../preview/rod-wraps/wrap-8axis-c-4.png",
+"../preview/rod-wraps/wrap-8axis-c-5.png",
+"../preview/rod-wraps/wrap-16axis-1.png",
+"../preview/rod-wraps/wrap-cross-2axis-1.png",
+"../preview/rod-wraps/wrap-cross-2axis-2.png",
+"../preview/rod-wraps/wrap-cross-2axis-3.png",
+"../preview/rod-wraps/wrap-cross-2axis-4.png",
+"../preview/rod-wraps/wrap-cross-2axis-5.png",
+"../preview/rod-wraps/wrap-cross-2axis-6.png",
+"../preview/rod-wraps/wrap-cross-2axis-7.png",
+"../preview/rod-wraps/wrap-cross-2axis-8.png",
+"../preview/rod-wraps/wrap-cross-2axis-9.png",
+"../preview/rod-wraps/wrap-cross-4axis-1.png",
+"../preview/rod-wraps/wrap-cross-4axis-2.png",
+"../preview/rod-wraps/wrap-snowflake-1.png"
+];
+  const grid = document.getElementById('ph-grid'), lb = document.getElementById('ph-lb'), im = document.getElementById('ph-img'), cnt = document.getElementById('ph-c');
+  let cur = 0;
+  grid.innerHTML = PHOTOS.map((p, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1}"><img src="${encodeURI(p)}" loading="lazy" alt="SFSW custom rod photo ${i + 1}"></button>`).join('');
+  function show(i) { cur = (i + PHOTOS.length) % PHOTOS.length; im.src = encodeURI(PHOTOS[cur]); cnt.textContent = (cur + 1) + ' / ' + PHOTOS.length; lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
+  function hide() { lb.classList.remove('on'); document.body.style.overflow = ''; }
+  grid.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  lb.querySelector('.x').onclick = hide; lb.querySelector('.p').onclick = () => show(cur - 1); lb.querySelector('.n').onclick = () => show(cur + 1);
+  lb.onclick = e => { if (e.target === lb) hide(); };
+  document.addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') hide(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  let sx = null; lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+</script>
+</body>
+</html>
