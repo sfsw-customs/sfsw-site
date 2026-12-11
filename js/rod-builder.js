@@ -550,6 +550,9 @@
   function tbsOn() { return S.wrapId === 'trim-band' && S.wrapMode === 'build' && wrapLoc() !== 'split'; }
   function tbsNames() { var m = {}; try { dw().WL_THREADS.groups([]).forEach(function (g) { g[1].forEach(function (x) { m[String(x[1]).toLowerCase()] = String(x[0]).replace(/^\d+[A-Z]?\s+/, ''); }); }); } catch (e) {} return m; }
   function tbsCap() { try { var c = dw().wlCapture(); return c && c.trims ? c : null; } catch (e) { return null; } }
+  function palShow(box) { setTimeout(function () { var p = box && (box.classList && box.classList.contains('rb-rpal') ? box : box.querySelector('.rb-tbs-pal')); if (!p) return; var r = p.getBoundingClientRect(), stick = 0;
+      try { var rv = document.querySelector('.rb-top'); if (rv && getComputedStyle(rv).position === 'sticky') { var rb = rv.getBoundingClientRect(); if (rb.top < 120 && rb.bottom < innerHeight * 0.6) stick = rb.bottom; } } catch (e) {}
+      var top = Math.max(stick, 70) + 8; if (r.top < top || r.top > innerHeight * 0.45) window.scrollTo(0, scrollY + r.top - top); }, 30); }   // the color list opens under what was tapped, shown from its top
   var palSnap = null;   // the design as it was when a color list opened, for Cancel
   function palOpen() { try { palSnap = JSON.parse(JSON.stringify(dw().wlCapture())); } catch (e) { palSnap = null; } }
   function palCancel() { var w = dw(); if (palSnap && w && w.wlApply) { try { w.wlApply(JSON.parse(JSON.stringify(palSnap))); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 120); } palSnap = null; }
@@ -639,7 +642,7 @@
         if (d.p != null) S.tbsSel = d.p;
         if (d.p === 'scratch') return tbsPut(function (T) { T.bands = [{ c: hx ? hx('807 White') : '#e7e5e3', t: 2 }]; T.ends = [{ c: hx ? hx('807 White') : '#e7e5e3', t: 5 }]; T.noFill = false; });   // just a center stripe and an end trim to build on
         if (d.p != null) return tbsPut(function (T) { var q = tbLenQ(), P = tbsPresets()[+d.p]; T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; T.mm = T.userMM = q * 6.35; });
-        if (d.c) { if (tbsPal === d.c) palCancel(); else palOpen(); tbsPal = tbsPal === d.c ? null : d.c; return tbsRender(); }   // tapping the same swatch again: same as Cancel
+        if (d.c) { if (tbsPal === d.c) palCancel(); else palOpen(); tbsPal = tbsPal === d.c ? null : d.c; tbsRender(); if (tbsPal) palShow(tbsBox); return; }   // tapping the same swatch again: same as Cancel
         if (d.pc != null) { palCancel(); tbsPal = null; return tbsRender(); }
         if (d.pd != null) { palSnap = null; tbsPal = null; return tbsRender(); }
         if (d.h) { var k = tbsPal; return tbsPut(function (T) { if (k === 'u0') { T.c = d.h; return; }   // Main: just the color under everything
@@ -671,7 +674,8 @@
   function dsColors(c) { var L = [], add = function (h) { h = String(h || '').toLowerCase(); if (h && L.indexOf(h) < 0) L.push(h); };
     if (c.trims && c.trims.on) add(c.trims.c);   // the trim color first (labeled Trims)
     (c.stripes || []).forEach(function (s) { add(s.c); }); if (c.inner && c.inner.on) (c.inner.stripes || []).forEach(function (s) { add(s.c); }); if (c.trims && c.trims.on) add(c.trims.c); if (c.arms === 'cover') add(c.fillC); return L; }
-  function dsPresetFee(p) { var N = {}; [p.trim].concat((p.stripes || []).map(function (x) { return x[0]; })).concat(p.inner ? p.inner.stripes.map(function (x) { return x[0]; }) : []).forEach(function (n) { if (n) N[n] = 1; });
+  function dsPresetFee(p) { return dsPresetFee0(p) + presetClosedFee(p); }
+  function dsPresetFee0(p) { var N = {}; [p.trim].concat((p.stripes || []).map(function (x) { return x[0]; })).concat(p.inner ? p.inner.stripes.map(function (x) { return x[0]; }) : []).forEach(function (n) { if (n) N[n] = 1; });
     var w = dw(), hx = w ? threadHex(w) : function (x) { return x; }; return extraColorFee(Object.keys(N), 3 + (p.inner ? 2 : 0)) + (p.inner ? innerTierFee(p.inner) : 0) + Object.keys(N).filter(function (n) { return isSpec(hx(n)); }).length * 10; }
   function dsTile(p, hx) { var S2 = (p.stripes || []).map(function (x) { return [hx(x[0]), x[1]]; }), L = S2.slice(1).reverse().concat(S2);   // the thread lines, mirrored around the center
     return '<div class="rb-tbs-strip" style="background:' + (hx(p.trim) || '#111') + '"><i class="f"></i>' + L.map(function (x) { return '<i style="flex:0 0 ' + Math.max(2, x[1] * 2) + 'px;background:' + x[0] + '"></i>'; }).join('') + '<i class="f"></i></div>'; }
@@ -686,7 +690,7 @@
     return small.map(function (L) { return L.map(function (y) { return { c: y[0], t: y[1] }; }); }).concat(looks.map(function (L) { var sum = L.reduce(function (x, y) { return x + y[1]; }, 0), k = Math.max(1, need / sum);
       return L.map(function (y) { return { c: y[0], t: Math.max(1, Math.round(y[1] * k)) }; }); })); }
   function dsRender() {
-    if (!dsBox) return; var w = dw(), c = null; try { c = w && w.wlCapture && w.wlCapture(); } catch (e) {} if (!c || !c.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; }
+    if (!dsBox) return; var w = dw(), c = null; try { c = w && w.wlCapture && w.wlCapture(); } catch (e) {} if (!c || !c.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; } clearTimeout(window.__sfswMcT); window.__sfswMcT = setTimeout(measureClosed, 700);
     var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, P = presetsFor(), pi = S.dsPhotoI == null ? 0 : S.dsPhotoI, ph = pi >= 0 && P[pi] && P[pi].ex ? wrapPhotos(wrapNamed(S.wrapId))[P[pi].phI] : '', tab = 'm';
     var L = c.stripes, chev = c.pattern === 'chevron', ax16 = S.wrapId === 'axis-16' || S.wrapId === 'chev-16', inOn = !ax16 && !!(c.inner && c.inner.on);
     if (ax16 && c.inner && c.inner.on) { setTimeout(function () { dsPut(function (c2) { c2.inner.on = false; }); }, 0); }   // 16 axis: the pattern between comes off
@@ -729,8 +733,11 @@
     if (!dsBox && on) { dsBox = el('div', 'rb-tbs rb-dss'); dzBox.insertBefore(dsBox, dz);
       dsBox.addEventListener('change', function (e) { var n = e.target.closest('input[data-n]'); if (n) { S.dsMine = true; var k = n.dataset.n, v = Math.round(+n.value); return dsPut(function (c) { var it = (k[0] === 'i' ? c.inner.stripes : c.stripes)[parseInt(k.slice(1), 10)]; if (it && v > 0) it.t = Math.min(40, v); }, k[0] === 'i'); }
         var cb = e.target.closest('input[data-e]'); if (!cb) return; S.dsMine = true; var w = dw(), hx = w ? threadHex(w) : null, on2 = cb.checked;
+        // Color filler and Underwrap can't go together: turning one on turns the other off
+        if (cb.dataset.e === 'fill' && on2 && S.under && S.under.on) { S.under.on = false; dsPut(function (c) { c.blankC = under0 || '#101010'; }); try { underSync(); } catch (x) {} }
         if (cb.dataset.e === 'fill') dsPut(function (c) { c.arms = on2 ? 'cover' : 'show'; if (on2 && !c.fillC) c.fillC = hx ? hx('862 Black') : '#1c1416'; });
         if (cb.dataset.e === 'inner') dsPut(function (c) { c.inner.on = on2; c.inner.pattern = c.pattern; if (on2) { c.inner.top = true; c.inner.stripes = dsInnerPresets(c)[0]; c.inner.auto = false; S.dsInSel = 0; } });   // starts on its Preset 1
+        if (cb.dataset.e === 'under' && on2) dsPut(function (c) { if (c.arms === 'cover') c.arms = 'show'; });
         if (cb.dataset.e === 'under') { S.under.on = on2; dsPut(function (c) { c.blankC = on2 ? (S.under.c = S.under.c || (hx ? hx('9460 Metallic Deep Blue') : '#2b38af')) : (under0 || '#101010'); }); try { underSync(); } catch (x) {} } });
       dsBox.addEventListener('pointerdown', function (e) {   // drag a thread line by its grip
         var g = e.target.closest('.rb-tbs-grip'); if (!g) return; e.preventDefault(); var row = g.closest('.rb-tbs-row'), k = row.dataset.r, kind = k[0], from = parseInt(k.slice(1), 10);
@@ -756,7 +763,7 @@
         if (d.p === 'scratch') { S.dsPhotoI = -1; presetScratch(); return setTimeout(dsRender, 300); }
         if (d.p != null) { S.dsPhotoI = +d.p; var pr = presetsFor()[+d.p]; if (pr) presetApply(pr).then(function () { setTimeout(dsRender, 200); }); return; }
         if (d.t) { S.dsTab = d.t; dsPal = null; return dsRender(); }
-        if (d.c) { if (dsPal === d.c) palCancel(); else palOpen(); dsPal = dsPal === d.c ? null : d.c; return dsRender(); }
+        if (d.c) { if (dsPal === d.c) palCancel(); else palOpen(); dsPal = dsPal === d.c ? null : d.c; dsRender(); if (dsPal) palShow(dsBox); return; }
         if (d.pc != null) { palCancel(); dsPal = null; return dsRender(); }
         if (d.pd != null) { palSnap = null; dsPal = null; return dsRender(); }
         if (d.h) { var k = dsPal;
@@ -1279,8 +1286,15 @@
     AX.forEach(function (n) { var L = EX[n[0]].slice();
       AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, exact: true }); }); });   // another axis's look, same thread counts
       L = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]);
-      if (n[1] === 16) { L = L.map(function (p) { return p.inner ? Object.assign({}, p, { inner: null }) : p; }); var cap = Math.max.apply(null, EX[n[0]].map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
+      var DROP = { 8: ['862 Black|862 Black:3,9860 Metallic Silver:1,862 Black:1', '862 Black|9100 Metallic Yellow Gold:1,862 Black:4,9100 Metallic Yellow Gold:3', '513 Guacamole|9520 Metallic Green:1,862 Black:4,9520 Metallic Green:3',
+        '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:4', '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:3', '479 Gulfstream|9860 Metallic Silver:1,862 Black:4,9860 Metallic Silver:4'] }[n[1]];   // Brett took these off the 8 axis
+      if (DROP) L = L.filter(function (p) { return DROP.indexOf(p.trim + '|' + (p.stripes || []).slice(0, 3).map(function (x) { return x[0] + ':' + x[1]; }).join(',')) < 0; });
+      if (n[1] === 16) { var DROP16 = ['9470 Metallic Bluefin|9870 Metallic Gunmetal:1,807 White:2,9870 Metallic Gunmetal:4', '862 Black|862 Black:8,850 Storm Cloud:1,862 Black:2', '862 Black|862 Black:3,9860 Metallic Silver:1,862 Black:1',
+        '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:4', '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:3', '479 Gulfstream|9860 Metallic Silver:1,862 Black:2,9860 Metallic Silver:2'];   // Brett took these off the 16 axis
+      L = L.filter(function (p) { return DROP16.indexOf(p.trim + '|' + (p.stripes || []).slice(0, 3).map(function (x) { return x[0] + ':' + x[1]; }).join(',')) < 0; });
+      L = L.map(function (p) { return p.inner ? Object.assign({}, p, { inner: null }) : p; }); var cap = Math.max.apply(null, EX[n[0]].map(tot).concat([24])) * 1.25; L = L.filter(function (p) { return tot(p) <= cap; }); }
       CUSTOM_PRESETS[n[0]] = L; }); })();   // its examples first, then all the other looks (more than 5 is fine)
+  window.SFSW_presetsFor = function () { return presetsFor(); };
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
     var P = (/Diamond|Axis Wrap/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
@@ -1324,19 +1338,37 @@
   async function presetApply(pr, fresh) {
     lastPreset = pr; var tok = ++fitTok;
     var w = dw(); if (!w || !w.wlCapture) return; var hx = threadHex(w), pw = presetOf(S.wrapId);
-    var base = pr.stripes.map(function (x) { return { c: hx(x[0]), t: x[1] }; }), sum = base.reduce(function (a, x) { return a + x.t; }, 0), keep = clean(w.wlCapture());
+    var keep = clean(w.wlCapture());
     presetClear(keep);
-    if (fresh && pw) { keep.pattern = pw.p; keep.axes = pw.a; keep.nOverride = null; keep.chevTo = null; keep.center = { on: false, c: base[0].c, t: 1 };
+    if (fresh && pw) { keep.pattern = pw.p; keep.axes = pw.a; keep.nOverride = null; keep.chevTo = null; keep.center = { on: false, c: hx(pr.stripes[0][0]), t: 1 };
       keep.inner = { on: false, pattern: 'diamond', place: 'center', auto: true, stripes: [] }; keep.unit = 'in'; keep.len = fullLen(keep); }
-    var mk = function (T, measuring) { var c = JSON.parse(JSON.stringify(keep)), f = T / sum; c.stripes = base.map(function (x, i) { return { c: x.c, t: Math.max(i ? 1 : 2, Math.round(x.t * f)) }; });   /* the center starts with at least 2 threads */
-      if (c.trims) { c.trims.c = hx(pr.trim); c.trims.bands = []; c.trims.noFill = false; c.trims.ends = []; } if (c.pattern === 'chevron') c.chevTo = pr.chevTo || null;   /* the preset's chevron direction */ if (measuring) { c.arms = 'show'; if (c.inner) c.inner.on = false; }
-      else if (pr.inner) { c.inner = recInner(pr, hx); c.inner.stripes = c.inner.stripes.map(function (x) { return { c: x.c, t: Math.max(1, Math.round(x.t * f)) }; }); }   // the preset's own pattern between
-      return c; };
+    var B = presetBuilder(pr, keep, hx), mk = B.mk, sum = B.sum;
     var axK = pr.ax ? pr.ax / (+keep.axes || pr.ax) : 1;   // a preset made for another axis count: scale its counts
     var T = keep.pattern === 'diamond' && !pr.exact ? await fitHalf(mk, 4, 120, tok, pr.open) : sum * axK;
     if (T == null || tok !== fitTok) return;   // another preset was picked meanwhile
     w.wlApply(mk(T)); clearTimeout(readT); readT = setTimeout(readDesign, 20);
   }
+  function presetBuilder(pr, keep, hx) {   // the preset as a design on this wrap, at T threads in all
+    var base = pr.stripes.map(function (x) { return { c: hx(x[0]), t: x[1] }; }), sum = base.reduce(function (a, x) { return a + x.t; }, 0);
+    var mk = function (T, measuring) { var c = JSON.parse(JSON.stringify(keep)), f = T / sum; c.stripes = base.map(function (x, i) { return { c: x.c, t: Math.max(i ? 1 : 2, Math.round(x.t * f)) }; });   /* the center starts with at least 2 threads */
+      if (c.trims) { c.trims.c = hx(pr.trim); c.trims.bands = []; c.trims.noFill = false; c.trims.ends = []; } if (c.pattern === 'chevron') c.chevTo = pr.chevTo || null;   /* the preset's chevron direction */ if (measuring) { c.arms = 'show'; if (c.inner) c.inner.on = false; }
+      else if (pr.inner) { c.inner = recInner(pr, hx); c.inner.stripes = c.inner.stripes.map(function (x) { return { c: x.c, t: Math.max(1, Math.round(x.t * f)) }; }); }   // the preset's own pattern between
+      return c; };
+    return { mk: mk, sum: sum }; }
+  // a preset whose threads close up the open space on this axis / angle / length costs the Color filler too (shown in its tile price)
+  var closedMemo = {}, closedBusy = false;
+  function presetKey(pr) { try { var c = dw().wlCapture(); return [S.wrapId, c.angle, c.len, c.unit, c.axes, c.nOverride, c.dia, JSON.stringify(pr.stripes), JSON.stringify(pr.inner || null), pr.exact ? 1 : 0, pr.ax || 0].join('|'); } catch (e) { return null; } }
+  function presetClosedFee(pr) { var k = presetKey(pr); return k && closedMemo[k] ? FILL_FEE : 0; }
+  async function measureClosed() {
+    if (closedBusy || !dsBox) return; var w = dw(); if (!w || !w.wlCapture) return; var L = presetsFor(), todo = L.filter(function (p) { var k = presetKey(p); return k && !(k in closedMemo); }); if (!todo.length) return;
+    closedBusy = true; var sel = (L[S.dsPhotoI == null ? 0 : S.dsPhotoI] || {}).phI, hit = false;
+    try { var fw = await measFrame(), hx = threadHex(w); if (!fw) return;
+      for (var i = 0; i < todo.length; i++) { var pr = todo[i], k = presetKey(pr), keep = clean(w.wlCapture());
+        if (keep.pattern !== 'diamond' || !pr.exact || (pr.inner && !/16$/.test(S.wrapId))) { closedMemo[k] = false; continue; }   // fitted presets keep open space by design
+        presetClear(keep); var B = presetBuilder(pr, keep, hx), c = B.mk(B.sum * (pr.ax ? pr.ax / (+keep.axes || pr.ax) : 1)); c.arms = 'show';
+        fw.wlApply(c); await new Promise(function (r) { setTimeout(r, 0); }); var o = fw.__sfswOpen; closedMemo[k] = o != null && o < 0.03; if (closedMemo[k]) hit = true; }
+    } catch (e) {} finally { closedBusy = false; }
+    if (hit) { var L2 = presetsFor(); if (sel != null && S.dsPhotoI != null && S.dsPhotoI >= 0) L2.forEach(function (p, j) { if (p.phI === sel) S.dsPhotoI = j; }); dsRender(); } }
   // Trim band presets (Trim Band wrap's customizer and the Trim Bands tab): Build From Scratch, then Preset 1-5; Preset 1 is the Trim Band example
   var TRIM_PRESETS = [null];   // Preset 1-3 = the Trim Band examples 1-3 (Preset 1 is filled in where it's used), then Presets 4-5
   (function () { var R = (PRESET['Trim Band'] || {}).recs || []; [1, 2].forEach(function (i) { if (R[i] && R[i].tb) TRIM_PRESETS.push(R[i].tb); }); })();
@@ -1625,7 +1657,7 @@
     [].forEach.call(rndBar.querySelectorAll('.rb-rs'), function (b) { b.onclick = function (e) {
       var x = e.target.closest('[data-x]'); if (x) { sup.splice(+x.dataset.x, 1); rndSlot = 'main'; call('renderSupportingRows'); updateAll(); return; }
       if (b.classList.contains('add')) { sup.push(S.mainIdx === 1 ? 0 : 1); rndSlot = sup.length - 1; S.bcOpen = true; call('renderSupportingRows'); updateAll(); return; }
-      var k2 = b.dataset.k === 'main' || b.dataset.k === 'scale' ? b.dataset.k : +b.dataset.k; S.bcOpen = !(S.bcOpen && rndSlot === k2); if (S.bcOpen) bcSnap = { m: S.mainIdx, s: sup.slice(), sc: S.bcScale }; rndSlot = k2; renderRandom(); }; });
+      var k2 = b.dataset.k === 'main' || b.dataset.k === 'scale' ? b.dataset.k : +b.dataset.k; S.bcOpen = !(S.bcOpen && rndSlot === k2); if (S.bcOpen) bcSnap = { m: S.mainIdx, s: sup.slice(), sc: S.bcScale }; rndSlot = k2; renderRandom(); if (S.bcOpen) palShow(rndPal); }; });
     bcHead(); rndPal.style.display = S.bcOpen ? '' : 'none'; [].forEach.call(rndBar.querySelectorAll('.rb-rs.on'), function (x) { if (!S.bcOpen) x.classList.remove('on'); });
     var cur2 = rndSlot === 'scale' ? bcScaleIdx() : rndSlot === 'main' ? S.mainIdx : sup[rndSlot], groups = [['', 'Colors'], ['metallic', 'Metallic'], ['uv-metallic', 'Ultra-UV Metallic · +$10']];
     // the thread colors in the designer's own groups and order (Black & White, Greys, Blues ... each lightest to darkest); the metallics after
@@ -2026,7 +2058,7 @@
   function innerTierFee(inr) { var n = ((inr && inr.stripes) || []).reduce(function (x, s) { return x + (+(s.t != null ? s.t : s[1]) || 1); }, 0); return n <= 2 ? 20 : n <= 5 ? 40 : INNER_FEE; }
   function innerFee() { if (!isCrossWrap()) { var d0 = designOn(); return innerTierFee(d0 && d0.setup && d0.setup.inner); } var d = designOn(), b = d && d.setup && d.setup.between; return b && b.kind === 'pattern' ? 100 : 50; }   // a cross wrap's pattern between: +$50 diamond or chevron, +$100 another cross wrap
   function fillFee() { return isCrossWrap() && innerOn() ? 0 : FILL_FEE; }   // on a cross wrap with a pattern between, Color filler is included
-  function closedIn() { var d = designOn(), c = d && d.setup, o = null; if (!(S.wrapMode === 'build' && c && c.pattern === 'diamond' && c.arms !== 'cover' && d.sfsw !== 'cross')) return false; try { o = dw().__sfswOpen; } catch (e) {} return o != null && o < 0.06; }   // threads added until no blank shows: priced like Color filler, so it can't be dodged
+  function closedIn() { var d = designOn(), c = d && d.setup, o = null; if (!(S.wrapMode === 'build' && c && c.pattern === 'diamond' && c.arms !== 'cover' && d.sfsw !== 'cross') || (c.inner && c.inner.on)) return false;   /* a pattern between: no closed-in charge */ try { o = dw().__sfswOpen; } catch (e) {} return o != null && o < 0.03; }   // threads added until no blank shows: priced like Color filler, so it can't be dodged
   window.SFSW_closedIn = closedIn;
   function fillerOn() { var d = designOn(), c = d && d.setup; return !!(S.wrapMode === 'build' && c && c.arms === 'cover' && (c.pattern === 'diamond' || d.sfsw === 'cross')); }
   function slotFee() {   // Both + Different wrap: +$50, plus the wrap that isn't on screen (its price, extra colors and add-ons)
