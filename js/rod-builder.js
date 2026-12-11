@@ -709,7 +709,9 @@
     var tileFee = function (p) { var hs = [hx(p[0]), hx(p[1]), hx(p[2])].map(function (h) { return String(h).toLowerCase(); }).filter(function (h, i, a) { return a.indexOf(h) === i; }); return (DRAG_AX[ax] || 0) + extraColorFee(hs.map(function (h) { return N[h] || ''; }), 3) + hs.filter(isSpec).length * 10; };
     var slot = function (k, h, lab) { return '<div class="rb-dg-slot"><span class="rb-tbs-lab">' + lab + '</span>' + dot(k, h, lab) + '<span class="rb-tbs-n">' + nm(h) + '</span></div>' + (dsPal === k ? tbsPalette(k === 'dm') : ''); };
     var costs = [].concat(DRAG_AX[ax] ? [[ax + ' axis scales', DRAG_AX[ax]]] : [], lf ? [['Wrap length ' + q + ' in', lf]] : [], colorCostItems(U, U.map(function (h) { return N[h] || ''; }), 3, nm));
-    dsBox.innerHTML = '<div class="rb-tbs-h">Axis</div><div class="rb-tbs-seg rb-ds-axis" style="margin-top:0">' + [8, 16, 32].map(function (a) { return '<button type="button" data-dga="' + a + '" aria-pressed="' + (a === ax) + '">' + a + ' Axis' + (DRAG_AX[a] ? ' <small>+$' + DRAG_AX[a] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+    var ow = wrapById('2axis-dragon'), od = ow ? (ow.adder || 0) - ((wrapById('dragon') || {}).adder || 0) : 0;
+    dsBox.innerHTML = '<div class="rb-ds-exs">' + '<label class="rb-ds-ex"><input type="checkbox" data-dgover="1"> <b>Add a wrap over the scales</b>' + (od > 0 ? ' <em>+$' + od + '</em>' : '') + '</label></div>' +
+      '<div class="rb-tbs-h">Axis</div><div class="rb-tbs-seg rb-ds-axis" style="margin-top:0">' + [8, 16, 32].map(function (a) { return '<button type="button" data-dga="' + a + '" aria-pressed="' + (a === ax) + '">' + a + ' Axis' + (DRAG_AX[a] ? ' <small>+$' + DRAG_AX[a] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
       '<div class="rb-tbs-len"><div class="rb-tbs-h">Wrap length</div><div class="rb-tbs-step"><button type="button" data-l="-1" aria-label="Shorter">−</button><b>' + q + ' in</b><button type="button" data-l="1" aria-label="Longer">+</button></div><small>' + (lf ? '+$' + lf : BASE_LEN() + ' in included') + ' · +$' + LEN_RATE() + ' per inch longer</small></div>' +
       '<div class="rb-ds-ang"><div><div class="rb-tbs-h">Thread angle</div><div class="rb-tbs-seg" style="margin-top:0">' + [['45', 'Square 45°'], ['30', '30°'], ['60', '60°']].map(function (o) { return '<button type="button" data-ang="' + o[0] + '" aria-pressed="' + (ang === o[0]) + '"' + (ax === 32 && o[0] !== '45' ? ' disabled title="32 axis scales are wrapped at 45°"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div></div>' +
       '<div class="rb-tbs-uc"><div class="rb-tbs-h">Your colors <small>3 colors included · +$10 each extra (Black or White +$5) · Ultra-UV +$10 each</small></div>' + slot('dm', D.metal, 'Scales') + slot('dl', D.line, 'Scale lines') + slot('dt', c.trims && c.trims.c, 'Trims') + '</div>' +
@@ -760,6 +762,7 @@
     if (!dzBox) return; var on = dsOn();
     if (!dsBox && on) { dsBox = el('div', 'rb-tbs rb-dss'); dzBox.insertBefore(dsBox, dz);
       dsBox.addEventListener('change', function (e) { var n = e.target.closest('input[data-n]'); if (n) { S.dsMine = true; var k = n.dataset.n, v = Math.round(+n.value); return dsPut(function (c) { var it = (k[0] === 'i' ? c.inner.stripes : c.stripes)[parseInt(k.slice(1), 10)]; if (it && v > 0) it.t = Math.min(40, v); }, k[0] === 'i'); }
+        var ov = e.target.closest('input[data-dgover]'); if (ov) { if (ov.checked) window.pickWrap('2axis-dragon'); return; }   // dragon scales: the wrap over
         var cb = e.target.closest('input[data-e]'); if (!cb) return; S.dsMine = true; var w = dw(), hx = w ? threadHex(w) : null, on2 = cb.checked;
         // Color filler and Underwrap can't go together: turning one on turns the other off
         if (cb.dataset.e === 'fill' && on2 && S.under && S.under.on) { S.under.on = false; dsPut(function (c) { c.blankC = under0 || '#101010'; }); try { underSync(); } catch (x) {} }
@@ -2013,14 +2016,14 @@
     var card = [].find.call(optList.querySelectorAll('.option-item'), function (o) { return (o.getAttribute('onclick') || '').indexOf("'" + rowId(id) + "'") > 0; });
     if (card) {
       var box = el('div', 'rb-exs'); box.addEventListener('click', function (e) { e.stopPropagation(); });
-      var fam = famOf(id); if (fam && fam.check) {   // a checkbox for the wrap over (Dragon Scale)
+      var fam = famOf(id); if (fam && fam.check && id !== 'dragon') {   // a checkbox for the wrap over (Dragon Scale); Scales Only has it in its designer
         var on2 = id === fam.ids[1], fw2 = wrapById(fam.ids[1]), a02 = (wrapById(fam.ids[0]) || {}).adder || 0, lb = el('label', 'rb-fchk', '<input type="checkbox"' + (on2 ? ' checked' : '') + '> ' + fam.check + (fw2 && fw2.adder > a02 ? ' <small>+$' + (fw2.adder - a02) + '</small>' : ''));
         lb.querySelector('input').onchange = function () { window.pickWrap(this.checked ? fam.ids[1] : fam.ids[0]); }; box.appendChild(lb); box.appendChild(el('div', 'rb-fbr')); }
       if (fam && !fam.check) { var ax = el('div', 'rb-fax');   // 2 / 4 / 8 / 16 axis: each shows its own examples
         fam.ids.forEach(function (fid, k) { var fw = wrapById(fid), b = el('button', fid === id ? 'on' : '', (fam.labels ? fam.labels[k] : fam.ax[k] + ' Axis') + (function () { var a0 = (wrapById(fam.ids[0]) || {}).adder || 0, a = fw && fw.adder ? fw.adder - a0 : 0; return a > 0 ? ' <small>+$' + a + '</small>' : ''; })());   /* each axis count's own upcharge */ b.type = 'button';
           b.onclick = function () { if (fid !== S.wrapId) window.pickWrap(fid); }; ax.appendChild(b); });
         box.appendChild(ax); box.appendChild(el('div', 'rb-fbr')); }
-      if (pr && pr.p === 'dragon' && !pr.over) { var dax = el('div', 'rb-fax'), curA = (designOn() && designOn().setup && +designOn().setup.axes) || S.dragonAx || 8;   // dragon scales: 8 / 16 / 32 axis
+      if (pr && pr.p === 'dragon' && !pr.over && id !== 'dragon') { var dax = el('div', 'rb-fax'), curA = (designOn() && designOn().setup && +designOn().setup.axes) || S.dragonAx || 8;   // dragon scales: 8 / 16 / 32 axis
         [8, 16, 32].forEach(function (a) { var b = el('button', a === curA ? 'on' : '', a + ' Axis' + (DRAG_AX[a] ? ' <small>+$' + DRAG_AX[a] + '</small>' : '')); b.type = 'button'; b.onclick = function () { setDragonAx(a); }; dax.appendChild(b); });
         box.appendChild(dax); box.appendChild(el('div', 'rb-fbr')); }
       var noEx = id === 'trim-band' || (pr && pr.k === 'taper' && (pr.p === 'diamond' || pr.p === 'chevron') && !OVER_IDS[id]);   // chevrons too: no examples   // the Trim Band and the diamonds have no examples: their designer opens with the presets
@@ -2031,7 +2034,7 @@
         var cm = ''; try { cm = String(W.wlCapture().dragon.metal || '').toLowerCase(); } catch (e) {}
         dm.innerHTML = '<span>Scales metallic</span>' + G.map(function (g) { return '<div class="rb-dgg"><small>' + g[0] + '</small><div>' + g[1].map(function (x) { return '<button type="button" data-h="' + x[1] + '" title="' + x[0] + '" class="' + (String(x[1]).toLowerCase() === cm ? 'on' : '') + '" style="background:radial-gradient(circle at 32% 30%,#fff 0,' + x[1] + ' 38%,' + x[1] + ' 62%,#000 130%)"></button>'; }).join('') + '</div></div>'; }).join('');
         dm.addEventListener('click', function (e) { var b = e.target.closest('button[data-h]'); if (!b) return; try { var w2 = dw(), c2 = w2.wlCapture(); c2.dragon = c2.dragon || {}; c2.dragon.metal = b.dataset.h; w2.wlApply(c2); } catch (x) {} clearTimeout(readT); readT = setTimeout(function () { readDesign(); exButtons(); }, 60); });
-        box.appendChild(dm); if (!G.length) setTimeout(exButtons, 800); }
+        if (0) box.appendChild(dm); }   // the scales' metallic and the wrap over now live in the designer
       for (var i = 0; i < (id === 'abalone' || id === 'dragon' || noEx ? 0 : n); i++) { var b = el('button', i === cur && S.wrapMode === 'example' ? 'on' : '', 'Example ' + (i + 1)); b.type = 'button'; b.dataset.i = i;
         b.onclick = function () { var k = +this.dataset.i; recPick[id] = k; var was = S.wrapMode;
           if (recs[k] && (recs[k].stripes || recs[k].pat || (recs.some(function (r) { return r && r.pat; }) && pr.k === 'cross'))) { setMode('example', true); toDesigner(id, null, null); } else { setMode('example', was === 'example'); exButtons(); } }; box.appendChild(b); }
