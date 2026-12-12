@@ -173,7 +173,7 @@
       else {
         bv = aliasOf('butt', bv);
         var butt = best(bv, D.BUTT_OPTIONS, function (x) { return x.name; }, 0.7) ||
-                   best(bv.replace(/\bfoam\b/i, 'EVA'), D.BUTT_OPTIONS, function (x) { return x.name; }, 0.7);
+                   best(bv.replace(/\bEVA\b/i, 'Foam'), D.BUTT_OPTIONS, function (x) { return x.name; }, 0.7);
         if (butt) { S.buttId = butt.id; hit('Butt'); } else miss('Butt', bv);
       }
     }

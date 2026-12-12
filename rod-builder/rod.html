@@ -784,7 +784,7 @@ async function build() {
   let x = GRIP0, note = '';   // the grip's rounded end tucks 0.15 in into the butt
   if (st.style === 'split') {
     const a = Math.min(st.gButt, seatX - x - 0.5), b = Math.min(st.gRear, seatX - x - a);
-    const m1 = gripMesh(pieces[0], a, D, 'butt'); if (m1) { m1.position.x = x; g.add(m1); }
+    const m1 = a > 0.01 ? gripMesh(pieces[0], a, D, 'butt') : null; if (m1) { m1.position.x = x; g.add(m1); }
     const rl = st.ckR && CHECKS[st.ckR.t] ? CHECKS[st.ckR.t].len + 0.45 : 0;
     const m2 = gripMesh(pieces[1], b, D * 0.98, 'rear'); if (m2) { m2.position.x = seatX - b + 0.15 - rl; g.add(m2); }
     L.split = [x + a, seatX - b + 0.15 - rl];

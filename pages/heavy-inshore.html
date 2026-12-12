@@ -756,8 +756,8 @@ const GRIPS = [
   {group:"Cork", items:[
     {id:"cork-split", name:"Split - Super Grade Cork",  adder:0,  style:'split', mat:'cork'},
     {id:"cork-full",  name:"Full - Super Grade Cork",   adder:15, style:'full',  mat:'cork'},
-    {id:"ccork-custom-split", name:"Custom - Split", adder:40, style:'split', mat:'cork', desc:"Starts at +$40 for a 2.5 in butt piece, 2.5 in rear piece and 2.5 in fore grip. Each extra 0.5 in on any piece +$2.50. EVA rings mixed in +$10 per EVA color. Design each grip ring by ring below, or contact us with a photo of something you like."},
-    {id:"ccork-custom-full",  name:"Custom - Full",  adder:75, style:'full',  mat:'cork', desc:"Starts at +$75 for the full rear grip and a 2.5 in fore grip. Each extra 0.5 in on the fore grip +$2.50. EVA rings mixed in +$10 per EVA color. Design each grip ring by ring below, or contact us with a photo of something you like."}
+    {id:"ccork-custom-split", name:"Custom - Split", adder:40, style:'split', mat:'cork', desc:"Starts at +$40 for a 2.5 in butt piece, 2.5 in rear piece and 2.5 in fore grip. Each extra 0.5 in on any piece +$2.50. Foam rings mixed in +$10 per foam color. Design each grip ring by ring below, or contact us with a photo of something you like."},
+    {id:"ccork-custom-full",  name:"Custom - Full",  adder:75, style:'full',  mat:'cork', desc:"Starts at +$75 for the full rear grip and a 2.5 in fore grip. Each extra 0.5 in on the fore grip +$2.50. Foam rings mixed in +$10 per foam color. Design each grip ring by ring below, or contact us with a photo of something you like."}
   ]}
 ];
 
@@ -933,7 +933,7 @@ const BUTT_OPTIONS = [
   // Cork-matched butt cap. `corkOnly` keeps it hidden unless the chosen grip is
   // cork (plain cork or custom cork) — see the filter in the butt renderer.
   // Listed first, but deliberately never the default: see defaultButt().
-  {id:"eva-butt", name:"EVA Butt", adder:0, photo:"../preview/butts/eva-butt.png"},
+  {id:"eva-butt", name:"Foam Butt", adder:0, photo:"../preview/butts/eva-butt.png"},
   {id:"rubberized-cork-butt", name:"Rubberized Cork Butt", adder:0, photo:"../preview/butts/rubberized-cork-butt.png", corkOnly:true},
   {id:"alps-rubber", isDefault:true,     name:"ALPS Rubber Butt",             adder:0,  photo:"../preview/butts/alps-rubber-butt.png",            desc:"Standard Rod Butt"},
   {id:"alps-aluminum-rubber-butt", name:"ALPS Aluminum Rubber Butt", adder:10, photo:"../preview/butts/alps-aluminum-rubber-butt.png", colors:['Gold','Blue','Gunmetal','Black','Silver']},
