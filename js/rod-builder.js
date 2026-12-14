@@ -713,6 +713,7 @@
   var OVER_PRESETS = [[['807 White', 1], ['807 White', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3]],   // Example 1 of the wrap over
     [['862 Black', 2], ['9860 Metallic Silver', 2], ['862 Black', 4]], [['807 White', 2], ['325 Fire Red', 3], ['862 Black', 2], ['325 Fire Red', 3]],
     [['9130 Metallic Gold', 2], ['862 Black', 3], ['9130 Metallic Gold', 1], ['862 Black', 3]], [['9460 Metallic Deep Blue', 3], ['807 White', 2], ['9470 Metallic Bluefin', 3]]];
+  OVER_PRESETS = OVER_PRESETS.map(function (P, i) { if (!i) return P; var t = P.reduce(function (a, x) { return a + x[1]; }, 0), k = 22 / t; return P.map(function (x) { return [x[0], Math.max(1, Math.round(x[1] * k))]; }); });   // all about Example 1's size
   window.SFSW_OVER_EX1 = OVER_PRESETS[0];
   function abOn() { return S.wrapId === 'abalone-over'; }   // the abalone wrap over: a plain diamond / chevron over the shell
   function dgOver(c, OV, nm) {   // the wrap over the scales: diamond or chevron, its axis, angle and thread lines, laid out like the diamond / chevron designer
@@ -1404,7 +1405,7 @@
     AX.forEach(function (n) { EX[n[0]] = ((PRESET[n[0]] || {}).recs || []).filter(function (r) { return r && r.stripes; }).map(function (r) { return { trim: r.trim, stripes: r.stripes, inner: r.inner, exact: true, ax: n[1], ex: true }; }); });
     AX.forEach(function (n) { var L = EX[n[0]].slice();
       AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, exact: true }); }); });   // another axis's look, same thread counts
-      if (n[1] <= 4) L.push({ trim: '807 White', stripes: [['807 White', 1], ['807 White', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3]], exact: true });   // the dragon wrap over's Example 1, on the 2 and 4 axis too
+      if (n[1] <= 4) L.unshift({ pin: true, trim: '807 White', stripes: [['807 White', 1], ['807 White', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3]], exact: true });   // the dragon wrap over's Example 1, on the 2 and 4 axis too
       L = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]);
       var DROP = { 8: ['862 Black|862 Black:3,9860 Metallic Silver:1,862 Black:1', '862 Black|9100 Metallic Yellow Gold:1,862 Black:4,9100 Metallic Yellow Gold:3', '513 Guacamole|9520 Metallic Green:1,862 Black:4,9520 Metallic Green:3',
         '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:4', '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:3', '479 Gulfstream|9860 Metallic Silver:1,862 Black:4,9860 Metallic Silver:4'] }[n[1]];   // Brett took these off the 8 axis
@@ -1417,8 +1418,8 @@
   window.SFSW_presetsFor = function () { return presetsFor(); };
   function presetsFor() {
     var w = wrapNamed(S.wrapId), L = (w && CUSTOM_PRESETS[w.name]) || BASE_PRESETS;
-    var P = (/Diamond|Axis Wrap|Chevron/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
-    try { var F = P.map(function (p) { return dsPresetFee(p); }); P.sort(function (a, b) { return F[a.phI] - F[b.phI] || a.phI - b.phI; }); } catch (e) {}   // cheapest first; phI keeps each one's example photo
+    var P = (/Diamond|Axis Wrap|Chevron/.test((w && w.name) || '') ? L : L.slice(0, 5)).map(function (x, i) { return { phI: i, pin: x.pin, trim: x.trim, stripes: x.stripes, exact: x.exact, open: x.open, inner: /16$/.test(S.wrapId) ? null : x.inner, ax: x.ax, chevTo: x.chevTo, ex: x.ex }; });
+    try { var F = P.map(function (p) { return dsPresetFee(p); }); P.sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || F[a.phI] - F[b.phI] || a.phI - b.phI; });   /* the wrap-over example stays Preset 1 */ } catch (e) {}   // cheapest first; phI keeps each one's example photo
     P.forEach(function (p, i) { p.name = 'Preset ' + (i + 1); }); return P;
   }
   function presetBox(dd) {
