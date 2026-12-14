@@ -456,34 +456,17 @@
     var extras = [].filter.call(list.children, function (c) { return !c.classList.contains('option-item'); }); if (!extras.length) return;
     var i = items.indexOf(sel), end = items[Math.min(items.length - 1, i - (i % 2) + 1)];
     extras.forEach(function (x) { end.parentNode.insertBefore(x, end.nextSibling); end = x; }); }); }
-  // ── the bar above the designer for wraps over dragon scales / abalone: wrap type, axes, presets, the shell or the scales' metallic ──
-  var ovBar = null;
-  function ovRender() { if (!dzBox) return; var on = false;   // retired: both wrap overs are set up in the simple designer now
-    if (!ovBar) { ovBar = el('div', 'rb-ovb'); dzBox.insertBefore(ovBar, dzBox.firstChild);
-      ovBar.addEventListener('click', function (e) { var b = e.target.closest('button[data-g]'); if (!b) return; ovPick(b.dataset.g, b.dataset.v); }); }
-    ovBar.style.display = on ? '' : 'none'; if (!on) return;
-    var k = S.overKind || 'diamond', ax = S.overAx === 4 ? 4 : 2, ab = S.wrapId === 'abalone-over';
-    var seg = function (g, L, cur) { return '<div class="rb-seg">' + L.map(function (o) { return '<button type="button" data-g="' + g + '" data-v="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
-    var rc = (presetOf(S.wrapId) || {}).recs || [];
-    var h = '<div class="rb-ovr"><span>Wrap over the ' + (ab ? 'shell' : 'scales') + '</span>' + seg('kind', [['diamond', 'Diamond'], ['chevron', 'Chevron'], ['cross', 'Cross wrap']], k) + seg('ax', [[2, '2 axis'], [4, '4 axis <small>+$50</small>']], ax) + '</div>' +
-      '<div class="rb-ovr"><span>Presets</span>' + seg('pre', rc.slice(0, 5).map(function (r, i) { return [i, 'Preset ' + (i + 1)]; }), S.dgPre) + '</div>';
-    if (ab) { var C = ((val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: [] }).colors;
-      h += '<div class="rb-ovr"><span>Shell</span><div class="rb-ovsh">' + C.map(function (c, i) { return '<button type="button" data-g="shell" data-v="' + i + '" aria-pressed="' + ((S.abaloneColorIdx || 0) === i) + '"><img src="' + BASE + 'rod-parts/abalone/' + c.toLowerCase() + '.jpg" alt=""><span>' + c + '</span></button>'; }).join('') + '</div></div>'; }
-    else if (k === 'cross') { var W = dw(), G = []; try { G = W.WL_THREADS.groups([]).filter(function (g) { return /Metallic/.test(g[0]) && !/Twist/.test(g[0]); }); } catch (e) {}
-      var cur = (S.dgUnder || {}).metal;
-      h += '<div class="rb-ovr"><span>Scales metallic</span><div class="rb-ovmet">' + G.map(function (g) { return g[1].map(function (t) { return '<button type="button" data-g="met" data-v="' + t[1] + '" title="' + t[0] + '" aria-pressed="' + (cur === t[1]) + '" style="background:' + t[1] + '"></button>'; }).join(''); }).join('') + '</div></div>'; }
-    ovBar.innerHTML = h; }
   async function ovPick(g, v) { var id = S.wrapId, w = dw();
     if (g === 'pre') return dgPreset(+v);
-    if (g === 'shell') { S.abaloneColorIdx = +v; ovRender(); return updateAll(); }
-    if (g === 'met') { S.dgUnder = Object.assign({}, S.dgUnder || {}, { metal: v }); ovRender(); return updateAll(); }
-    if (g === 'ax') { S.overAx = +v; ovRender();
+    if (g === 'shell') { S.abaloneColorIdx = +v; return updateAll(); }
+    if (g === 'met') { S.dgUnder = Object.assign({}, S.dgUnder || {}, { metal: v }); return updateAll(); }
+    if (g === 'ax') { S.overAx = +v;
       if (dzKind === 'cross') { try { press(w, '#axes [data-v="' + v + '"]'); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 200); return; }   // the cross wrap's own 2 / 4 axis: keeps its thread lines (no reload)
       try { if (id === '2axis-dragon') press(w, '#ovAx [data-v="' + v + '"]'); else press(w, '#axes [data-v="' + v + '"]'); } catch (e) {}
       clearTimeout(readT); readT = setTimeout(readDesign, 120); return; }
     if (g === 'kind') { var was = S.overKind || 'diamond'; if (was === v) return;
       if (id === '2axis-dragon' && dzKind !== 'cross') try { var cc = w.wlCapture(); if (cc.dragon) S.dgUnder = { metal: cc.dragon.metal, line: cc.dragon.line, sax: +cc.axes || 8, angle: cc.angle || '45' }; } catch (e) {}   // the scales go on under the cross wrap
-      S.overKind = v; S.dgPre = 0; ovRender();
+      S.overKind = v; S.dgPre = 0;
       if ((v === 'cross') !== (was === 'cross')) return dgPreset(0);   // a different designer: start on Preset 1
       try { if (id === '2axis-dragon') press(w, '#ovPat [data-v="' + v + '"]'); else press(w, '#pattern [data-v="' + v + '"]'); } catch (e) {}
       clearTimeout(readT); readT = setTimeout(readDesign, 120); } }
@@ -669,7 +652,6 @@
         if (b.classList.contains('rb-tbs-adv')) { S.tbAdv = true; tbsSync(); updateAll(); } }); }
     if (!tbsBox) return;
     tbsBox.style.display = on ? '' : 'none'; dzBox.classList.toggle('rb-tbs-on', on);
-    var back = dzBox.querySelector('.rb-tbs-back'); if (false) { if (!back) { back = el('button', 'rb-tbs-back', '← Back to the simple designer'); back.type = 'button'; dzBox.insertBefore(back, dz); back.addEventListener('click', function () { S.tbAdv = false; tbsSync(); updateAll(); }); } back.style.display = ''; } else if (back) back.style.display = 'none';
     if (S.wrapId !== 'trim-band') S.tbsMine = false;   // another wrap: the Trim Band starts over on Preset 1 next time
     if (on && !S.tbsMine && !tbsBox.__on) { var c0 = tbsCap(); if (!c0) { clearTimeout(tbsTimer); tbsTimer = setTimeout(tbsSync, 400); return; }
       tbsBox.__on = true; return tbsPut(function (T) { var P = tbsPresets()[0]; T.c = P.c; T.bands = P.bands; T.ends = P.ends; T.noFill = P.noFill; T.mm = T.userMM = 50.8; }); }   // the designer opens on Preset 1, 2 in
@@ -778,7 +760,8 @@
     var XD = (S.customDesign && S.customDesign.colors) || [], XU = XD.map(function (x) { return String(x.hex || '').toLowerCase(); }), o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; });
     costs = costs.concat(colorCostItems(XU, o, incN(), nm));
     dsBox.innerHTML = '<div class="rb-ds-exs"><label class="rb-ds-ex rb-dg-over"><input type="checkbox" data-abover="1" checked> <b>Add a wrap over</b>' + (od > 0 ? ' <em>+$' + od + '</em>' : '') + '</label></div>' + dgOver(c, OV, nm) +
-      '<div class="rb-tbs-h">Extra costs</div>' + costBoard(costs); }
+      '<div class="rb-tbs-h">Extra costs</div>' + costBoard(costs);
+    if (S.abFresh) { S.abFresh = false; setTimeout(function () { var b = dsBox.querySelector('[data-ovp="0"]'); if (b) b.click(); }, 0); } }   // a new abalone wrap over opens on Preset 1 (Example 1)
   function dgRender(c, w) { var CX = !c, xc = null; if (CX) { try { xc = w.wlCapture(); } catch (e) {} if (!xc || !xc.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; } if (xc.trims && xc.trims.on !== false) { setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.on = false; }); }, 0); }   /* cross wrap over: no trims of its own */
       c = { dragon: { metal: (S.dgUnder || {}).metal || '#8c8f94', over: { on: true, pattern: 'cross', axes: (S.overAx = +xc.axes === 4 ? 4 : 2) } }, axes: (S.dgUnder || {}).sax || 8, angle: (S.dgUnder || {}).angle || 45, stripes: xc.stripes, trims: xc.trims, xpat: xc.pat }; }
     var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, D = c.dragon || {}, ax = +c.axes || 8, ang = String(c.angle || 45), q = wrapLen(), lf = lenFee();
@@ -1146,7 +1129,7 @@
     try { rgPrice(); } catch (e) {}
     try { abPrice(); } catch (e) {}
     try { locSync(); gsSync(); } catch (e) {}
-    try { ovRender(); } catch (e) {}
+    try { } catch (e) {}
     try { gwSync(); } catch (e) {}
     var r = _update.apply(this, arguments);
     try { tbsSync(); } catch (e) {}
@@ -1648,7 +1631,7 @@
   }
   // Underwrap / Add a pattern between / Filler over it: shown as toggle buttons like Color filler, with the note to the right
   function tgSkin(dd) {
-    var ref = dd.getElementById('armsBtn'); if (!ref) return; var cs = dd.defaultView.getComputedStyle(ref), seg = dd.defaultView.getComputedStyle(ref.parentNode);
+    var ref = dd.getElementById('armsBtn'); if (!ref || !dd.defaultView) return; var cs = dd.defaultView.getComputedStyle(ref), seg = dd.defaultView.getComputedStyle(ref.parentNode);
     ['underOn', 'innerOn', 'innerFillOn', 'btOn'].forEach(function (id) {
       if (id === 'innerOn' || id === 'btOn') { var iI = dd.getElementById(id), sm = iI && iI.closest('label.chk') && iI.closest('label.chk').querySelector('small'); if (sm && !/\+\$/.test(sm.textContent)) sm.textContent = '+$50' + ' · ' + sm.textContent.replace(/^\(|\)$/g, '') + (id === 'innerOn' ? ' · up to 2 new colors included' : ''); }
       var inp = dd.getElementById(id), lab = inp && inp.closest('label.chk'); if (!lab) return;
@@ -2073,7 +2056,8 @@
   }
   if (dz) {
     var _pick = window.pickWrap, _render = window.renderWraps;
-    window.pickWrap = function (id) { var prev = designCols(); var f0 = famOf(S.wrapId), f1 = famOf(id); if (id !== S.wrapId && !(f0 && f0 === f1)) { S.wrapLen = null; S.abLen = null; S.dsPhotoI = null; S.dsMine = false; }   // a new wrap type starts at its own length; another axis of the same wrap keeps it
+    window.pickWrap = function (id) { var prev = designCols(); var f0 = famOf(S.wrapId), f1 = famOf(id); if (id !== S.wrapId && !(f0 && f0 === f1)) { S.wrapLen = null; S.abLen = null; S.dsPhotoI = null; S.dsMine = false; }
+      if (id !== S.wrapId && OVER_IDS[id]) { S.overKind = 'diamond'; S.overAx = 2; S.dgPre = 0; S.ovSel = 0; S.abFresh = id === 'abalone-over'; }   // turning a wrap over on starts on the diamond Example 1, never the last wrap over's pattern   // a new wrap type starts at its own length; another axis of the same wrap keeps it
       _pick(id); setTimeout(function () { toDesigner(id, null, prev); }, 40); };
     // the wrap the design is priced as stays lit in the list
     if (typeof _render === 'function') window.renderWraps = function () { var r = _render.apply(this, arguments);
