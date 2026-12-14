@@ -728,7 +728,7 @@
       '<div class="rb-tbs-sub">Axis</div>' + seg('dova', [[2, '2 Axis'], [4, '4 Axis <small>+$50</small>']], +OV.axes || 2);
     var w0 = dw(), hx0 = w0 ? threadHex(w0) : function (x) { return x; }, NN = tbsNames();
     var ovFee = function (P) { var hs = []; P.forEach(function (x) { var h = String(hx0(x[0])).toLowerCase(); if (hs.indexOf(h) < 0) hs.push(h); }); if (!abOn() && c.dragon && c.dragon.metal) { var mh = String(c.dragon.metal).toLowerCase(); if (hs.indexOf(mh) < 0) hs.unshift(mh); } return extraColorFee(hs.map(function (h) { return NN[h] || ''; }), 3) + hs.filter(isSpec).length * 10; };
-    var presets = OV.pattern === 'cross' ? '' : '<div class="rb-tbs-sub">Pick a preset</div><div class="rb-tbs-looks">' + OVER_PRESETS.map(function (P, i) { var f = ovFee(P); return '<button type="button" data-ovp="' + i + '"' + (S.ovSel === i ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: P }, hx0) + '<span>Preset ' + (i + 1) + (f ? ' <b class="rb-tbs-fee">+$' + f + '</b>' : '') + '</span></button>'; }).join('') + '</div>';
+    var presets = OV.pattern === 'cross' ? '' : '<div class="rb-tbs-sub">Pick a preset</div><div class="rb-tbs-looks"><button type="button" data-ovp="s"' + (S.ovSel === 's' ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: [['807 White', 2]] }, hx0) + '<span>Start from scratch</span></button>' + OVER_PRESETS.map(function (P, i) { var f = ovFee(P); return '<button type="button" data-ovp="' + i + '"' + (S.ovSel === i ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: P }, hx0) + '<span>Preset ' + (i + 1) + (f ? ' <b class="rb-tbs-fee">+$' + f + '</b>' : '') + '</span></button>'; }).join('') + '</div>';
     head += presets;
     if (OV.pattern === 'cross') { var po = []; try { po = [].map.call(dw().document.getElementById('pat').options, function (o) { return [o.value, o.textContent]; }); } catch (e) {}
       var q = wrapLen(), lf = lenFee(), T = c.trims || {};
@@ -848,6 +848,7 @@
         if (d.ax) { if (d.ax !== S.wrapId) pickHere(d.ax); return; }
         if (d.dga || d.dgm || d.ang || d.l) S.dgTouched = true;
         if (d.dga) { setDragonAx(+d.dga); return setTimeout(dsRender, 350); }
+        if (d.ovp === 's') { S.ovSel = 's'; return dsPut(function (c) { c.stripes = [{ c: (c.stripes && c.stripes[0] && c.stripes[0].c) || hx('807 White'), t: 2 }]; }); }   // one thread line to build from
         if (d.ovp != null) { var P1 = OVER_PRESETS[+d.ovp]; S.ovSel = +d.ovp; return dsPut(function (c) { c.stripes = P1.map(function (x) { return { c: hx(x[0]), t: x[1] }; }); }); }
         if (abOn() && (d.dovp || d.dova || d.dovg)) return dsPut(function (c) { if (d.dovp) c.pattern = d.dovp; if (d.dova) c.axes = +d.dova; if (d.dovg) c.angle = +d.dovg; });   // the abalone wrap over: the design itself
         if ((d.dovp && (d.dovp === 'cross' || crossOv())) || (d.dova && crossOv())) { keepPlace(dsBox); ovPick(d.dovp ? 'kind' : 'ax', d.dovp || d.dova); return setTimeout(dsRender, 600); }   // cross wraps switch to their own designer
