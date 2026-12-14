@@ -736,7 +736,7 @@
         '<div class="rb-tbbc" style="margin-top:12px"><span>Wrap length</span><button type="button" data-l="-1"' + (q <= MIN_LEN ? ' disabled' : '') + ' aria-label="Shorter">\u2212</button><b>' + q + ' in</b><button type="button" data-l="1"' + (q >= MAX_LEN() ? ' disabled' : '') + ' aria-label="Longer">+</button><em>' + (lf ? '+$' + lf : '') + '</em></div><small class="rb-tbbcn">' + BASE_LEN() + ' in included · +$' + LEN_RATE() + ' per extra inch</small>' +
         '<div class="rb-tbs-sub">Thread lines <small>center line first · 3 colors included, +$10 each extra (Black or White +$5)</small></div><div class="rb-tbs-rows" data-k="m">' + (L.length ? L.map(row).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') + '</div>' +
         '<div class="rb-tbs-add"><button type="button" data-a="line">+ Thread line</button></div>' +
-        '<div class="rb-dg-slot" style="margin-top:10px"><span class="rb-tbs-lab">Trims</span>' + dot('tr', T.c) + '<span class="rb-tbs-n">' + nm(T.c) + '</span></div>' + (dsPal === 'tr' ? tbsPalette() : '') + '</div>'; }
+        '</div>'; }   // no trims here: the Trim Bands step does those
     return head +
       '<div class="rb-tbs-sub">Thread angle</div>' + seg('dovg', [['45', 'Square 45°'], ['30', '30°'], ['60', '60°']], oa) +
       (chev ? '<div class="rb-tbs-sub">Points toward</div>' + seg('cto', [['tip', 'The tip'], ['butt', 'The butt']], c.chevTo || 'butt') : '') +
@@ -750,7 +750,8 @@
     costs = costs.concat(colorCostItems(XU, o, 3, nm));
     dsBox.innerHTML = '<div class="rb-ds-exs"><label class="rb-ds-ex rb-dg-over"><input type="checkbox" data-abover="1" checked> <b>Add a wrap over</b>' + (od > 0 ? ' <em>+$' + od + '</em>' : '') + '</label></div>' + dgOver(c, OV, nm) +
       '<div class="rb-tbs-h">Extra costs</div>' + costBoard(costs); }
-  function dgRender(c, w) { var CX = !c, xc = null; if (CX) { try { xc = w.wlCapture(); } catch (e) {} if (!xc || !xc.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; } c = { dragon: { metal: (S.dgUnder || {}).metal || '#8c8f94', over: { on: true, pattern: 'cross', axes: S.overAx === 4 ? 4 : 2 } }, axes: (S.dgUnder || {}).sax || 8, angle: (S.dgUnder || {}).angle || 45, stripes: xc.stripes, trims: xc.trims, xpat: xc.pat }; }
+  function dgRender(c, w) { var CX = !c, xc = null; if (CX) { try { xc = w.wlCapture(); } catch (e) {} if (!xc || !xc.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; } if (xc.trims && xc.trims.on !== false) { setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.on = false; }); }, 0); }   /* cross wrap over: no trims of its own */
+      c = { dragon: { metal: (S.dgUnder || {}).metal || '#8c8f94', over: { on: true, pattern: 'cross', axes: S.overAx === 4 ? 4 : 2 } }, axes: (S.dgUnder || {}).sax || 8, angle: (S.dgUnder || {}).angle || 45, stripes: xc.stripes, trims: xc.trims, xpat: xc.pat }; }
     var hx = threadHex(w), N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, D = c.dragon || {}, ax = +c.axes || 8, ang = String(c.angle || 45), q = wrapLen(), lf = lenFee();
     var dot = function (k, h, lab) { return '<button type="button" class="rb-tbs-dot" data-c="' + k + '" style="background:' + (h || '#1c1416') + '" aria-label="Change ' + lab + '"></button>'; };
     var H = [D.metal, D.line, c.trims && c.trims.c].map(function (h) { return String(h || '').toLowerCase(); }), U = []; H.forEach(function (h) { if (h && U.indexOf(h) < 0) U.push(h); });
