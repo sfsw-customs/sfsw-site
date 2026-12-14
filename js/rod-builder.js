@@ -1742,7 +1742,7 @@
       if (m === 'random' && rndBar) { if (lenBox.nextSibling !== rndBar) rndBar.parentNode.insertBefore(lenBox, rndBar); lenBox.classList.add('rb-len-bc'); renderLen(); }
       else if (lenBox.parentNode !== dzBox) { lenBox.classList.remove('rb-len-bc'); dzBox.insertBefore(lenBox, dzBox.firstChild); } }
     [].forEach.call(modeEl.querySelectorAll('.rb-mode'), function (b) { b.classList.toggle('selected', b.dataset.m === m); });
-    if (dzBox) dzBox.classList.toggle('rb-dz-off', m !== 'build');
+    if (dzBox) { try { tbsSync(); dsSync(); } catch (e) {} dzBox.classList.toggle('rb-dz-off', m !== 'build'); }   /* the simple designer takes over before the full one can show */
     if (colorSec) colorSec.style.display = 'none'; if (rndPal) rndPal.style.display = m === 'random' ? '' : 'none'; if (rndBar) rndBar.style.display = m === 'random' ? '' : 'none'; modeEl.classList.toggle('rnd', m === 'random'); updTop();
   }
   // what floats under the 3D rod on the Wrap step: the example's photo, and in Random the color slots
@@ -2058,7 +2058,8 @@
     var _pick = window.pickWrap, _render = window.renderWraps;
     window.pickWrap = function (id) { var prev = designCols(); var f0 = famOf(S.wrapId), f1 = famOf(id); if (id !== S.wrapId && !(f0 && f0 === f1)) { S.wrapLen = null; S.abLen = null; S.dsPhotoI = null; S.dsMine = false; }
       if (id !== S.wrapId && OVER_IDS[id]) { S.overKind = 'diamond'; S.overAx = 2; S.dgPre = 0; S.ovSel = 0; S.abFresh = id === 'abalone-over'; }   // turning a wrap over on starts on the diamond Example 1, never the last wrap over's pattern   // a new wrap type starts at its own length; another axis of the same wrap keeps it
-      _pick(id); setTimeout(function () { toDesigner(id, null, prev); }, 40); };
+      _pick(id); try { tbsSync(); dsSync(); } catch (e) {}   /* swap to the simple designer right away: the full designer never flashes */
+      setTimeout(function () { toDesigner(id, null, prev); }, 40); };
     // the wrap the design is priced as stays lit in the list
     if (typeof _render === 'function') window.renderWraps = function () { var r = _render.apply(this, arguments);
       if (S.customDesign && optList) [].forEach.call(optList.querySelectorAll('.option-item'), function (o) { o.classList.toggle('selected', (o.getAttribute('onclick') || '').indexOf("'" + rowId(S.wrapId) + "'") > 0); });
