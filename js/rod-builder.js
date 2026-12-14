@@ -682,6 +682,7 @@
   function keepPlace(el) { if (!el) return; var y0 = el.getBoundingClientRect().top, t0 = Date.now();
     (function loop() { if (Date.now() - t0 > 4000) return; if (el.offsetParent) { var dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } requestAnimationFrame(loop); })(); }
   window.SFSW_keepPlace = keepPlace;
+  function incN() { return OVER_IDS[S.wrapId] ? 4 : 3; }   // a wrap over (dragon scales / abalone) gets 4 colors included
   function crossOv() { return S.wrapId === '2axis-dragon' && S.overKind === 'cross' && S.wrapMode === 'build'; }   // a cross wrap over the scales: its own designer shows, with the dragon controls above it
   function dsOn() { if (crossOv()) return false; var pr = presetOf(S.wrapId); return S.wrapMode === 'build' && wrapLoc() !== 'split' && (!OVER_IDS[S.wrapId] || S.wrapId === '2axis-dragon' || S.wrapId === 'abalone-over') && pr && pr.k === 'taper' && (/diamond|chevron/.test(pr.p) && !/dragon/i.test(S.wrapId) || S.wrapId === 'dragon' || S.wrapId === '2axis-dragon' || S.wrapId === 'abalone-over'); }   // and Dragon Scale (scales only)
   function dsPut(f, inr) { var w = dw(); if (!w || !w.wlCapture) return; var c = clean(w.wlCapture()); c.stripes = c.stripes || []; c.inner = c.inner || { on: false, pattern: c.pattern, place: 'center', auto: true, stripes: [] }; c.inner.stripes = c.inner.stripes || [];
@@ -726,7 +727,7 @@
     [['9860 Metallic Silver', 1], ['862 Black', 1], ['479 Gulfstream', 2], ['862S Metallic Twist Black/Silver', 1], ['862 Black', 1]],
     [['9860 Metallic Silver', 1], ['862 Black', 4], ['9860 Metallic Silver', 4], ['841 Iron Ore', 4], ['479 Gulfstream', 6], ['862S Metallic Twist Black/Silver', 2], ['479 Gulfstream', 3], ['841 Iron Ore', 3], ['479 Gulfstream', 4], ['9860 Metallic Silver', 2], ['862 Black', 1]]];
   var OVER_CHEVRON = [
-    [['9860 Metallic Silver', 5], ['484 Deep Sea', 2], ['9860 Metallic Silver', 4], ['484 Deep Sea', 3], ['9860 Metallic Silver', 3], ['479 Gulfstream', 4], ['9860 Metallic Silver', 2], ['484 Deep Sea', 5]],
+    [['9860 Metallic Silver', 5], ['484 Deep Sea', 2], ['9860 Metallic Silver', 4], ['484 Deep Sea', 3], ['9860 Metallic Silver', 3], ['484 Deep Sea', 4], ['9860 Metallic Silver', 2], ['484 Deep Sea', 5]],
     [['807 White', 4], ['9470 Metallic Bluefin', 4], ['807 White', 4], ['9470 Metallic Bluefin', 4]],
     [['807 White', 4], ['9300 Metallic Red', 4], ['807 White', 2], ['9470 Metallic Bluefin', 2], ['807 White', 2], ['9470 Metallic Bluefin', 2], ['807 White', 2], ['9470 Metallic Bluefin', 2]],
     [['807 White', 3], ['9300 Metallic Red', 1], ['807 White', 2], ['9300 Metallic Red', 2], ['807 White', 1], ['9300 Metallic Red', 3], ['862 Black', 1], ['9300 Metallic Red', 2], ['862 Black', 2], ['9300 Metallic Red', 1], ['862 Black', 3]],
@@ -755,27 +756,27 @@
       '<div class="rb-tbs-sub">Pattern</div>' + seg('dovp', [['diamond', 'Diamond'], ['chevron', 'Chevron']].concat(abOn() ? [] : [['cross', 'Cross wrap <small>+$125</small>']]), OV.pattern || 'diamond') +
       '<div class="rb-tbs-sub">Axis</div>' + seg('dova', [[2, '2 Axis'], [4, '4 Axis <small>+$50</small>']], +OV.axes || 2);
     var w0 = dw(), hx0 = w0 ? threadHex(w0) : function (x) { return x; }, NN = tbsNames();
-    var ovFee = function (P) { var hs = []; P.forEach(function (x) { var h = String(hx0(x[0])).toLowerCase(); if (hs.indexOf(h) < 0) hs.push(h); }); if (!abOn() && c.dragon && c.dragon.metal) { var mh = String(c.dragon.metal).toLowerCase(); if (hs.indexOf(mh) < 0) hs.unshift(mh); } return extraColorFee(hs.map(function (h) { return NN[h] || ''; }), 3) + hs.filter(isSpec).length * 10; };
+    var ovFee = function (P) { var hs = []; P.forEach(function (x) { var h = String(hx0(x[0])).toLowerCase(); if (hs.indexOf(h) < 0) hs.push(h); }); if (!abOn() && c.dragon && c.dragon.metal) { var mh = String(c.dragon.metal).toLowerCase(); if (hs.indexOf(mh) < 0) hs.unshift(mh); } return extraColorFee(hs.map(function (h) { return NN[h] || ''; }), incN()) + hs.filter(isSpec).length * 10; };
     var presets = OV.pattern === 'cross' ? '' : '<div class="rb-tbs-sub">Pick a preset</div><div class="rb-tbs-looks"><button type="button" data-ovp="s"' + (S.ovSel === 's' ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: [['807 White', 2]] }, hx0) + '<span>Start from scratch</span></button>' + (OV.pattern === 'chevron' ? OVER_CHEVRON : OVER_PRESETS).map(function (P, i) { var f = ovFee(P); return '<button type="button" data-ovp="' + i + '"' + (S.ovSel === i ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: P }, hx0) + '<span>Preset ' + (i + 1) + (f ? ' <b class="rb-tbs-fee">+$' + f + '</b>' : '') + '</span></button>'; }).join('') + '</div>';
     head += presets;
     if (OV.pattern === 'cross') { var po = []; try { po = [].map.call(dw().document.getElementById('pat').options, function (o) { return [o.value, o.textContent]; }); } catch (e) {}
       var q = wrapLen(), lf = lenFee(), T = c.trims || {};
       return head + (po.length ? '<div class="rb-tbs-sub">Cross wrap design</div><select class="rb-cx-pat" data-cxsel="1">' + po.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === c.xpat ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '') +
         '<div class="rb-tbbc" style="margin-top:12px"><span>Wrap length</span><button type="button" data-l="-1"' + (q <= MIN_LEN ? ' disabled' : '') + ' aria-label="Shorter">\u2212</button><b>' + q + ' in</b><button type="button" data-l="1"' + (q >= MAX_LEN() ? ' disabled' : '') + ' aria-label="Longer">+</button><em>' + (lf ? '+$' + lf : '') + '</em></div><small class="rb-tbbcn">' + BASE_LEN() + ' in included · +$' + LEN_RATE() + ' per extra inch</small>' +
-        '<div class="rb-tbs-sub">Thread lines <small>center line first · 3 colors included, +$10 each extra (Black or White +$5)</small></div><div class="rb-tbs-rows" data-k="m">' + (L.length ? L.map(row).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') + '</div>' +
+        '<div class="rb-tbs-sub">Thread lines <small>center line first · ' + incN() + ' colors included, +$10 each extra (Black or White +$5)</small></div><div class="rb-tbs-rows" data-k="m">' + (L.length ? L.map(row).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') + '</div>' +
         '<div class="rb-tbs-add"><button type="button" data-a="line">+ Thread line</button></div>' +
         '</div>'; }   // no trims here: the Trim Bands step does those
     return head +
       '<div class="rb-tbs-sub">Thread angle</div>' + seg('dovg', [['45', 'Square 45°'], ['30', '30°'], ['60', '60°']], oa) +
       (chev ? '<div class="rb-tbs-sub">Points toward</div>' + seg('cto', [['tip', 'The tip'], ['butt', 'The butt']], c.chevTo || 'butt') : '') +
-      '<div class="rb-tbs-sub">Thread lines <small>center line first</small></div><div class="rb-tbs-rows" data-k="m">' + (L.length ? L.map(row).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') + '</div>' +
+      '<div class="rb-tbs-sub">Thread lines <small>center line first · ' + incN() + ' colors included, +$10 each extra (Black or White +$5)</small></div><div class="rb-tbs-rows" data-k="m">' + (L.length ? L.map(row).join('') : '<p class="rb-tbs-empty">No thread lines yet. Add one below.</p>') + '</div>' +
       '<div class="rb-tbs-add"><button type="button" data-a="line">+ Thread line</button></div></div>'; }
   function abRender(c, w) {   // the abalone wrap over, set up like the dragon scales' wrap over
     var N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, OV = { on: true, pattern: c.pattern === 'chevron' ? 'chevron' : 'diamond', axes: +c.axes === 4 ? 4 : 2, angle: c.angle || 45 };
     var ow = wrapById('abalone-over'), od = ow ? (ow.adder || 0) - ((wrapById('abalone') || {}).adder || 0) : 0, costs = [['Wrap over the shell', od]];
     if (OV.axes === 4) costs.push(['4 axis wrap over', 50]);
     var XD = (S.customDesign && S.customDesign.colors) || [], XU = XD.map(function (x) { return String(x.hex || '').toLowerCase(); }), o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; });
-    costs = costs.concat(colorCostItems(XU, o, 3, nm));
+    costs = costs.concat(colorCostItems(XU, o, incN(), nm));
     dsBox.innerHTML = '<div class="rb-ds-exs"><label class="rb-ds-ex rb-dg-over"><input type="checkbox" data-abover="1" checked> <b>Add a wrap over</b>' + (od > 0 ? ' <em>+$' + od + '</em>' : '') + '</label></div>' + dgOver(c, OV, nm) +
       '<div class="rb-tbs-h">Extra costs</div>' + costBoard(costs); }
   function dgRender(c, w) { var CX = !c, xc = null; if (CX) { try { xc = w.wlCapture(); } catch (e) {} if (!xc || !xc.stripes) { clearTimeout(dsTimer); dsTimer = setTimeout(dsRender, 400); return; } if (xc.trims && xc.trims.on !== false) { setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.on = false; }); }, 0); }   /* cross wrap over: no trims of its own */
@@ -785,14 +786,15 @@
     var H = [D.metal, D.line, c.trims && c.trims.c].map(function (h) { return String(h || '').toLowerCase(); }), U = []; H.forEach(function (h) { if (h && U.indexOf(h) < 0) U.push(h); });
     var tileFee = function (p) { var hs = [hx(p[0]), hx(p[1]), hx(p[2])].map(function (h) { return String(h).toLowerCase(); }).filter(function (h, i, a) { return a.indexOf(h) === i; }); return (DRAG_AX[ax] || 0) + extraColorFee(hs.map(function (h) { return N[h] || ''; }), 3) + hs.filter(isSpec).length * 10; };
     var slot = function (k, h, lab) { return '<div class="rb-dg-slot"><span class="rb-tbs-lab">' + lab + '</span>' + dot(k, h, lab) + '<span class="rb-tbs-n">' + nm(h) + '</span></div>' + (dsPal === k ? tbsPalette(k === 'dm') : ''); };
-    var costs = [].concat(DRAG_AX[ax] ? [[ax + ' axis scales', DRAG_AX[ax]]] : [], lf ? [['Wrap length ' + q + ' in', lf]] : [], (function () { var XD = (S.customDesign && S.customDesign.colors && S.customDesign.colors.length) ? S.customDesign.colors : U.map(function (h) { return { hex: h, name: N[h] || '' }; }), XU = XD.map(function (x) { return String(x.hex || '').toLowerCase(); }), o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; }); return colorCostItems(XU, o, 3, nm); })());   // the same colors the price counts
+    var costs = [].concat(DRAG_AX[ax] ? [[ax + ' axis scales', DRAG_AX[ax]]] : [], lf ? [['Wrap length ' + q + ' in', lf]] : [], (function () { var XD = (S.customDesign && S.customDesign.colors && S.customDesign.colors.length) ? S.customDesign.colors : U.map(function (h) { return { hex: h, name: N[h] || '' }; }), XU = XD.map(function (x) { return String(x.hex || '').toLowerCase(); }), o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; }); return colorCostItems(XU, o, incN(), nm); })());   // the same colors the price counts
     var ow = wrapById('2axis-dragon'), od = ow ? (ow.adder || 0) - ((wrapById('dragon') || {}).adder || 0) : 0;
     var G = []; try { G = w.WL_THREADS.groups([]).filter(function (g) { return /^Metallic ·|^Ultra-UV/.test(g[0]); }); } catch (e) {}
     var cm = String(D.metal || '').toLowerCase(), OV = D.over && D.over.on && S.wrapId === '2axis-dragon' ? D.over : { on: false };
+    if (!CX && S.wrapId === 'dragon') { costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]) || /specialty/i.test(x[0]) && String(x[0]).indexOf(nm(D.metal)) === 0; }); if (c.trims && String(c.trims.c || '').toLowerCase() !== cm && cm) setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.c = D.metal; }); }, 0); }   // scales only: no color charges (an Ultra-UV metallic still shows), trims match the scales
     if (OV.on) costs.unshift(['Wrap over the scales', od]);
     if (+OV.axes === 4 && OV.on) costs.splice(1, 0, ['4 axis wrap over', 50]);
     if (CX) { costs.splice(1, 0, ['Cross wrap over the scales', 125]); var XD = (S.customDesign && S.customDesign.colors) || [], XU = XD.map(function (x) { return String(x.hex || hx(x.name) || '').toLowerCase(); });   /* the same colors the price counts */
-      costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]); }).concat(colorCostItems(XU, (function () { var o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; }); return o; })(), 3, nm)); }
+      costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]); }).concat(colorCostItems(XU, (function () { var o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; }); return o; })(), incN(), nm)); }
     var metBox = '<div class="rb-tbs-uc rb-dg-met"><div class="rb-tbs-h">Scales metallic <small>' + nm(D.metal) + '</small></div>' + G.map(function (g) { return '<div class="rb-dgg"><small>' + String(g[0]).replace(/\s*·.*$/, '') + (/ultra-uv/i.test(g[0]) ? ' · +$10' : ' · included') + '</small><p>' + g[1].map(function (x) { return '<button type="button" data-dgm="' + x[1] + '" title="' + String(x[0]).replace(/^\d+[A-Z]?\s+/, '') + '" aria-pressed="' + (String(x[1]).toLowerCase() === cm) + '" style="background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),transparent 42%),' + x[1] + '"></button>'; }).join('') + '</p></div>'; }).join('') + '</div>';
     if (CX) { dsBox.innerHTML = metBox + '<div class="rb-ds-exs"><label class="rb-ds-ex rb-dg-over"><input type="checkbox" data-dgover="1" checked> <b>Add a wrap over</b>' + (od > 0 ? ' <em>+$' + od + '</em>' : '') + '</label></div>' + dgOver(c, OV, nm) + '<div class="rb-tbs-h">Extra costs</div>' + costBoard(costs.filter(function (x) { return !/axis scales/.test(x[0]); })); return; }
     dsBox.innerHTML = '<div class="rb-tbs-h">Axis</div><div class="rb-tbs-seg rb-ds-axis" style="margin-top:0">' + [8, 16, 32].map(function (a) { return '<button type="button" data-dga="' + a + '" aria-pressed="' + (a === ax) + '">' + a + ' Axis' + (DRAG_AX[a] ? ' <small>+$' + DRAG_AX[a] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
@@ -1186,9 +1188,9 @@
       { trim: '862 Black',
         stripes: [['9100 Metallic Yellow Gold', 1], ['862 Black', 4], ['9100 Metallic Yellow Gold', 3], ['836 Forged Steel', 6], ['862 Black', 6],
           ['9100 Metallic Yellow Gold', 6], ['819 Ghost Grey', 2], ['862 Black', 2], ['9100 Metallic Yellow Gold', 2]] } ] }, 'Chevron — 2 Axis': { k: 'taper', p: 'chevron', a: 2, recs: [   // example 1 points to the tip, example 2 to the butt
-      { trim: '484 Deep Sea', chevTo: 'tip', stripes: [['9860 Metallic Silver', 5], ['484 Deep Sea', 2], ['9860 Metallic Silver', 4], ['484 Deep Sea', 3], ['9860 Metallic Silver', 3], ['479 Gulfstream', 4],
+      { trim: '484 Deep Sea', chevTo: 'tip', stripes: [['9860 Metallic Silver', 5], ['484 Deep Sea', 2], ['9860 Metallic Silver', 4], ['484 Deep Sea', 3], ['9860 Metallic Silver', 3], ['484 Deep Sea', 4],
           ['9860 Metallic Silver', 2], ['484 Deep Sea', 5]] },
-      { trim: '484 Deep Sea', chevTo: 'butt', stripes: [['807 White', 5], ['862 Black', 2], ['807 White', 4], ['862 Black', 3], ['807 White', 3], ['862 Black', 4],
+      { trim: '862 Black', chevTo: 'butt', stripes: [['807 White', 5], ['862 Black', 2], ['807 White', 4], ['862 Black', 3], ['807 White', 3], ['862 Black', 4],
           ['807 White', 2], ['862 Black', 5], ['9860 Metallic Silver', 2]] } ] },
     'Dragon Scale': { k: 'taper', p: 'dragon', a: 8, recs: [   // photo 1: metallic green scales, photo 3: metallic silver at 30°, photo 2: metallic blue; the trim bands start in the scales' metallic
       { trim: '9520 Metallic Green', stripes: [['862 Black', 1]], dragon: { metal: '9520 Metallic Green', line: '862 Black' } },
@@ -1196,7 +1198,7 @@
       { trim: '9460 Metallic Deep Blue', stripes: [['862 Black', 1]], dragon: { metal: '9460 Metallic Deep Blue', line: '862 Black' } } ] }, 'Chevron — 4 Axis': { k: 'taper', p: 'chevron', a: 4, recs: [
       { trim: '484 Deep Sea', chevTo: 'butt', stripes: [['807 White', 2], ['9860 Metallic Silver', 4], ['807 White', 3], ['9860 Metallic Silver', 3], ['807 White', 4], ['9860 Metallic Silver', 2], ['484 Deep Sea', 2], ['807 White', 4],
           ['484 Deep Sea', 3], ['807 White', 3], ['484 Deep Sea', 4], ['807 White', 2], ['9120 Metallic Goldenrod', 2], ['484 Deep Sea', 3], ['9120 Metallic Goldenrod', 3], ['484 Deep Sea', 2], ['9120 Metallic Goldenrod', 4]] },   // example 1; example 2:
-      { trim: '484 Deep Sea', stripes: [['807 White', 5], ['862 Black', 2], ['807 White', 4], ['862 Black', 3], ['807 White', 3], ['862 Black', 4], ['807 White', 2], ['862 Black', 5],
+      { trim: '862 Black', stripes: [['807 White', 5], ['862 Black', 2], ['807 White', 4], ['862 Black', 3], ['807 White', 3], ['862 Black', 4], ['807 White', 2], ['862 Black', 5],
           ['9860 Metallic Silver', 2], ['862 Black', 4], ['9860 Metallic Silver', 3], ['862 Black', 3], ['9860 Metallic Silver', 4], ['862 Black', 2], ['9860 Metallic Silver', 5]] },   // example 3 has a chevron pattern between, against the main pattern, pointing to the butt
       { trim: '862 Black', chevTo: 'butt', stripes: [['807 White', 3], ['850 Storm Cloud', 1], ['807 White', 2], ['850 Storm Cloud', 2], ['807 White', 1], ['850 Storm Cloud', 3], ['862 Black', 1], ['850 Storm Cloud', 2],
           ['862 Black', 2], ['850 Storm Cloud', 1], ['862 Black', 3], ['325 Fire Red', 8], ['862 Black', 3]],
@@ -1802,7 +1804,7 @@
       '<button type="button" class="rb-rs add">+ Add supporting color' + (sup.length >= inc ? ' <small>+$' + fee + '</small>' : '') + '</button>';
     rndBar.innerHTML = bcDragon()
       ? '<div class="rb-rgrp"><div class="rb-rgh">1 · Dragon Scales <small>metallic · included · Ultra-UV +$10</small></div><div class="rb-rgs">' + slot('scale', bcScaleIdx(), 'Scale color') + '</div></div>' +
-        '<div class="rb-rgrp"><div class="rb-rgh">2 · Wrap Over <small>3 colors included · +$' + fee + ' each extra</small></div><div class="rb-rgs">' + wrapSlots + '</div></div>' +
+        '<div class="rb-rgrp"><div class="rb-rgh">2 · Wrap Over <small>' + incN() + ' colors included · +$' + fee + ' each extra</small></div><div class="rb-rgs">' + wrapSlots + '</div></div>' +
         '<span class="rb-rs-tip">Tap a slot, then tap a color below</span>'
       : wrapSlots + '<span class="rb-rs-tip">Tap a slot, then tap a color below</span>';   /* 2 Axis Wrap Over: the scales' metallic in its own box above the wrap-over colors */
     [].forEach.call(rndBar.querySelectorAll('.rb-rs'), function (b) { b.onclick = function (e) {
@@ -1958,8 +1960,8 @@
   // Colors past the 3 included: +$10 each, but plain Black or White only +$5 (the 3 included cover the dearest ones first)
   var isBW = function (n) { return /^(\d+[a-z]?\s+)?(black|white)$/i.test(String(n || '').trim()); };
   function extraColorFee(names, inc) { var c = names.map(function (n) { return isBW(n) ? 5 : 10; }).sort(function (a, b) { return b - a; }); return c.slice(inc).reduce(function (a, x) { return a + x; }, 0); }
-  window.SFSW_colorExtraFee = function () { var d = designOn(); if (exView()) return 0;
-    if (d) return extraColorFee(d.colors.map(function (c) { return c.name; }), 3 + innerFree());
+  window.SFSW_colorExtraFee = function () { var d = designOn(); if (exView() || S.wrapId === 'dragon') return 0;   /* scales only: one metallic, no color charges */
+    if (d) return extraColorFee(d.colors.map(function (c) { return c.name; }), incN() + innerFree());
     var W = val('WRAP_COLORS') || [], L = [S.mainIdx]; (S.supportIdxs || []).forEach(function (i) { if (L.indexOf(i) < 0) L.push(i); });
     return extraColorFee(L.map(function (i) { return (W[i] || {}).name; }), 3); };
   window.SFSW_designColors = function () { if (exView()) return 1; var d = designOn(); return d && d.colors ? d.colors.length - innerFree() : null; };
@@ -2000,13 +2002,16 @@
       var c2 = w.wlCapture(); c2.pat = R.pat; crossRec(w, c2, R);
       var pi = +t.value.slice(7); w.__sfswXPi = pi; try { w.wlApply(snap(w, c2)); } catch (er) {} t.value = '__sfswP' + pi; if (w.__sfswSzPaint) w.__sfswSzPaint();
       clearTimeout(readT); readT = setTimeout(readDesign, 120); }, true); } catch (e) {} }
+  var lastDesWrap = null;
   async function toDesigner(id, restore, prevCols) {
     dzBusy = true; clearTimeout(busyT); busyT = setTimeout(function () { dzBusy = false; }, 6000);   // (safety: never hold the rod for long)
     if (!dz) return; var n = ++applyN; dzHold = Date.now();   // while the designer switches (pattern, then axis lines), a read in between doesn't re-pick the wrap
     var pr = presetOf(id);
     dzBox.style.display = pr ? '' : 'none';
     if (!pr) return;
-    renderModes(); var REC = S.wrapMode === 'example' ? recOf(pr, id) : null;
+    renderModes(); var fresh = !restore && id !== lastDesWrap; lastDesWrap = id;
+    if (fresh) { S.dsMine = false; S.tbsMine = false; S.ovSel = OVER_IDS[id] ? 0 : null; S.dsPhotoI = 0; S.tbsSel = null; S.dsInSel = null; dsPal = null; tbsPal = null; recPick[id] = recPick[id] || 0; if (dsBox) dsBox.__on = false; }   // a different wrap starts clean: nothing carries over from the last one
+    var REC = S.wrapMode === 'example' || fresh ? recOf(pr, id) : null;
     var prev = prevCols || designCols(), first = !prev, switched = false;
     switched = !!(lastKind && lastKind !== (restore ? restore.sfsw : pr.k));
     var w = await loadKind(restore ? restore.sfsw : pr.k); if (!w || n !== applyN) return; tbFeeHook(w); crossSizeHook(w); crossPresetHook(w); if (w.__sfswSzPaint) setTimeout(w.__sfswSzPaint, 200);
