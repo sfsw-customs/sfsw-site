@@ -638,7 +638,7 @@ function sfswSharpen(k, w) { const n = sfswSharpN[k] = (sfswSharpN[k] || 0) + 1;
     const r = w.WL_unrolled(sfswLow ? 2800 : 4096, Hs); if (!r || n !== sfswSharpN[k]) return; if (window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r);
     if (window.__sfswAb && window.__sfswAb[k]) await window.__sfswAb[k](r); if (n !== sfswSharpN[k] || unrolled[k] !== old) return;
     r.canvas.__sfswShiny = old.canvas.__sfswShiny;
-    rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { mp.image = r.canvas; mp.needsUpdate = true; sfswMetSet(mt, r.canvas); } });
+    rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { if (old.canvas.width !== r.canvas.width || old.canvas.height !== r.canvas.height) { const nt = mp.clone(); nt.image = r.canvas; nt.needsUpdate = true; mp.dispose(); mt.map = nt; mt.needsUpdate = true; } else { mp.image = r.canvas; mp.needsUpdate = true; } sfswMetSet(mt, r.canvas); }   /* a sharper picture of a different size needs a fresh texture (the old one can't be resized in place) */ });
     unrolled[k] = r; window.__sfswDirty = 12; }, 350); }
 async function readWrap(k) {
   const w = await whenReady(fk(k), w => w.WL_unrolled && w.__wlRod); const r = w.WL_unrolled(1280, 320); if (r && window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r); sfswSharpen(k, w);   // SFSW: a quick picture first, the sharp one follows if (!r) return null;
@@ -2223,7 +2223,7 @@ const sfswBoot = (async () => {
       // SFSW: only the wrap changed and it's the same size: put the new picture on the rod as it is (no rebuild — much faster)
       const nw = unrolled.main;
       if (onlyMain && old && nw && old !== nw && Math.abs(old.lengthMM - nw.lengthMM) < 0.05 && (old.trimMM || 0) === (nw.trimMM || 0) && old.from === nw.from && !!old.canvas.__sfswShiny === !!nw.canvas.__sfswShiny) {
-        let hit = 0; rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { mp.image = nw.canvas; mp.needsUpdate = true; if (window.__sfswMetSet) window.__sfswMetSet(mt, nw.canvas); hit++; } });
+        let hit = 0; rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { if (old.canvas.width !== nw.canvas.width || old.canvas.height !== nw.canvas.height) { const nt = mp.clone(); nt.image = nw.canvas; nt.needsUpdate = true; mp.dispose(); mt.map = nt; mt.needsUpdate = true; } else { mp.image = nw.canvas; mp.needsUpdate = true; } if (window.__sfswMetSet) window.__sfswMetSet(mt, nw.canvas); hit++; } });
         if (hit) { window.__sfswHoldMain = false; window.__sfswDirty = 12; return; } }
     }
     if (p.main) window.__sfswHoldMain = false;   // the customer's wrap is in: show it
