@@ -710,10 +710,10 @@
     ['9130 Metallic Gold', '862 Black', '9130 Metallic Gold'], ['9300 Metallic Red', '862 Black', '9300 Metallic Red'], ['9470 Metallic Bluefin', '862 Black', '9470 Metallic Bluefin'], ['9600 Metallic Purple', '862 Black', '9600 Metallic Purple'],
     ['9710 Metallic Copper', '862 Black', '9710 Metallic Copper'], ['9870 Metallic Gunmetal', '807 White', '862 Black'], ['9880 Metallic Pearl', '9460 Metallic Deep Blue', '9460 Metallic Deep Blue']];   // [scales, scale lines, trims, angle]
   function dgTile(m, l, t) { return '<i class="rb-dg-tile" style="--m:' + m + ';--l:' + l + ';--t:' + t + '"></i>'; }
-  var OVER_PRESETS = [[['807 White', 1], ['807 White', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3]],   // Example 1 of the wrap over
+  var OVER_PRESETS = [[['9120 Metallic Goldenrod', 6], ['862 Black', 2], ['479 Gulfstream', 5], ['862 Black', 2], ['850 Storm Cloud', 5], ['807 White', 3], ['325 Fire Red', 5], ['807 White', 3], ['862 Black', 2], ['9120 Metallic Goldenrod', 5], ['862 Black', 2]],   // Example 1 of the wrap over
     [['862 Black', 2], ['9860 Metallic Silver', 2], ['862 Black', 4]], [['807 White', 2], ['325 Fire Red', 3], ['862 Black', 2], ['325 Fire Red', 3]],
     [['9130 Metallic Gold', 2], ['862 Black', 3], ['9130 Metallic Gold', 1], ['862 Black', 3]], [['9460 Metallic Deep Blue', 3], ['807 White', 2], ['9470 Metallic Bluefin', 3]]];
-  OVER_PRESETS = OVER_PRESETS.map(function (P, i) { if (!i) return P; var t = P.reduce(function (a, x) { return a + x[1]; }, 0), k = 22 / t; return P.map(function (x) { return [x[0], Math.max(1, Math.round(x[1] * k))]; }); });   // all about Example 1's size
+  OVER_PRESETS = OVER_PRESETS.map(function (P, i) { if (!i) return P; var t = P.reduce(function (a, x) { return a + x[1]; }, 0), k = 40 / t; return P.map(function (x) { return [x[0], Math.max(1, Math.round(x[1] * k))]; }); });   // all about Example 1's size
   window.SFSW_OVER_EX1 = OVER_PRESETS[0];
   function abOn() { return S.wrapId === 'abalone-over'; }   // the abalone wrap over: a plain diamond / chevron over the shell
   function dgOver(c, OV, nm) {   // the wrap over the scales: diamond or chevron, its axis, angle and thread lines, laid out like the diamond / chevron designer
@@ -850,7 +850,7 @@
         if (d.dga || d.dgm || d.ang || d.l) S.dgTouched = true;
         if (d.dga) { setDragonAx(+d.dga); return setTimeout(dsRender, 350); }
         if (d.ovp === 's') { S.ovSel = 's'; return dsPut(function (c) { c.stripes = [{ c: (c.stripes && c.stripes[0] && c.stripes[0].c) || hx('807 White'), t: 2 }]; }); }   // one thread line to build from
-        if (d.ovp != null) { var P1 = OVER_PRESETS[+d.ovp]; S.ovSel = +d.ovp; return dsPut(function (c) { c.stripes = P1.map(function (x) { return { c: hx(x[0]), t: x[1] }; }); }); }
+        if (d.ovp != null) { var P1 = OVER_PRESETS[+d.ovp], ex1 = +d.ovp === 0; S.ovSel = +d.ovp; return dsPut(function (c) { c.stripes = P1.map(function (x) { return { c: hx(x[0]), t: x[1] }; }); if (ex1) { if (abOn()) { c.angle = 60; c.pattern = 'diamond'; } else if (c.dragon && c.dragon.over) { c.dragon.over.angle = 60; c.dragon.over.pattern = 'diamond'; S.overKind = 'diamond'; } } }); }   // Preset 1 is Example 1, with its 60° wrap
         if (abOn() && (d.dovp || d.dova || d.dovg)) return dsPut(function (c) { if (d.dovp) c.pattern = d.dovp; if (d.dova) c.axes = +d.dova; if (d.dovg) c.angle = +d.dovg; });   // the abalone wrap over: the design itself
         if ((d.dovp && (d.dovp === 'cross' || crossOv())) || (d.dova && crossOv())) { keepPlace(dsBox); ovPick(d.dovp ? 'kind' : 'ax', d.dovp || d.dova); return setTimeout(dsRender, 600); }   // cross wraps switch to their own designer
         if (d.dovp || d.dova) { if (d.dovp) S.overKind = d.dovp; if (d.dova) S.overAx = +d.dova; return dsPut(function (c) { c.dragon.over = Object.assign({ on: true }, c.dragon.over); if (d.dovp) c.dragon.over.pattern = d.dovp; if (d.dova) c.dragon.over.axes = +d.dova; }); }
@@ -1407,7 +1407,7 @@
     AX.forEach(function (n) { EX[n[0]] = ((PRESET[n[0]] || {}).recs || []).filter(function (r) { return r && r.stripes; }).map(function (r) { return { trim: r.trim, stripes: r.stripes, inner: r.inner, exact: true, ax: n[1], ex: true }; }); });
     AX.forEach(function (n) { var L = EX[n[0]].slice();
       AX.forEach(function (o) { if (o[0] !== n[0]) EX[o[0]].forEach(function (p) { L.push({ trim: p.trim, stripes: p.stripes, inner: p.inner, exact: true }); }); });   // another axis's look, same thread counts
-      if (n[1] <= 4) L.unshift({ pin: true, trim: '807 White', stripes: [['807 White', 1], ['807 White', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3], ['9460 Metallic Deep Blue', 3], ['807 White', 3], ['9870 Metallic Gunmetal', 3]], exact: true });   // the dragon wrap over's Example 1, on the 2 and 4 axis too
+      if (n[1] <= 4) L.unshift({ pin: true, trim: '479 Gulfstream', stripes: [['9120 Metallic Goldenrod', 6], ['862 Black', 2], ['479 Gulfstream', 5], ['862 Black', 2], ['850 Storm Cloud', 5], ['807 White', 3], ['325 Fire Red', 5], ['807 White', 3], ['862 Black', 2], ['9120 Metallic Goldenrod', 5], ['862 Black', 2]], exact: true });   // the dragon wrap over's Example 1, on the 2 and 4 axis too
       L = L.concat([BASE_PRESETS[0], BASE_PRESETS[1], BASE_PRESETS[2], p4, BASE_PRESETS[4]]);
       var DROP = { 8: ['862 Black|862 Black:3,9860 Metallic Silver:1,862 Black:1', '862 Black|9100 Metallic Yellow Gold:1,862 Black:4,9100 Metallic Yellow Gold:3', '513 Guacamole|9520 Metallic Green:1,862 Black:4,9520 Metallic Green:3',
         '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:4', '479 Gulfstream|9860 Metallic Silver:1,862 Black:3,9860 Metallic Silver:3', '479 Gulfstream|9860 Metallic Silver:1,862 Black:4,9860 Metallic Silver:4'] }[n[1]];   // Brett took these off the 8 axis
