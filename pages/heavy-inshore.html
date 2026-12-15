@@ -976,7 +976,8 @@ const S = {
   tipUpgrade: null,           // null | 'sic' | 'torzite' — eligibility depends on selected guide
   mainIdx:  0,                // Main thread color (WRAP_COLORS)
   supportIdxs: [],            // Supporting colors (indices into WRAP_COLORS). First 2 included, each additional +$10.
-  wrapId:  'trim-band',   // the rod opens on the Trim Band
+  wrapId:  'trim-band',   // (the list's first wrap; nothing is picked until noWrap is cleared)
+  noWrap: true,               // the rod starts with no wrap: the customer picks one on the Wrap step
   customDesign: null,         // customer's own wrap from the Wrap Designer (priced as the matching ROD_WRAPS option)
   wrapUserSelected: false,
   wrapPhotoIdx: 0,            // 0-based index of current rod-wrap photo
@@ -1477,7 +1478,7 @@ function renderWraps() {
   const el = document.getElementById('rod-wrap-options');
   if (el) {
     el.innerHTML = ROD_WRAPS.map(w => {
-      let html = `<div class="option-item ${w.id===S.wrapId && !S.customDesign?'selected':''}" onclick="pickWrap('${w.id}')">
+      let html = `<div class="option-item ${w.id===S.wrapId && !S.customDesign && !S.noWrap?'selected':''}" onclick="pickWrap('${w.id}')">
         <div class="option-item-body">
           <span class="option-item-name">${w.name}</span>
           ${w.desc ? `<span class="option-item-desc">${w.desc}</span>` : ''}
