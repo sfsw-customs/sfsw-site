@@ -708,11 +708,16 @@
     var chv = c.inner && c.inner.pattern === 'chevron', main = (c.stripes || []).reduce(function (x, s) { return x + (+s.t || 1); }, 0), need = Math.max(chv ? 20 : 6, Math.ceil(main * 0.25));   // chevrons between: 20 threads at least
     var looks = chv ? [[[a, 1], [b, 3], [a, 2], [t, 3]], [[b, 4], [a, 1], [t, 2], [a, 1], [b, 2], [d, 4]], [[d, 3], [b, 1], [a, 2], [b, 1], [t, 2], [a, 1], [b, 2]],
         [[b, 2], [t, 2], [a, 2], [a, 2], [t, 2], [b, 2], [t, 2], [a, 2], [a, 2], [t, 2], [b, 2]],   // your colors 3,1,2,2,1,3,1,2,2,1,3
-        [[t, 4], [a, 2], [b, 2], [a, 2], [t, 4], [b, 6]]]
-      : [[[a, 1], [b, 3], [a, 2], [t, 3]], [[b, 2], [a, 1], [b, 1], [a, 3], [d, 2]], [[t, 1], [a, 2], [b, 1], [a, 1], [b, 2], [e, 3]], [[d, 3], [b, 1], [a, 2], [b, 1], [t, 2], [a, 1], [b, 2]]];
+        [[t, 4], [a, 2], [b, 2], [a, 2], [t, 4], [b, 6]], [[a, 2], [b, 2], [a, 2], [b, 2]], [[t, 3], [a, 1], [b, 1], [a, 1], [t, 3]]]
+      : [[[a, 1], [b, 3], [a, 2], [t, 3]], [[b, 2], [a, 1], [b, 1], [a, 3], [d, 2]], [[t, 1], [a, 2], [b, 1], [a, 1], [b, 2], [e, 3]], [[d, 3], [b, 1], [a, 2], [b, 1], [t, 2], [a, 1], [b, 2]],
+        [[a, 1], [b, 2], [a, 1]], [[t, 2], [a, 2], [b, 2], [a, 2], [t, 2]], [[b, 1], [a, 1], [b, 1], [a, 1], [b, 1], [a, 1]], [[d, 2], [t, 1], [a, 3], [t, 1], [d, 2]]];   // 10 looks at least
     var small = [[[a, 2]], [[t, 1], [a, 2], [t, 1]]];   // cheaper looks first, kept at their own size: 2 threads (+$20) and 4 threads (+$40)
-    return small.map(function (L) { return L.map(function (y) { return { c: y[0], t: y[1] }; }); }).concat(looks.map(function (L) { var sum = L.reduce(function (x, y) { return x + y[1]; }, 0), k = Math.max(1, need / sum);
-      return L.map(function (y) { return { c: y[0], t: Math.max(1, Math.round(y[1] * k)) }; }); })); }
+    var out = small.map(function (L) { return L.map(function (y) { return { c: y[0], t: y[1] }; }); }).concat(looks.map(function (L) { var sum = L.reduce(function (x, y) { return x + y[1]; }, 0), k = Math.max(1, need / sum);
+      return L.map(function (y) { return { c: y[0], t: Math.max(1, Math.round(y[1] * k)) }; }); }));
+    if (chv) { var hq = function (n) { try { return threadHex(dw())(n); } catch (x) { return n; } }, C13 = [['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 2], ['807 White', 4], ['325 Fire Red', 4]].map(function (y) { return { c: hq(y[0]), t: y[1] }; });
+      C13.meta = { place: 'against', chevTo: 'tip' }; out.push(C13); }   // chevron Preset 13's pattern between (red and white, up against the next chevron)
+    var nT = function (L) { return Math.min(75, 5 * Math.max(2, L.reduce(function (x, y) { return x + (+y.t || 1); }, 0))); };
+    return out.map(function (L, i) { return [L, i]; }).sort(function (A, B) { return nT(A[0]) - nT(B[0]) || A[1] - B[1]; }).map(function (A) { return A[0]; }); }   // in price order
   // Dragon Scale (scales only), set up like the diamond / chevron designer: axis, presets, length, angle, colors, extra costs
   var DG_PRESETS = [['9520 Metallic Green', '862 Black', '9520 Metallic Green'], ['9860 Metallic Silver', '862 Black', '9860 Metallic Silver', '30'], ['9460 Metallic Deep Blue', '862 Black', '9460 Metallic Deep Blue'],
     ['9130 Metallic Gold', '862 Black', '9130 Metallic Gold'], ['9300 Metallic Red', '862 Black', '9300 Metallic Red'], ['9470 Metallic Bluefin', '862 Black', '9470 Metallic Bluefin'], ['9600 Metallic Purple', '862 Black', '9600 Metallic Purple'],
@@ -987,8 +992,8 @@
         if (d.cto) return dsPut(function (c) { c.chevTo = d.cto; });   // which way the main chevrons point
         if (d.ipl) return dsPut(function (c) { c.inner.place = d.ipl; });
         if (d.it) return dsPut(function (c) { c.inner.top = d.it !== 'under'; });   // over (default): laid after the main, its threads show where they meet; under: laid first, the main wrap covers it
-        if (d.ipre === 'own') { S.dsInSel = 'own'; return dsPut(function (c) { var m = (c.stripes || []).reduce(function (x, s) { return x + (+s.t || 1); }, 0); c.inner.auto = false; c.inner.stripes = [{ c: (c.stripes[0] || {}).c || '#e7e5e3', t: Math.max(c.inner.pattern === 'chevron' ? 20 : 6, Math.ceil(m * 0.25)) }]; }, true); }   // one thread line to build from
-        if (d.ipre != null) { S.dsInSel = +d.ipre; } if (d.ipre != null) return dsPut(function (c) { c.inner.stripes = dsInnerPresets(c)[+d.ipre].map(function (x) { return { c: x.c, t: x.t }; }); }, true);
+        if (d.ipre === 'own') { S.dsInSel = 'own'; return dsPut(function (c) { var m = (c.stripes || []).reduce(function (x, s) { return x + (+s.t || 1); }, 0); c.inner.auto = false; c.inner.stripes = [{ c: hx ? hx('9470 Metallic Bluefin') : '#1f4e9a', t: 2 }]; }, true); }   // Build your own: 2 Metallic Bluefin threads
+        if (d.ipre != null) { S.dsInSel = +d.ipre; } if (d.ipre != null) return dsPut(function (c) { var IP = dsInnerPresets(c)[+d.ipre]; c.inner.stripes = IP.map(function (x) { return { c: x.c, t: x.t }; }); if (IP.meta) { c.inner.place = IP.meta.place; c.inner.chevTo = IP.meta.chevTo; } }, true);
         if (d.ang) return dsPut(function (c) { c.angle = +d.ang; });
         if (d.p === 'scratch') { S.dsPhotoI = -1; presetScratch(); return setTimeout(dsRender, 300); }
         if (d.p != null) { S.dsPhotoI = +d.p; var pr = presetsFor()[+d.p]; if (pr) presetApply(pr).then(function () { setTimeout(dsRender, 200); }); return; }
