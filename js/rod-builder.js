@@ -681,7 +681,7 @@
   function keepPlace(el) { if (!el) return; var y0 = el.getBoundingClientRect().top, t0 = Date.now();
     (function loop() { if (Date.now() - t0 > 4000) return; if (el.offsetParent) { var dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } requestAnimationFrame(loop); })(); }
   window.SFSW_keepPlace = keepPlace;
-  function incN() { return OVER_IDS[S.wrapId] ? 4 : 3; }   // a wrap over (dragon scales / abalone) gets 4 colors included
+  function incN() { return !OVER_IDS[S.wrapId] ? 3 : S.wrapId === 'abalone-over' && !crossOv() ? 3 : 4; }   // 4 colors included over dragon scales; over abalone 3 (4 with a cross wrap)
   function crossOv() { return !!OVER_IDS[S.wrapId] && S.overKind === 'cross' && S.wrapMode === 'build'; }   // a cross wrap over the scales: its own designer shows, with the dragon controls above it
   function cxOn() { var pr = presetOf(S.wrapId); return S.wrapMode === 'build' && wrapLoc() !== 'split' && !OVER_IDS[S.wrapId] && !!pr && pr.k === 'cross'; }   // the cross wraps' simple designer
   function dsOn() { if (crossOv()) return false; if (cxOn()) return true; var pr = presetOf(S.wrapId); return S.wrapMode === 'build' && wrapLoc() !== 'split' && (!OVER_IDS[S.wrapId] || S.wrapId === '2axis-dragon' || S.wrapId === 'abalone-over') && pr && pr.k === 'taper' && (/diamond|chevron/.test(pr.p) && !/dragon/i.test(S.wrapId) || S.wrapId === 'dragon' || S.wrapId === '2axis-dragon' || S.wrapId === 'abalone-over'); }   // and Dragon Scale (scales only)
