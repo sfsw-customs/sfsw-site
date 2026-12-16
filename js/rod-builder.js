@@ -903,7 +903,7 @@
       '<div class="rb-tbs-h">Extras</div>' +
       (chev ? (window.SFSW_closedIn && SFSW_closedIn() ? '<div class="rb-ds-ex"><span class="rb-ds-note">Your threads close the open space between the chevrons, so this wrap is +$' + CLOSED_FEE + '</span></div>' : '') : ext('fill', c.arms === 'cover', 'Color filler', '+$' + FILL_FEE, 'fc', c.fillC, window.SFSW_closedIn && SFSW_closedIn() ? 'your threads already close the open space, so this wrap is priced the same as Color filler' : chev ? 'fills the open blank between the chevrons with one color' : 'fills the open space inside the diamonds with one color')) +
       ext('under', S.under && S.under.on, 'Underwrap', '+$' + UNDER_FEE, 'uw', S.under && S.under.c, 'a thread color laid under the whole wrap') +
-      (ax16 ? '' : ext('inner', inOn, 'Pattern between', inOn ? '+$' + innerTierFee(c.inner) : 'from +$5', null, null, 'a second pattern in the open space · +$5 per thread up to 10, 11-25 threads +$50 (25 max) · 1 more color included (4 total)')) +   // no room for one on the 16 axis
+      (ax16 ? '' : ext('inner', inOn, 'Pattern between', inOn ? '+$' + innerTierFee(c.inner) : 'from +$5', null, null, 'a second pattern in the open space · +$5 per thread, $75 max (25 threads max) · 1 more color included (4 total)')) +   // no room for one on the 16 axis
       (inOn ? '<div class="rb-ds-inner"><div class="rb-tbs-h">Pattern between</div>' +
         '<div class="rb-ds-ang"><div><div class="rb-tbs-sub">Pattern</div><div class="rb-tbs-seg" style="margin-top:0">' + [['diamond', 'Diamond'], ['chevron', 'Chevron']].map(function (o) { return '<button type="button" data-ip="' + o[0] + '" aria-pressed="' + ((c.inner.pattern || 'diamond') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
         (c.inner.pattern === 'chevron' ? '<div><div class="rb-tbs-sub">Points toward</div><div class="rb-tbs-seg" style="margin-top:0">' + [['tip', 'The tip'], ['butt', 'The butt']].map(function (o) { return '<button type="button" data-ic="' + o[0] + '" aria-pressed="' + ((c.inner.chevTo || 'tip') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' : '') +
@@ -2326,8 +2326,8 @@
   var FILL_FEE = 25, CLOSED_FEE = 20;   // Color filler +$25 · a closed-in wrap (threads close the open space) +$20
   var INNER_FEE = 50;
   function innerOn() { var d = designOn(), c = d && d.setup; return !!(S.wrapMode === 'build' && c && ((c.inner && c.inner.on && (c.inner.stripes || []).length) || (d.sfsw === 'cross' && c.between && c.between.on))); }
-  // diamond / chevron pattern between, priced by its thread count: 1-2 threads +$20, 3-5 +$40, 6 or more +$50
-  function innerTierFee(inr) { var n = ((inr && inr.stripes) || []).reduce(function (x, s) { return x + (+(s.t != null ? s.t : s[1]) || 1); }, 0); return n <= 10 ? 5 * Math.max(1, n) : 50; }   // $5 a thread up to 10, then $50 flat (25 threads max)
+  // diamond / chevron pattern between, priced by its thread count: +$5 a thread, $75 at most
+  function innerTierFee(inr) { var n = ((inr && inr.stripes) || []).reduce(function (x, s) { return x + (+(s.t != null ? s.t : s[1]) || 1); }, 0); return Math.min(75, 5 * Math.max(1, n)); }   // $5 a thread up to 10, then $50 flat (25 threads max)
   var INNER_MAX = 25;
   function innerN(c) { return ((c.inner && c.inner.stripes) || []).reduce(function (x, s) { return x + (+s.t || 1); }, 0); }
   function innerFee() { if (!isCrossWrap()) { var d0 = designOn(); return innerTierFee(d0 && d0.setup && d0.setup.inner); } var d = designOn(), b = d && d.setup && d.setup.between; return b && b.kind === 'pattern' ? 100 : 50; }   // a cross wrap's pattern between: +$50 diamond or chevron, +$100 another cross wrap
