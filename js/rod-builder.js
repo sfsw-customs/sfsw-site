@@ -767,7 +767,7 @@
     var seg = function (key, opts, cur) { return '<div class="rb-tbs-seg" style="margin-top:0">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (String(cur) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
     var head = '<div class="rb-tbs-uc rb-dg-ovbox"><div class="rb-tbs-h">' + (abOn() ? 'Wrap over the shell' : 'Wrap over the scales') + '</div>' +
       '<div class="rb-tbs-sub">Pattern</div>' + seg('dovp', [['diamond', 'Diamond'], ['chevron', 'Chevron']].concat([['cross', 'Cross wrap <small>+$125</small>']]), OV.pattern || 'diamond') +
-      '<div class="rb-tbs-sub">Axis</div>' + seg('dova', [[2, '2 Axis'], [4, '4 Axis <small>+$25</small>']], +OV.axes || 2);
+      '<div class="rb-tbs-sub">Axis</div>' + seg('dova', [[2, '2 Axis'], [4, '4 Axis <small>+$' + ov4Fee() + '</small>']], +OV.axes || 2);
     var w0 = dw(), hx0 = w0 ? threadHex(w0) : function (x) { return x; }, NN = tbsNames();
     var ovFee = function (P) { var hs = []; P.forEach(function (x) { var h = String(hx0(x[0])).toLowerCase(); if (hs.indexOf(h) < 0) hs.push(h); }); return extraColorFee(hs.map(function (h) { return NN[h] || ''; }), incN()) + hs.filter(isSpec).length * 10; };
     var presets = OV.pattern === 'cross' ? '' : '<div class="rb-tbs-sub">Design your Wrap</div><div class="rb-tbs-looks"><button type="button" data-ovp="s"' + (S.ovSel === 's' ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: [['9470 Metallic Bluefin', 2]] }, hx0) + '<span>Build your own</span></button>' + (function (LP) { var F = LP.map(ovFee), ord = LP.map(function (P, i) { return i; }).sort(function (a, b) { return (LP === OVER_PRESETS ? (a === 1 ? -1 : 0) - (b === 1 ? -1 : 0) : 0) || F[a] - F[b] || a - b; });   /* cheapest first, the plain 2-color look pinned as Preset 1 */ return ord.map(function (i, k) { return [LP[i], i, k]; }); })(OV.pattern === 'chevron' ? OVER_CHEVRON : OVER_PRESETS).map(function (Q) { var P = Q[0], i = Q[1], f = ovFee(P); return '<button type="button" data-ovp="' + i + '"' + (S.ovSel === i ? ' class="on"' : '') + '>' + dsTile({ trim: '', stripes: P }, hx0) + '<span>Preset ' + (Q[2] + 1) + (f ? ' <b class="rb-tbs-fee">+$' + f + '</b>' : '') + '</span></button>'; }).join('') + '</div>';
@@ -788,7 +788,7 @@
       c = { pattern: 'cross', axes: (S.overAx = +c.axes === 4 ? 4 : 2), stripes: c.stripes, trims: c.trims, xpat: c.pat }; }
     var N = tbsNames(), nm = function (h) { return N[String(h || '').toLowerCase()] || 'Color'; }, OV = { on: true, pattern: CX ? 'cross' : c.pattern === 'chevron' ? 'chevron' : 'diamond', axes: +c.axes === 4 ? 4 : 2, angle: c.angle || 45 };
     var ow = wrapById('abalone-over'), od = ow ? (ow.adder || 0) - ((wrapById('abalone') || {}).adder || 0) : 0, costs = [['Wrap over the shell', od]];
-    if (OV.axes === 4) costs.push(['4 axis wrap over', 25]); if (CX) costs.push(['Cross wrap over the shell', 125]);
+    if (OV.axes === 4) costs.push(['4 axis wrap over', ov4Fee()]); if (CX) costs.push(['Cross wrap over the shell', 125]);
     var XD = (S.customDesign && S.customDesign.colors) || [], XU = XD.map(function (x) { return String(x.hex || '').toLowerCase(); }), o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; });
     costs = costs.concat(colorCostItems(XU, o, incN(), nm));
     var abw0 = wrapById('abalone') || {}, sh0 = S.abaloneColorIdx || 0, L0 = wrapLen();   // the shell's own settings first, like the dragon scales'
@@ -811,7 +811,7 @@
     if (!CX && S.wrapId === 'dragon') { costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]) || /specialty/i.test(x[0]) && String(x[0]).indexOf(nm(D.metal)) === 0; }); if (c.trims && String(c.trims.c || '').toLowerCase() !== cm && cm) setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.c = D.metal; }); }, 0); }   // scales only: no color charges (an Ultra-UV metallic still shows), trims match the scales
     if (OV.on) costs = costs.filter(function (x) { return !/axis scales/.test(x[0]); });   /* the scales' axis is part of the wrap over price */
     if (OV.on) costs.unshift(['Wrap over the scales', od]);
-    if (+OV.axes === 4 && OV.on) costs.splice(1, 0, ['4 axis wrap over', 25]);
+    if (+OV.axes === 4 && OV.on) costs.splice(1, 0, ['4 axis wrap over', ov4Fee()]);
     if (CX) { costs.splice(1, 0, ['Cross wrap over the scales', 125]); var XD = (S.customDesign && S.customDesign.colors) || [], XU = XD.map(function (x) { return String(x.hex || hx(x.name) || '').toLowerCase(); });   /* the same colors the price counts */
       costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]); }).concat(colorCostItems(XU, (function () { var o = {}; XD.forEach(function (x, i) { o[XU[i]] = x.name; }); return o; })(), incN(), nm)); }
     var top = '<div class="rb-tbs-h">Scales axis</div><div class="rb-tbs-seg rb-ds-axis" style="margin-top:0">' + [8, 16, 32].map(function (a) { return '<button type="button" data-dga="' + a + '" aria-pressed="' + (a === ax) + '">' + a + ' Axis' + (DRAG_AX[a] && !OV.on && !CX ? ' <small>+$' + DRAG_AX[a] + '</small>' : '') + '</button>'; }).join('') + '</div>' +
@@ -1709,7 +1709,8 @@
   async function dgPreset(i) { var id = S.wrapId; if (dgBusy || !OVER_IDS[id]) return; dgBusy = true; S.dgPre = i;   // a preset = that example (or, under a cross wrap, the cross wrap presets), in the customizer
     try { recPick[id] = i; S.wrapMode = 'example'; await toDesigner(id); } catch (e) {}
     S.wrapMode = 'build'; dgBusy = false; try { renderModes(); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 150); setTimeout(dragonSync, 300); }
-  function overAxFee() { if (!OVER_IDS[S.wrapId]) return 0; var d = designOn(), c = d && d.setup; if (!c) return 0; var o = c.pattern === 'dragon' && c.dragon && c.dragon.over, ax = o ? +o.axes : +c.axes; return (ax === 4 ? 25 : 0) + (OVER_IDS[S.wrapId] && S.overKind === 'cross' ? 125 : 0); }   /* a cross wrap over the scales: +$125 more ($175 in all, $225 with 4 axis) */   // over wraps: 4 axis +$50   // wrap over dragon scales: 4 axis +$50
+  function ov4Fee() { return S.overKind === 'cross' ? 50 : 25; }   // a 4 axis wrap over: +$25, a 4 axis cross wrap over +$50
+  function overAxFee() { if (!OVER_IDS[S.wrapId]) return 0; var d = designOn(), c = d && d.setup; if (!c) return 0; var o = c.pattern === 'dragon' && c.dragon && c.dragon.over, ax = o ? +o.axes : +c.axes; return (ax === 4 ? ov4Fee() : 0) + (OVER_IDS[S.wrapId] && S.overKind === 'cross' ? 125 : 0); }   /* a cross wrap over the scales: +$125 more ($175 in all, $225 with 4 axis) */   // over wraps: 4 axis +$50   // wrap over dragon scales: 4 axis +$50
   function dragonFee() { var d = designOn(), c = d && d.setup; return c && c.pattern === 'dragon' && !(c.dragon && c.dragon.over && c.dragon.over.on) ? (DRAG_AX[+c.axes] || 0) : 0; }
   // Dragon Scale: the metallic overwrap is picked from all the Metallic and Ultra-UV Metallic threads, shown right here (no color board);
   // a plain Dragon Scale has no "wrap over it" (that's the 2 Axis Wrap Over Dragon Scales), and presets don't apply to dragon scales
