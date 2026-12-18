@@ -678,6 +678,14 @@
   var dsBox = null, dsPal = null, dsTimer = null;
   function pickHere(id, anchor) {   // switch wrap from inside the designer: stay in it, and keep the page still (no jump to the top)
     window.__sfswStay = Date.now(); keepPlace(anchor || dsBox); window.pickWrap(id); }
+  (function () {   // ticking a box that opens something: the box stays where it is on screen (the page doesn't jump)
+    var stopAt = 0, user = function () { stopAt = 0; };
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, user, { passive: true }); });
+    document.addEventListener('change', function (e) { var t = e.target; if (!t || t.type !== 'checkbox' || !t.closest('.rb-tbs, .rb-exs, .rb-modes, #rod-wrap-options, .cfg-section')) return;
+      var sel = 'input[type=checkbox]' + [].map.call(t.attributes, function (a) { return /^data-|^id$|^name$/.test(a.name) ? '[' + a.name + '="' + String(a.value).replace(/"/g, '\\"') + '"]' : ''; }).join(''), y0 = t.getBoundingClientRect().top;
+      if (sel === 'input[type=checkbox]') return; stopAt = Date.now() + 2200; window.__sfswStay = Date.now();
+      (function hold() { if (Date.now() > stopAt) return; var el = [].filter.call(document.querySelectorAll(sel), function (x) { return x.offsetParent; })[0];
+        if (el) { var dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollTo({ top: scrollY + dy, behavior: 'instant' }); } requestAnimationFrame(hold); })(); }, true); })();
   function keepPlace(el) { if (!el) return; var y0 = el.getBoundingClientRect().top, t0 = Date.now();
     (function loop() { if (Date.now() - t0 > 4000) return; if (el.offsetParent) { var dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy); } requestAnimationFrame(loop); })(); }
   window.SFSW_keepPlace = keepPlace;
