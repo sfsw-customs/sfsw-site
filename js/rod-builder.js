@@ -1956,7 +1956,7 @@
   // wrap length: included length per wrap (cross wraps 8 in, the rest this rod type's length); longer costs per inch (cross wraps +$20, the rest +$10); shorter is allowed and doesn't lower the price
   function isCrossWrap() { var pr = presetOf(S.wrapId); return !!(pr && pr.k === 'cross'); }
   function BASE_LEN() { return 8; }   // every rod wrap (diamond, chevron, dragon scale, cross) starts at 8 in included
-  function LEN_RATE() { return S.wrapId === '2axis-dragon' ? 30 : isCrossWrap() ? 20 : 15; }   // +$15 each added inch (cross wraps +$20, a wrap over dragon scales +$30)
+  function LEN_RATE() { return S.wrapId === '2axis-dragon' ? 30 : isCrossWrap() ? 25 : 15; }   // +$15 each added inch (cross wraps +$25, a wrap over dragon scales +$30)
   function MAX_LEN() { return isAb() ? 9 : BASE_LEN() + 12; }
   var MIN_LEN = 3, lenBox;   // lenBox: the wrap length box (in the designer, or beside the abalone colors)
   function trimIn(c) { var t = c && c.trims; return t && t.on !== false && +t.mm ? 2 * (+t.mm) / 25.4 : 0; }   // both end trims, in inches
