@@ -46,7 +46,7 @@
       for(let j=1;j<T.bands.length;j++){ const b=T.bands[j], [w,btw]=BW(b,tw,T.bands[j-1].c||base,(T.bands[j+1]&&T.bands[j+1].c)||base);
         if(x<w){ const fr=(x/btw)%1;
           if(b.fade){ const inC=T.bands[j-1].c||base, nb=T.bands[j+1], outC=(nb&&nb.c)||base;
-            const k=Math.floor(x/btw), n=Math.max(1,Math.round(w/btw)); return [((k*0.618034+0.31)%1)<(k+0.5)/n?outC:inC,fr]; }   // SFSW: a real fade, more of the outer color thread by thread
+            return [Math.floor(x/btw)%2?outC:inC,fr]; }   // both colors wrapped together, side by side: one thread of each per turn
           if(b.saw){ const out=a/btw, toTip=(z>0?x:w-x)/btw;
             const k=b.saw==='mid'?0.5*out:b.saw==='ends'?-0.5*out:b.saw==='tip'?0.5*toTip:-0.5*toTip;
             return [sawCol(b,k,around,teeth),fr]; }
@@ -57,7 +57,7 @@
     let e=h-a;
     for(let j=0;j<T.ends.length;j++){ const b=T.ends[j], [w,etw]=BW(b,tw,(T.ends[j-1]&&T.ends[j-1].c)||base,(T.ends[j+1]&&T.ends[j+1].c)||base);
       if(e<w){ const fr=(e/etw)%1; if(b.out&&off<0) return [base,fr];   // an outer-edge-only stripe: the trim color on the inner edge
-        if(b.fade){ const outC=(T.ends[j-1]&&T.ends[j-1].c)||base, inC=(T.ends[j+1]&&T.ends[j+1].c)||base, k=Math.floor(e/etw), n=Math.max(1,Math.round(w/etw)); return [((k*0.618034+0.31)%1)<(k+0.5)/n?inC:outC,fr]; }   // SFSW: a real fade
+        if(b.fade){ const outC=(T.ends[j-1]&&T.ends[j-1].c)||base, inC=(T.ends[j+1]&&T.ends[j+1].c)||base; return [Math.floor(e/etw)%2?inC:outC,fr]; }
         if(b.saw){ const out=e/etw, toTip=(z>0?w-e:e)/etw;
           const k=b.saw==='mid'?0.5*out:b.saw==='ends'?-0.5*out:b.saw==='tip'?0.5*toTip:-0.5*toTip;
           return [sawCol(b,k,around,teeth),fr]; }

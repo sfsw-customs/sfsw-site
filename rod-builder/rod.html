@@ -634,8 +634,10 @@ const sfswSharpN = {};
 function sfswSharpen(k, w) { const n = sfswSharpN[k] = (sfswSharpN[k] || 0) + 1;
   setTimeout(async () => { if (n !== sfswSharpN[k]) return; const old = unrolled[k]; if (!old) return;
     let ax = 2; try { ax = Math.max(2, +((w.wlCapture && w.wlCapture()) || {}).axes || 2); } catch (e) {}   // more axis lines: more pattern around the rod, so more pixels around it
-    const Hs = Math.round((sfswLow ? 700 : 1024) * Math.min(2, ax / 2));   // up to 4096 x 2048 (32 MB): sharper, but well inside what any graphics chip holds
-    const r = w.WL_unrolled(sfswLow ? 2800 : 4096, Hs); if (!r || n !== sfswSharpN[k]) return; if (window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r);
+    let saw = false; try { const T = (w.wlCapture() || {}).trims; saw = !!(T && T.on !== false && (T.bands || []).concat(T.ends || []).some(b => b.saw || b.fade)); } catch (e) {}   // SFSW: saw blades and fades in the trim bands need more pixels along the rod
+    const Hs = saw ? (sfswLow ? 600 : 768) : Math.round((sfswLow ? 700 : 1024) * Math.min(2, ax / 2));   // up to 4096 x 2048 (32 MB): sharper, but well inside what any graphics chip holds
+    const Ws = saw ? Math.min(renderer.capabilities.maxTextureSize || 4096, 16384, Math.max(4096, Math.round((old.lengthMM || 200) * (sfswLow ? 36 : 70)))) : sfswLow ? 2800 : 4096;   // saw blades and fades: enough pixels for each thread (about 15 a thread), like the Trim Band wrap
+    const r = w.WL_unrolled(Ws, Hs); if (!r || n !== sfswSharpN[k]) return; if (window.__sfswUnder && window.__sfswUnder[k]) await window.__sfswUnder[k](r); sfswFill(w, r);
     if (window.__sfswAb && window.__sfswAb[k]) await window.__sfswAb[k](r); if (n !== sfswSharpN[k] || unrolled[k] !== old) return;
     r.canvas.__sfswShiny = old.canvas.__sfswShiny;
     rod.traverse(o => { const mt = o.material, mp = mt && mt.map; if (mp && mp.image === old.canvas) { if (old.canvas.width !== r.canvas.width || old.canvas.height !== r.canvas.height) { const nt = mp.clone(); nt.image = r.canvas; nt.needsUpdate = true; mp.dispose(); mt.map = nt; mt.needsUpdate = true; } else { mp.image = r.canvas; mp.needsUpdate = true; } sfswMetSet(mt, r.canvas); }   /* a sharper picture of a different size needs a fresh texture (the old one can't be resized in place) */ });
