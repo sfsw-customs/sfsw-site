@@ -635,7 +635,9 @@
   function bwHex(h) {   // a plain black or white thread by its color (some designers carry their own black and white)
     var m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return false; var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     return mx - mn < 14 && (mx < 40 || mn > 228); }
-  function colorFees(hexes, names, inc) {   // each color's own price: the 3 included cover the dearest ones first; past that +$10, Black or White +$5
+  function colorFees(hexes, names, inc) { var FR = trimFreeHex(), keep = [], H2 = [], N2 = []; hexes.forEach(function (h, k) { if (!FR[String(h || '').toLowerCase()]) { keep.push(k); H2.push(h); N2.push(names && names[k]); } });   // trim-only black/white: free
+    if (keep.length < hexes.length) { var f2 = colorFees0(H2, N2, inc), out = hexes.map(function () { return 0; }); keep.forEach(function (k, n) { out[k] = f2[n]; }); return out; } return colorFees0(hexes, names, inc); }
+  function colorFees0(hexes, names, inc) {   // each color's own price: the 3 included cover the dearest ones first; past that +$10, Black or White +$5
     var cost = hexes.map(function (h) { return isBW(names[h]) || bwHex(h) ? 5 : 10; }), ord = hexes.map(function (h, i) { return i; }).sort(function (a, b) { return cost[b] - cost[a] || a - b; }), free = ord.slice(0, inc);
     return hexes.map(function (h, i) { return (free.indexOf(i) < 0 ? cost[i] : 0) + (isSpec(h) ? 10 : 0); }); }
   function isSpec(h) {   // Ultra-UV metallics and Metallic Twists are +$10 each, included or not
@@ -736,7 +738,7 @@
   function spTrim() { var o = spState(), M = trimsNow() || { c: '#1c1416', mm: 20 }, mm = +M.mm || 20;
     if (o.mode === 'same') return Object.assign(JSON.parse(JSON.stringify(M)), { on: true });
     if (o.mode === 'custom' && o.d) return Object.assign({ on: true, noFill: false }, JSON.parse(JSON.stringify(o.d)), { mm: mm });
-    return { on: true, mm: mm, c: o.c || (slotDiff() && S.spWrapC) || M.c || '#1c1416', bands: [], ends: [], noFill: false }; }   // a different wrap on the split: solid in that wrap's own trim color
+    return { on: true, mm: mm, c: o.c || trimBlack(), bands: [], ends: [], noFill: false }; }   // a different wrap on the split: solid in that wrap's own trim color
   function splitTrimFee() { if (!otherKind() || otherNone()) return 0; var o = spState(); return o.mode === 'same' ? otherN() / 2 * mainTrimFee() : o.mode === 'custom' ? otherN() * trimBandFee(spTrim(), o.base) : 0; }
   function tbSelName(sel) { return sel === 'wrap' ? 'As in the wrap design' : sel === 'solid' ? 'Preset 1 (Solid)' : sel === 'scratch' ? 'Build Your Own' : 'Preset ' + ((+sel || 0) + 2); }
   function tbsAll() { var k = tbsBox;   // the Trim Bands step: the main trim bands, the split's own (Custom), and the cost list
@@ -752,7 +754,7 @@
   function tbSplitClick(d) {   // the split's trim bands: Solid / Same as main / Custom, and the Solid color
     var o = spState();
     if (d.oa) { S.oaOpen = !S.oaOpen; tbsPal = null; var fg = otherKind() === 'fore'; try { view(S.oaOpen ? (fg ? 'trim' : 'splitwrap') : (fg ? 'splitwrap' : 'trim')); } catch (e) {} renderTB(); return true; }   // open it: the 3D view flies to those trim bands, close it: back to the main ones
-    if (d.sm) { o.mode = d.sm; if (d.sm === 'custom' && !o.d) { var M = trimsNow() || {}; o.d = { c: o.c || (slotDiff() && S.spWrapC) || M.c || '#1c1416', bands: [], ends: [] }; o.sel = 'solid'; o.base = null; } tbsPal = null; updateAll(); renderTB(); return true; }
+    if (d.sm) { o.mode = d.sm; if (d.sm === 'custom' && !o.d) { var M = trimsNow() || {}; o.d = { c: o.c || trimBlack(), bands: [], ends: [] }; o.sel = 'solid'; o.base = null; } tbsPal = null; updateAll(); renderTB(); return true; }
     return false; }   // the Trim Bands step's designer (the trims at the wrap's ends), not the Trim Band wrap's
   function splitTrims() { return !!call('isSplitGrip') && S.wrapMode !== 'random' && !S.noWrap; }   // split grips: the split gets trim bands too, wrap or no wrap there
   function splitOnly() { return splitTrims() && S.wrapId !== 'trim-band' && wrapLoc() === 'main'; }   // nothing wrapped on the split: just the trim bands there
@@ -1734,7 +1736,7 @@
   function presetBuilder(pr, keep, hx) {   // the preset as a design on this wrap, at T threads in all
     var base = pr.stripes.map(function (x) { return { c: hx(x[0]), t: x[1] }; }), sum = base.reduce(function (a, x) { return a + x.t; }, 0);
     var mk = function (T, measuring) { var c = JSON.parse(JSON.stringify(keep)), f = T / sum; c.stripes = base.map(function (x, i) { return { c: x.c, t: Math.max(i ? 1 : 2, Math.round(x.t * f)) }; });   /* the center starts with at least 2 threads */
-      if (c.trims) { c.trims.c = hx(pr.trim); c.trims.bands = []; c.trims.noFill = false; c.trims.ends = []; } if (c.pattern === 'chevron') c.chevTo = pr.chevTo || null;   /* the preset's chevron direction */ if (measuring) { c.arms = 'show'; if (c.inner) c.inner.on = false; }
+      if (c.trims) { c.trims.c = trimBlack(); c.trims.bands = []; c.trims.noFill = false; c.trims.ends = []; } if (c.pattern === 'chevron') c.chevTo = pr.chevTo || null;   /* the preset's chevron direction */ if (measuring) { c.arms = 'show'; if (c.inner) c.inner.on = false; }
       else if (pr.inner) { c.inner = recInner(pr, hx); c.inner.stripes = c.inner.stripes.map(function (x) { return { c: x.c, t: Math.max(1, Math.round(x.t * f)) }; }); }   // the preset's own pattern between
       return c; };
     return { mk: mk, sum: sum }; }
@@ -2133,6 +2135,12 @@
   // Trim bands: on/off, width and thread color, written straight into the wrap design
   var tbEl;   // (set by tbBox while the steps are built, earlier in the file)
   function tbBox() { tbEl = el('div', 'cfg-section rb-tb'); tbEl.innerHTML = '<div class="rb-tb-body"></div>'; setTimeout(renderTB, 0); return tbEl; }
+  function trimBlack() { try { var w = dw(), h = w && threadHex(w)('862 Black'); if (/^#[0-9a-f]{6}$/i.test(h || '')) return String(h).toLowerCase(); } catch (e) {} return '#1e1617'; }   // trim bands always start out 862 Black
+  function trimFreeHex() {   // black or white used only in trim bands: always free there (never one of the 3, never charged)
+    var d = S.customDesign, c = d && d.setup, F = {}, W = {}; if (!c) return F; var on = function (h) { h = String(h || '').toLowerCase(); if (h) W[h] = 1; };
+    (c.stripes || []).forEach(function (x) { on(x.c); }); if (c.inner && c.inner.on) (c.inner.stripes || []).concat(c.inner.fillOn ? c.inner.fill || [] : []).forEach(function (x) { on(x.c); }); if (c.center && c.center.on) on(c.center.c); if (c.arms === 'cover') on(c.fillC); if (c.pattern === 'dragon' && c.dragon) { on(c.dragon.metal); on(c.dragon.line); }
+    var tr = function (T) { if (!T || T.on === false) return; [T.c].concat((T.bands || []).concat(T.ends || []).map(function (x) { return x.c; }), (T.bands || []).concat(T.ends || []).map(function (x) { return x.saw ? x.c2 : ''; })).forEach(function (h) { h = String(h || '').toLowerCase(); if (h && bwHex(h) && !W[h]) F[h] = 1; }); };
+    tr(c.trims); try { if (otherKind() && !otherNone()) tr(spTrim()); } catch (e) {} if (S.wrapId === 'abalone') tr(abTrim()); return F; }
   function abTrim() { return S.abTrim || (S.abTrim = { on: true, mm: 10, c: '#1e1617' }); }   // abalone's own trim bands (default 862 Black)
   function tbCap() { if (S.wrapId === 'abalone') return { trims: abTrim() }; var w = dw(); try { return w && w.wlCapture ? w.wlCapture() : null; } catch (e) { return null; } }
   function tbSet(fn) { if (S.wrapId === 'abalone') { fn(abTrim()); updateAll(); setTimeout(renderTB, 60); return; } var w = dw(), c = tbCap(); if (!c || !c.trims) return; fn(c.trims); try { w.wlApply(c); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 200); setTimeout(renderTB, 260); }
@@ -2208,8 +2216,8 @@
     var used = (c.stripes || []).map(function (x) { return String(x.c).toLowerCase(); }), sc = [c.dragon.metal, c.dragon.line].map(function (h) { return String(h || '').toLowerCase(); });
     return function (h) { h = String(h || '').toLowerCase(); return sc.indexOf(h) < 0 || used.indexOf(h) >= 0; }; }
   window.SFSW_colorExtraFee = function () { var d = designOn(); if (exView() || S.wrapId === 'dragon' || S.wrapId === 'abalone') return 0;   /* scales only: one metallic, no color charges */
-        if (d) { var keep = scalesFree(S.wrapId === '2axis-dragon' && !crossOv() ? d.setup : null); var NM = d.colors.filter(function (c) { return keep(c.hex); }).map(function (c) { return bwHex(c.hex) ? 'Black' : c.name; }), HX = d.colors.map(function (c) { return String(c.hex).toLowerCase(); });
-          if (otherKind() && !otherNone()) { var TN = tbsNames(); tbsColors(spTrim()).forEach(function (h) { if (HX.indexOf(h) < 0) { HX.push(h); NM.push(bwHex(h) ? 'Black' : (TN[h] || h)); } }); }   // the split's trim bands: a new color there is an extra color too
+        if (d) { var keep = scalesFree(S.wrapId === '2axis-dragon' && !crossOv() ? d.setup : null); var FRx = trimFreeHex(), NM = d.colors.filter(function (c) { return keep(c.hex) && !FRx[String(c.hex).toLowerCase()]; }).map(function (c) { return bwHex(c.hex) ? 'Black' : c.name; }), HX = d.colors.map(function (c) { return String(c.hex).toLowerCase(); });
+          if (otherKind() && !otherNone()) { var TN = tbsNames(); tbsColors(spTrim()).forEach(function (h) { if (HX.indexOf(h) < 0 && !FRx[h]) { HX.push(h); NM.push(bwHex(h) ? 'Black' : (TN[h] || h)); } }); }   // the split's trim bands: a new color there is an extra color too
           return extraColorFee(NM, incN() + innerFree()); }
     var W = val('WRAP_COLORS') || [], L = [S.mainIdx]; (S.supportIdxs || []).forEach(function (i) { if (L.indexOf(i) < 0) L.push(i); });
     return extraColorFee(L.map(function (i) { return (W[i] || {}).name; }), 3); };
@@ -2231,7 +2239,7 @@
     var hxc = threadHex(w);
     c2.stripes = REC.cs.map(function (x) { var o = { c: hxc(x[0]), t: x[1] }; if (x[2]) o.d = x[2]; return o; });
     c2.sizePct = String(REC.size || 0);
-    if (c2.trims) { c2.trims.c = c2.stripes[0].c; c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }
+    if (c2.trims) { c2.trims.c = trimBlack(); c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }
     if (REC.between && c2.between) c2.between = Object.assign({}, c2.between, { on: true, auto: false, kind: REC.between.kind, order: REC.between.order || 'after', stripes: REC.between.cs.map(function (x) { return { c: hxc(x[0]), t: x[1] }; }), colors: null });
     else if (c2.between) c2.between = Object.assign({}, c2.between, { on: false });
   }
@@ -2260,9 +2268,9 @@
     if (WS && !restore) { cap.unit = 'in'; cap.len = fullLen(cap); cap.dB = (+WS.dB).toFixed(1); cap.dT = (+WS.dT).toFixed(1); cap.dM = ((+WS.dB + +WS.dT) / 2).toFixed(1); }
     if (!restore && dzKind === 'cross') { noCustom(w); cap.reps = null; }   // repetitions: auto, to fill the wrap
     if (!restore && REC && REC.stripes) { var hx0 = threadHex(w);   // the wrap's own design goes in first, so nothing else ever shows
-      cap.stripes = REC.stripes.map(function (x) { return { c: hx0(x[0]), t: x[1] }; }); if (cap.trims) { cap.trims.c = hx0(REC.trim || REC.stripes[0][0]); cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; } if (REC.tb) cap.trims = tbOf(REC.tb, hx0); if (REC.dragon && cap.dragon) { cap.dragon.metal = hx0(REC.dragon.metal); cap.dragon.line = hx0(REC.dragon.line); if (REC.dragon.over) cap.dragon.over = Object.assign({}, cap.dragon.over, REC.dragon.over); } if (REC.sax) cap.axes = REC.sax; var ri0 = recInner(REC, hx0); if (ri0) cap.inner = ri0; else if (cap.inner) cap.inner.on = false; if (REC.chevTo) cap.chevTo = REC.chevTo; if (REC.angle || REC.dragon) cap.angle = REC.angle || '45'; }
+      cap.stripes = REC.stripes.map(function (x) { return { c: hx0(x[0]), t: x[1] }; }); if (cap.trims) { cap.trims.c = trimBlack(); cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; } if (REC.tb) cap.trims = tbOf(REC.tb, hx0); if (REC.dragon && cap.dragon) { cap.dragon.metal = hx0(REC.dragon.metal); cap.dragon.line = hx0(REC.dragon.line); if (REC.dragon.over) cap.dragon.over = Object.assign({}, cap.dragon.over, REC.dragon.over); } if (REC.sax) cap.axes = REC.sax; var ri0 = recInner(REC, hx0); if (ri0) cap.inner = ri0; else if (cap.inner) cap.inner.on = false; if (REC.chevTo) cap.chevTo = REC.chevTo; if (REC.angle || REC.dragon) cap.angle = REC.angle || '45'; }
     if (!restore && pr.p !== 'trim' && cap.trims && !(REC && REC.tb)) { cap.trims.mm = 20; cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; }
-    else if (!restore && !prev && dzKind === 'taper') { cap.stripes = JSON.parse(JSON.stringify(START.stripes)); if (cap.trims) { cap.trims.c = START.trim; cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; } }
+    else if (!restore && !prev && dzKind === 'taper') { cap.stripes = JSON.parse(JSON.stringify(START.stripes)); if (cap.trims) { cap.trims.c = trimBlack(); cap.trims.bands = []; cap.trims.noFill = false; cap.trims.ends = []; } }
     if (!restore) snap(w, cap);
     var same = !restore && !switched && !first && REC && pr.k === 'taper' && cap.pattern === pr.p && +cap.axes === +pr.a && pr.p !== 'dragon';   // same wrap, another example: nothing else to set up
     if (same) { cap.nOverride = null; cap.chevTo = (REC && REC.chevTo) || null; if (cap.inner && !REC.inner) cap.inner.on = false; }
@@ -2292,14 +2300,14 @@
       } else if (REC && REC.stripes) {   // this wrap's own recipe (the design in its photo)
         var hx = threadHex(w), R = REC;
         c2.stripes = R.stripes.map(function (x) { return { c: hx(x[0]), t: x[1] }; });
-        if (c2.trims) { c2.trims.c = hx(R.trim || R.stripes[0][0]); c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }
+        if (c2.trims) { c2.trims.c = trimBlack(); c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }
         if (R.tb) c2.trims = tbOf(R.tb, hx);
         if (R.dragon && c2.dragon) { c2.dragon.metal = hx(R.dragon.metal); c2.dragon.line = hx(R.dragon.line); if (R.dragon.over) c2.dragon.over = Object.assign({}, c2.dragon.over, R.dragon.over); }
         var ri = recInner(R, hx); if (ri) c2.inner = ri; else if (c2.inner) c2.inner.on = false;
         if (R.chevTo) c2.chevTo = R.chevTo;   // which way the chevrons point
         if (R.angle || R.dragon) c2.angle = R.angle || '45';   // an example's thread angle (dragon scale examples go back to 45 unless set)
-      } else if (REC && REC.pat && dzKind === 'cross') { c2.sizePct = '0'; if (c2.between) c2.between = Object.assign({}, c2.between, { on: false }); if (c2.trims) { c2.trims.c = (c2.stripes[0] || {}).c || c2.trims.c; c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }   // a pattern-only example: the pattern's own colors
-      } else if (dzKind === 'cross' || switched || first) { (c2.stripes || []).forEach(function (x, i) { x.c = cols[i % cols.length]; }); if (c2.trims) { c2.trims.c = cols[0]; c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; } }
+      } else if (REC && REC.pat && dzKind === 'cross') { c2.sizePct = '0'; if (c2.between) c2.between = Object.assign({}, c2.between, { on: false }); if (c2.trims) { c2.trims.c = trimBlack(); c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }   // a pattern-only example: the pattern's own colors
+      } else if (dzKind === 'cross' || switched || first) { (c2.stripes || []).forEach(function (x, i) { x.c = cols[i % cols.length]; }); if (c2.trims) { c2.trims.c = trimBlack(); c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; } }
       if (pr.p !== 'trim' && c2.trims && !(R && R.tb)) { c2.trims.mm = 20; c2.trims.bands = []; c2.trims.noFill = false; c2.trims.ends = []; }   // the Trim Band's wide band doesn't carry over
       if (pr.k === 'taper' && pr.p !== 'trim') { c2.pattern = pr.p; c2.axes = pr.a; if (pr.p === 'dragon' && c2.dragon) { c2.dragon.over = Object.assign({}, c2.dragon.over, (R && R.dragon && R.dragon.over) || {}, { on: !!pr.over }); } }   // each wrap starts on its own pattern and axis count (a hidden axis button can miss the press)
       if (pr.p === 'dragon' && S.dragonAx && !pr.over) { c2.axes = S.dragonAx; if (S.dragonAx === 32) c2.angle = '45'; }
