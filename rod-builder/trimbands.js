@@ -56,7 +56,7 @@
     // the end design: built from the outer edge inward
     let e=h-a;
     for(let j=0;j<T.ends.length;j++){ const b=T.ends[j], [w,etw]=BW(b,tw,(T.ends[j-1]&&T.ends[j-1].c)||base,(T.ends[j+1]&&T.ends[j+1].c)||base);
-      if(e<w){ const fr=(e/etw)%1;
+      if(e<w){ const fr=(e/etw)%1; if(b.out&&off<0) return [base,fr];   // an outer-edge-only stripe: the trim color on the inner edge
         if(b.fade){ const outC=(T.ends[j-1]&&T.ends[j-1].c)||base, inC=(T.ends[j+1]&&T.ends[j+1].c)||base; return [Math.floor(e/etw)%2?inC:outC,fr]; }
         if(b.saw){ const out=e/etw, toTip=(z>0?w-e:e)/etw;
           const k=b.saw==='mid'?0.5*out:b.saw==='ends'?-0.5*out:b.saw==='tip'?0.5*toTip:-0.5*toTip;
@@ -155,7 +155,7 @@
   }
   // clean a saved trim band
   const cb=(b,center)=>b.fade?{c:'',t:Math.min(20,Math.max(2,+b.t||3)),fade:true}
-    :b.saw?{c:String(b.c||'#f0ede5'),t:1,saw:SAW.some(s=>s[0]===b.saw)&&(!center||/^(mid|ends)$/.test(b.saw))?b.saw:'mid',c2:String(b.c2||'#1a1a1a')}:{c:String(b.c||'#f0ede5'),t:Math.max(1,+b.t||1)};
+    :b.saw?{c:String(b.c||'#f0ede5'),t:1,saw:SAW.some(s=>s[0]===b.saw)&&(!center||/^(mid|ends)$/.test(b.saw))?b.saw:'mid',c2:String(b.c2||'#1a1a1a')}:Object.assign({c:String(b.c||'#f0ede5'),t:Math.max(1,+b.t||1)},!center&&b.out?{out:true}:{});   /* SFSW: out = only on the band's outer edge */
   function clean(o){ if(!o||typeof o!=='object'||Array.isArray(o)) return {on:false,mm:20,c:BLUE,bands:[],ends:[]};
     const bands=(Array.isArray(o.bands)?o.bands:[]).filter(b=>b&&typeof b==='object'); while(bands[0]&&bands[0].fade) bands.shift();
     return { actMM:+o.actMM||0, desMM:+o.desMM||0, userMM:+o.userMM||0, on:o.on!==false, noFill:!!o.noFill, mm:Math.min(228.6,Math.max(2,+o.mm||20)), c:/^#[0-9a-f]{6}$/i.test(o.c||'')?o.c:BLUE, bands:bands.map((b,i)=>cb(b,i===0)),

@@ -848,11 +848,11 @@ async function build() {
   const bEnd = RL(), blank = tag(new THREE.Mesh(AXIS(new THREE.CylinderGeometry(blankR(bEnd), blankR(L.buttStart + 0.3), bEnd - L.buttStart - 0.3, 48, 1)), blankMat), 's-blank');
   blank.position.x = (bEnd + L.buttStart + 0.3) / 2; g.add(blank);
   // wraps from the Wrap Designer
-  const putWrap = (k, at, maxLen = Infinity) => { const r = unrolled[k]; if (!r) return null; const lenIn = Math.min(r.lengthMM / IN, maxLen), flip = r.from === 'tip';
+  const putWrap = (k, at, maxLen = Infinity, fl = false) => { const r = unrolled[k]; if (!r) return null; const lenIn = Math.min(r.lengthMM / IN, maxLen), flip = (r.from === 'tip') !== !!fl;
     const m = tag(sleeve(at, at + lenIn, 0.011, wrapMat(r.canvas)), 's-wrap'); if (flip) { m.material.map.wrapS = THREE.RepeatWrapping; m.material.map.repeat.x = -1; sfswMetSet(m.material, r.canvas); } m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.offset.y = (window.__sfswWrapTurn != null ? window.__sfswWrapTurn : 0.0) + (src[k] === 'cross' ? 0.5 : 0);   /* SFSW: a diamond faces the viewer, like the designer */ g.add(m); return [at, at + lenIn]; };
   // with a trim band, the butt-side trim fills the space from the wrap down to the foregrip
   if (window.__sfswHoldMain === undefined) window.__sfswHoldMain = !!window.frameElement;   // SFSW: inside the site, wait for the page's wrap before drawing one
-  L.wrap = st.mainOn && !GRIP && !window.__sfswHoldMain ? putWrap('main', st.chkFore && unrolled.main && unrolled.main.trimMM ? x - 0.01 :   /* SFSW: the trim band butts right up to the trim ring */ x + (unrolled.main && unrolled.main.trimMM ? -0.01 : 0.6)) : null;
+  L.wrap = st.mainOn && !GRIP && !window.__sfswHoldMain ? putWrap('main', st.chkFore && unrolled.main && unrolled.main.trimMM ? x + 0.002 :   /* SFSW: the trim band butts right up to the trim ring */ x + (unrolled.main && unrolled.main.trimMM ? 0.002 : 0.6))   /* SFSW: the trim band starts right at the grip's edge, all of it showing */ : null;
   if (!L.wrap) L.wrap = [x + 0.6, x + 4.6];
   try { const rg = g, ex = (L.wrap[0] + L.wrap[1]) / 2, c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d');
     q.fillStyle = '#0b0d10'; q.beginPath(); q.arc(256, 256, 256, 0, Math.PI * 2); q.fill(); q.strokeStyle = '#d4a72c'; q.lineWidth = 14; q.beginPath(); q.arc(256, 256, 236, 0, Math.PI * 2); q.stroke();
@@ -864,7 +864,7 @@ async function build() {
   L.splitNote = '';
   if (!GRIP && st.style === 'split' && st.splitOn && L.split && unrolled.split) { const gap = L.split[1] - L.split[0] + 0.02, sl0 = unrolled.split.lengthMM / IN, sl = Math.max(0.1, Math.min(sl0, gap)), mid = (L.split[0] + L.split[1]) / 2;
     if (sl0 > gap + 0.01) L.splitNote = `Shortened to fit the ${gap.toFixed(2)} in gap between the grips. Set the length in the designer to ${gap.toFixed(2)} in or less.`;
-    if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] - 0.01, sp); putWrap('split', L.split[1] + 0.01 - sp, sp); } else putWrap('split', mid - sl / 2, sl); }
+    if (window.__sfswSplitPair) { const sp = Math.min(sl0, gap / 2 - 0.05); putWrap('split', L.split[0] + 0.002, sp, true); putWrap('split', L.split[1] - 0.002 - sp, sp);   /* SFSW: mirrored, so each band's outer side faces its grip */ } else putWrap('split', mid - sl / 2, sl); }
   if (st.twill === 'judge' && !GRIP) { const a = L.buttStart + 0.3, b = (L.wrap ? L.wrap[1] : L.handle1 + 9) + 0.6, jt = judgeTex().clone(); jt.needsUpdate = true; jt.repeat.set((b - a) / 1.1, 2);   // SFSW: the Judge's pattern, butt to just past the main wrap
     g.add(tag(sleeve(a, b, 0.0015, new THREE.MeshPhysicalMaterial({ map: jt, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, metalness: 0.1 })), 's-blank')); }
   if (window.__sfswHK && !GRIP) { const hk = window.__sfswHK, side = st.type === 'spinning' ? -1 : 1, x0 = hk.at === 'split' && L.split ? L.split[0] + 0.05 : L.wrap ? L.wrap[0] + 0.05 : null;   // SFSW: the hook keeper
