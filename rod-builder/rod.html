@@ -339,7 +339,7 @@ const IN = 25.4;
 const slug = s => s.toLowerCase().replace(/\+/g, '-').replace(/\s+/g, '-');
 
 // ---------- parts, from the SFSW builders: which seats and guides go on spinning vs casting/conventional rods ----------
-const MC = {'Shiny Dark Grey':'#2a2c30',Black:'#1a1a1a',Blue:'#1a5fb8',Gold:'#b58a2a',Silver:'#c8ccd1',Gunmetal:'#3a3d42',Red:'#c41e1e',Purple:'#7a2aa8',SeaFoam:'#79c9a3',Green:'#2a8a3a',Orange:'#d4621a',Grey:'#4a4d52','Black+Gold':'#1a1a1a',Teal:'#1aaba0',Matte:'#2b2d31',Titanium:'#8b8e93'};
+const MC = {'Shiny Dark Grey':'#2a2c30',Black:'#1a1a1a',Blue:'#1a5fb8',Gold:'#b58a2a',Silver:'#e4e7eb',Gunmetal:'#9ba1a9',Red:'#c41e1e',Purple:'#7a2aa8',SeaFoam:'#79c9a3',Green:'#2a8a3a',Orange:'#d4621a',Grey:'#4a4d52','Black+Gold':'#1a1a1a',Teal:'#1aaba0',Matte:'#2b2d31',Titanium:'#8b8e93'};
 const C_ATALUM = ['Blue','Red','Black','Silver','Gunmetal','Green','Purple','Black+Gold'];
 const C_ALPSALUM = ['Red','Green','Purple','Blue','Silver','Gunmetal','Gold','Black+Gold','Black'];
 const SEATS = {
@@ -415,7 +415,7 @@ const corkName = id => isEva(id) ? 'EVA ' + (EVA.find(e => e[0] === id.slice(4))
 const ringChip = id => isEva(id) ? `${P}eva/${id.slice(4)}.webp` : `${P}cork/${id}-chip.webp`;
 const BLANK = [['Black','#16181c'],['Graphite','#3a3f47'],['Navy','#14284d'],['Deep blue','#1b4f8a'],['Teal','#0f6f6a'],['Forest','#1f4a2c'],['Burgundy','#5a1620'],['White','#e9e9e4']];
 // winding checks (trim bands), the three types Brett offers, each with its own colors
-const CK = { Gold:'#c9a24a', Purple:'#7d2a9e', Red:'#b8242c', Silver:'#c8ccd1', Black:'#1f2124', Blue:'#2a4fb8', Green:'#1f7a3a', Bronze:'#8a6a4a', Gunmetal:'#4a4d52', Champagne:'#d4c48c' };
+const CK = { Gold:'#c9a24a', Purple:'#7d2a9e', Red:'#b8242c', Silver:'#e4e7eb', Black:'#1f2124', Blue:'#2a4fb8', Green:'#1f7a3a', Bronze:'#8a6a4a', Gunmetal:'#9ba1a9', Champagne:'#d4c48c' };
 const CHECKS = {
   slim:   { name:'Slim bevel', len:0.12, colors:['Gold','Purple','Red','Silver','Black','Blue','Gunmetal'] },
   dimple: { name:'Dimpled',    len:0.26, colors:['Black','Blue','Gold','Green','Purple','Red','Silver','Bronze','Gunmetal'] },
@@ -749,7 +749,8 @@ async function build() {
   const tag = (m, s) => { m.userData.part = s; return m; };
   // butts are the aluminum gimbal's length, except the short caps (rubberized cork, EVA, ALPS Aluminum Rubber)
   const BUTT_LEN = 2.1, bg = new THREE.Group(); let bL = buttCap(bg, buttI);
-  if (!['rubberized-cork-butt', 'eva-butt', 'alps-aluminum-rubber-butt'].includes(st.butt) && Math.abs(bL - BUTT_LEN) > 0.01) { bg.scale.x = BUTT_LEN / bL; bL = BUTT_LEN; }
+  if (st.butt === 'alps-aluminum-butt') { bg.scale.x = 1.3; bL *= 1.3; }   // SFSW: as tall as the photos show, not stretched
+  else if (!['rubberized-cork-butt', 'eva-butt', 'alps-aluminum-rubber-butt'].includes(st.butt) && Math.abs(bL - BUTT_LEN) > 0.01) { bg.scale.x = BUTT_LEN / bL; bL = BUTT_LEN; }
   // the grips start at a fixed spot (where a standard 2.1 in butt ends); the butt hangs off the end of the grip,
   // so changing the butt never changes the grip lengths or the seat position
   const GRIP0 = BUTT_LEN - 0.15; bg.position.x = GRIP0 + 0.15 - bL; L.buttStart = bg.position.x;
@@ -1343,7 +1344,7 @@ function atsR(x, th) {
   return x < lip ? hood + (r - hood) * SS(lip - 0.02, lip, x) : r;
 }
 function atAlumSpinSeat(col) {
-  const grp = new THREE.Group(), C = { Silver: 0xc9ccd1, Black: 0x1b1c1f, Blue: 0x1f5ec4, Gunmetal: 0x4a4e55, Red: 0xc21d1d }, hex = C[col] || C.Silver;
+  const grp = new THREE.Group(), C = { Silver: 0xe6e9ed, Black: 0x1b1c1f, Blue: 0x1f5ec4, Gunmetal: 0x9ba1a9, Red: 0xc21d1d }, hex = C[col] || C.Silver;
   const mat = new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0.9, roughness: col === 'Black' ? 0.3 : 0.2, clearcoat: 0.6, clearcoatRoughness: 0.15 });
   grp.add(sculpt(0, 5.5, atsR, mat, 520, 200));
   const nose = new THREE.Mesh(AXIS(new THREE.LatheGeometry([[0, 0.41], [-0.03, 0.36], [-0.6, 0.36], [-0.6, 0]].map(([x, r]) => new THREE.Vector2(r, x)), 64)), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 }));
@@ -1380,7 +1381,7 @@ function alpsRubberButt(g, lathe) {
 // ALPS Aluminum Rubber Butt, from the product photos: a short flat cap. Black rubber bumper around a brushed
 // aluminum face, then the anodized band with two bright cut lines; the threaded stem sits inside the grip.
 function alpsAlumRubberButt(g, col, lathe) {
-  const R = 0.64, k = 2.53, hex = MC[col] || '#888', matte = col === 'Black';   // k: the stock part's lengths at half the old 2.1 in scale
+  const R = 0.64, k = 1, hex = MC[col] || '#888', matte = col === 'Black';   // SFSW: a short cap like the photos (rubber and aluminum at their stock lengths)
   lathe([[0.03, R * 0.7], [0.0, R * 0.74], [0.004, R * 0.86], [0.03, R * 0.97], [0.08, R], [0.2, R], [0.215, R * 0.985], [0.215, 0]].map(p => [p[0] * k, p[1]]), pebbled(), 0);
   const brushed = document.createElement('canvas'); brushed.width = brushed.height = 256; const b = brushed.getContext('2d');
   const gr = b.createRadialGradient(110, 100, 10, 128, 128, 130); gr.addColorStop(0, '#dcd8ce'); gr.addColorStop(1, '#a9a59c'); b.fillStyle = gr; b.fillRect(0, 0, 256, 256);
@@ -1436,8 +1437,8 @@ function alpsAlumButt(g, col, lathe) {
   return x0 + body;
 }
 let evaTile = null;
-MC.SfswGunmetal = '#71757d';
-const sfswBC = c => c === 'Black' ? 'Gunmetal' : c === 'Gunmetal' ? 'SfswGunmetal' : c;
+MC.SfswGunmetal = '#9ba1a9'; MC.SfswBlack = '#2e3034';   // SFSW: gunmetal a dark greyish silver, silver bright and shiny, black a deep anodized black
+const sfswBC = c => c === 'Black' ? 'SfswBlack' : c;
 function buttCap(g, img) {
   const b = BUTTS.find(x => x.id === st.butt), c = MC[sfswBC(st.buttCol[b.id])] || '#3a3d42', R = 0.6;
   // butt caps with a side photo are turned from the photo itself, rounded end at the butt
@@ -1453,7 +1454,12 @@ function buttCap(g, img) {
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 1);
     lathe([[0, 0], [0, 0.42], [0.03, 0.5], [0.09, 0.565], [0.18, 0.6], [0.3, 0.6], [0.62, 0.565], [0.62, 0]], new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95, bumpMap: tx, bumpScale: 1.5 }), 0);
     return 0.62; }
-  if (b.id === 'eva-butt') { const L = 1.5, r = 0.18, p = [[0, 0], [0, R - r]]; for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; p.push([r - r * Math.cos(a), R - r + r * Math.sin(a)]); } p.push([L, R]); lathe(p, new THREE.MeshStandardMaterial({ color: 0x1d1e20, roughness: 0.9 }), 0); return L; }
+  if (b.id === 'eva-butt') {   // SFSW: the same cap as the rubberized cork butt, in black foam
+    const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d'); k.fillStyle = '#1c1d1f'; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 4000; i++) { const t = Math.random(); k.fillStyle = t < 0.5 ? '#121314' : t < 0.85 ? '#26272a' : '#323438'; k.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 1 + Math.random() * 1.5); }
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 1);
+    lathe([[0, 0], [0, 0.42], [0.03, 0.5], [0.09, 0.565], [0.18, 0.6], [0.3, 0.6], [0.62, 0.565], [0.62, 0]], new THREE.MeshStandardMaterial({ map: tx, roughness: 0.95, bumpMap: tx, bumpScale: 0.8 }), 0);
+    return 0.62; }
   if (b.id === 'alps-aluminum-rubber-butt') return alpsAlumRubberButt(g, sfswBC(st.buttCol[b.id]), lathe);
   if (b.id === 'alps-aluminum-butt') return alpsAlumButt(g, sfswBC(st.buttCol[b.id]), lathe);
   if (b.id === 'alps-rubber-gimbal') return alpsRubberGimbal(g);
@@ -1483,7 +1489,7 @@ function goView(v, now) {
   curView = v; [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   const span = viewSpan(v === 'grips' ? 'handle' : v), off = -RL() / 2,   /* SFSW: grips = a closer look at the handle */ asp = camera.aspect || 1.5, fovT = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const cx = (span[0] + span[1]) / 2 + off, w = span[1] - span[0];
-  const dist = v === 'wrap' ? Math.max(2.2, Math.max(w, 6) / 2 / (fovT * asp)) : Math.max(2.2, (w * (v === 'all' ? 0.42 : v === 'handle' ? 0.53 : v === 'grips' ? 0.4 : v === 'splitwrap' ? 0.55 : v === 'both' ? 0.44 : v === 'seat' ? 0.62 : 0.5)) / (fovT * Math.min(asp, 2.4)));
+  const dist = v === 'wrap' ? Math.max(2.2, Math.max(w, 6) / 2 / (fovT * asp)) : Math.max(2.2, (w * (v === 'all' ? 0.42 : v === 'handle' ? 0.53 : v === 'grips' ? 0.4 : v === 'splitwrap' ? 0.55 : v === 'both' ? 0.44 : v === 'seat' ? 0.62 : 0.5)) / (fovT * (v === 'handle' ? asp : Math.min(asp, 2.4))));
   const target = new THREE.Vector3(cx, v === 'guides' || v === 'tip' ? 0.45 * (st.type === 'spinning' ? -1 : 1) : 0.1, 0);
   // every view looks at the rod straight from the side, a little from above, so the rod lies level across the screen
   const dir = { all: [0, 0.16, 1], butt: [0, 0.22, 1], handle: [0, 0.22, 1], grips: [0, 0.3, 1], splitwrap: [0, 0.24, 1], both: [0, 0.2, 1], decals: [0, 0.18, 1], seat: [0, 0.22, 1], decalstop: [0, 1, 0.35], decalsbot: [0, -1, 0.35], trimtop: [0, 1, 0.35], trimbot: [0, -1, 0.35], splittop: [0, 1, 0.35], splitbot: [0, -1, 0.35], wrap: [0, 1, 0.02], wrapside: [0, 0.24, 1], trim: [0, 0.26, 1], guides: [0, 0.2, 1], tip: [0, 0.2, 1] }[v];
