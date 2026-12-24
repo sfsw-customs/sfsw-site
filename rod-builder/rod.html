@@ -753,7 +753,8 @@ async function build() {
   else if (!['rubberized-cork-butt', 'eva-butt', 'alps-aluminum-rubber-butt'].includes(st.butt) && Math.abs(bL - BUTT_LEN) > 0.01) { bg.scale.x = BUTT_LEN / bL; bL = BUTT_LEN; }
   // the grips start at a fixed spot (where a standard 2.1 in butt ends); the butt hangs off the end of the grip,
   // so changing the butt never changes the grip lengths or the seat position
-  const GRIP0 = BUTT_LEN - 0.15; bg.position.x = GRIP0 + 0.15 - bL; L.buttStart = bg.position.x;
+  const GRIP0 = BUTT_LEN - 0.15, capOv = ['rubberized-cork-butt', 'eva-butt', 'alps-aluminum-rubber-butt', 'alps-aluminum-butt'].includes(st.butt) ? 0.01 : 0.15;   // SFSW: short caps butt up against the grip (nothing of them hidden under the cork)
+  bg.position.x = GRIP0 + capOv - bL; L.buttStart = bg.position.x;
   g.add(bg);
   const gripMesh = (img, len, dia, key) => {
     if (len <= 0.05) return null;
