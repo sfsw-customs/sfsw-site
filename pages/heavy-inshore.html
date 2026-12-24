@@ -680,11 +680,11 @@ const SEATS = [
 const SEAT_COLORS = {
   lockingRing: [
     {name:'Black',    hex:'#1a1a1a'},
-    {name:'Blue',     hex:'#1a5fb8'},
-    {name:'Gold',     hex:'#b58a2a'},
     {name:'Silver',   hex:'#c8ccd1'},
     {name:'Gunmetal', hex:'#3a3d42'},
+    {name:'Blue',     hex:'#1a5fb8'},
     {name:'Red',      hex:'#c41e1e'},
+    {name:'Gold',     hex:'#b58a2a'},
     {name:'Purple',   hex:'#7a2aa8'},
     {name:'SeaFoam',  hex:'#79c9a3'},
   ],
@@ -692,49 +692,49 @@ const SEAT_COLORS = {
     {name:'Black',  hex:'#1a1a1a'},
     {name:'Silver', hex:'#c8ccd1'},
     {name:'Blue',   hex:'#1a5fb8'},
-    {name:'Purple', hex:'#7a2aa8'},
     {name:'Red',    hex:'#c41e1e'},
     {name:'Gold',   hex:'#b58a2a'},
+    {name:'Purple', hex:'#7a2aa8'},
   ],
   atAlumSpin: [
-    {name:'Silver',   hex:'#b8bcc1'},
     {name:'Black',    hex:'#1a1a1a'},
-    {name:'Blue',     hex:'#1a5fb8'},
+    {name:'Silver',   hex:'#b8bcc1'},
     {name:'Gunmetal', hex:'#3a3d42'},
+    {name:'Blue',     hex:'#1a5fb8'},
     {name:'Red',      hex:'#c41e1e'},
   ],
   atAlum: [
-    {name:'Blue',     hex:'#1a5fb8'},
-    {name:'Red',      hex:'#c41e1e'},
     {name:'Black',    hex:'#1a1a1a'},
     {name:'Silver',   hex:'#b8bcc1'},
     {name:'Gunmetal', hex:'#3a3d42'},
+    {name:'Blue',     hex:'#1a5fb8'},
+    {name:'Red',      hex:'#c41e1e'},
   ],
   alpsAlum: [
-    {name:'Red',       hex:'#c71f1f'},
-    {name:'Green',     hex:'#2a8a3a'},
-    {name:'Purple',    hex:'#7a2aa8'},
-    {name:'Blue',      hex:'#1a5fb8'},
+    {name:'Black',     hex:'#0f0f0f'},
     {name:'Silver',    hex:'#c8ccd1'},
     {name:'Gunmetal',  hex:'#3a3d42'},
+    {name:'Blue',      hex:'#1a5fb8'},
+    {name:'Red',       hex:'#c71f1f'},
     {name:'Gold',      hex:'#b58a2a'},
+    {name:'Purple',    hex:'#7a2aa8'},
+    {name:'Green',     hex:'#2a8a3a'},
     {name:'Black+Gold',hex:'#1a1a1a', twoTone:'#b58a2a'},
-    {name:'Black',     hex:'#0f0f0f'},
   ],
   alpsTri: [
     {name:'Black',    hex:'#1a1a1a'},
-    {name:'Blue',     hex:'#1e6fd6'},
     {name:'Silver',   hex:'#c8ccd1'},
     {name:'Gunmetal', hex:'#3a3d42'},
+    {name:'Blue',     hex:'#1e6fd6'},
   ],
   alpsTriangle: [
     {name:'Black',    hex:'#1a1a1a'},
-    {name:'Blue',     hex:'#1e6fd6'},
     {name:'Silver',   hex:'#c8ccd1'},
     {name:'Gunmetal', hex:'#3a3d42'},
+    {name:'Blue',     hex:'#1e6fd6'},
     {name:'Gold',     hex:'#b58a2a'},
-    {name:'Orange',   hex:'#d4621a'},
     {name:'SeaFoam',  hex:'#79c9a3'},
+    {name:'Orange',   hex:'#d4621a'},
   ],
   fujiDeluxe: [
     {name:'Silver', hex:'#c8ccd1'},
@@ -924,9 +924,9 @@ const HOOK_KEEPERS = [
 
 const GIMBAL_OPTIONS = [
   {id:"alps-gimbal", name:"ALPS Gimbal", adder:15, photo:"../preview/butts/alps-gimbal.png",
-    colors:['Silver','Gunmetal','Black','Blue','Purple','Green','Matte','Red','Teal']},
+    colors:['Black','Silver','Gunmetal','Blue','Red','Purple','Green','Teal','Matte']},
   {id:"at-gimbal",   name:"AT Gimbal",   adder:10, photo:"../preview/butts/at-gimbal.png",
-    colors:['Black','Green','Blue','Silver','Purple','Gold','Red']}
+    colors:['Black','Silver','Blue','Red','Gold','Purple','Green']}
 ];
 
 const BUTT_OPTIONS = [
@@ -936,10 +936,10 @@ const BUTT_OPTIONS = [
   {id:"eva-butt", name:"Foam Butt", adder:0, photo:"../preview/butts/eva-butt.png"},
   {id:"rubberized-cork-butt", name:"Rubberized Cork Butt", adder:0, photo:"../preview/butts/rubberized-cork-butt.png", corkOnly:true},
   {id:"alps-rubber", isDefault:true,     name:"ALPS Rubber Butt",             adder:0,  photo:"../preview/butts/alps-rubber-butt.png",            desc:"Standard Rod Butt"},
-  {id:"alps-aluminum-rubber-butt", name:"ALPS Aluminum Rubber Butt", adder:10, photo:"../preview/butts/alps-aluminum-rubber-butt.png", colors:['Gold','Blue','Gunmetal','Black','Silver']},
-  {id:"alps-aluminum-butt", name:"ALPS Aluminum Butt",  adder:15, photo:"../preview/butts/alps-aluminum-butt-2.png",   colors:['Gold','Blue','Gunmetal','Black','Silver']},
-  {id:"alps-tri-butt",   name:"ALPS Triangle Weighted Butt",  adder:15, photo:"../preview/butts/alps-triangle-weighted-butt.png",  colors:['Gold','Blue','Gunmetal','Black','Silver']},
-  {id:"at-weighted-butt",name:"AT Weighted Butt",             adder:15, photo:"../preview/butts/at-weighted-butt.png",             colors:['Gold','Blue','Gunmetal','Black','Silver','Red']}
+  {id:"alps-aluminum-rubber-butt", name:"ALPS Aluminum Rubber Butt", adder:10, photo:"../preview/butts/alps-aluminum-rubber-butt.png", colors:['Black','Silver','Gunmetal','Blue','Gold']},
+  {id:"alps-aluminum-butt", name:"ALPS Aluminum Butt",  adder:15, photo:"../preview/butts/alps-aluminum-butt-2.png",   colors:['Black','Silver','Gunmetal','Blue','Gold']},
+  {id:"alps-tri-butt",   name:"ALPS Triangle Weighted Butt",  adder:15, photo:"../preview/butts/alps-triangle-weighted-butt.png",  colors:['Black','Silver','Gunmetal','Blue','Gold']},
+  {id:"at-weighted-butt",name:"AT Weighted Butt",             adder:15, photo:"../preview/butts/at-weighted-butt.png",             colors:['Black','Silver','Gunmetal','Blue','Red','Gold']}
 ];
 const RUBBER_COVER_FEE = 5;
 
@@ -956,7 +956,7 @@ const S = {
   variantIdx: 0,
   variantAdder: BLANKS[0].variants[0].adder || 0,
   seatId:  SEATS[0].id,
-  seatColorIdx: {mvtNut:-1, atAlumSpin:0, atAlum:0, alpsAlum:0, alpsTri:0, alpsTriangle:0, fujiDeluxe:0},
+  seatColorIdx: {mvtNut:-1, atAlumSpin:1, atAlum:3, alpsAlum:4, alpsTri:0, alpsTriangle:0, fujiDeluxe:0},
   seatLockingRing: {},
   seatLockingRingColorIdx: {},
   gripId:  'eva-split',   // split foam is the starting grip
