@@ -162,7 +162,7 @@
     '.rb-rings{position:relative;display:flex;height:52px;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.45)}',
     '.rb-rings canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
     '.rb-rings button{position:relative;height:100%;border:0;padding:0;background:transparent center/cover;cursor:pointer;flex:0 0 auto}',
-    '.rb-rings button:hover{box-shadow:inset 0 0 0 2px var(--c-gold)}',
+    '.rb-rings button:hover{box-shadow:inset 0 0 0 2px var(--c-gold)}', '.rb-rings button{touch-action:none}.rb-rings button.rb-drop{box-shadow:inset 0 0 0 3px var(--c-gold);z-index:4}.rb-chips button{touch-action:pan-x}.rb-chips img{-webkit-user-drag:none;user-select:none}.rb-rg-ghost{position:fixed;z-index:9999;pointer-events:none;border-radius:6px;background:center/cover #555;box-shadow:0 6px 18px rgba(0,0,0,.55);outline:2px solid var(--c-gold);opacity:.92}',
     '.rb-rings.flat button{border-right:1px solid rgba(0,0,0,.35)}',
     '.rb-mini{background:var(--c-dark2);border:1px solid var(--c-border2);color:var(--c-text);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}',
     '.rb-rg-prev{display:grid;gap:10px;padding:18px 10px;justify-items:center}',
@@ -2596,9 +2596,33 @@
       '<div class="rb-grow"><button type="button" class="rb-pm" data-a="add" title="Make this grip longer">+</button><button type="button" class="rb-pm" data-a="del" title="Make this grip shorter">−</button></div></div>' +
       '<div class="rb-rg-row"><span class="rb-rg-len"></span></div></div></div>' +
 '<div class="rb-rg-lbl"><span class="rb-rg-kind"></span>: <b class="rb-rg-name"></b></div><div class="rb-rg-tabs"><div class="rb-seg" data-k="tab"><button type="button" data-v="cork">Cork</button><button type="button" data-v="eva">Foam <span class="rb-tp">+$10</span></button></div><span class="rb-rg-price"></span></div>' +
-      '<div class="rb-rg-row rb-rg-fillrow"><button type="button" class="rb-mini" data-a="fill">Fill the whole grip with it</button></div>' +
-      '<div class="rb-chips"></div>';
+      '<div class="rb-chips"></div>' +
+      '<div class="rb-rg-row rb-rg-fillrow"><button type="button" class="rb-mini" data-a="fill">Fill the whole grip with it</button></div>';   // under the colors
         var rgSz = rgEl.querySelector('.rb-rg-sz'), rgTabs = rgEl.querySelector('.rb-rg-tabs'); var rgGrow = rgEl.querySelector('.rb-grow'); if (rgSz && rgGrow) { rgSz.classList.add('rb-rg-sz3'); rgGrow.appendChild(rgSz); }   // ring size sits right next to + / −, where it's seen   // Ring size sits to the right of the Cork/EVA row
+    (function () {   // drag and drop: drag a ring along the strip to move it, or drag a cork/foam onto a ring to put it there
+      var dr = null, ghost = null, noClick = false;
+      var ringAt = function (x, y) { var t = document.elementFromPoint(x, y), b = t && t.closest && t.closest('.rb-rings button'); return b && rgEl.contains(b) && !b.closest('.rb-rg-prev') ? b : null; };
+      var mark = function (b) { [].forEach.call(rgEl.querySelectorAll('.rb-rings button.rb-drop'), function (x) { if (x !== b) x.classList.remove('rb-drop'); }); if (b) b.classList.add('rb-drop'); };
+      rgEl.addEventListener('pointerdown', function (e) { if (e.button) return; var b = e.target.closest('button'); if (!b || b.closest('.rb-rg-prev')) return;
+        var ring = b.closest('.rb-rings') && b.dataset.i != null, chip = b.dataset.m && b.closest('.rb-chips');
+        if (!ring && !chip) return; dr = { b: b, x: e.clientX, y: e.clientY, i: ring ? +b.dataset.i : null, m: chip ? b.dataset.m : null, on: false, id: e.pointerId }; });
+      window.addEventListener('pointermove', function (e) { if (!dr || e.pointerId !== dr.id) return; var dx = e.clientX - dr.x, dy = e.clientY - dr.y;
+        if (!dr.on) { if (Math.hypot(dx, dy) < 8) return; if (dr.m && Math.abs(dx) > Math.abs(dy) && e.pointerType !== 'mouse') { dr = null; return; }   /* sideways on a phone: that's scrolling the colors */
+          dr.on = true; var img = dr.m ? dr.b.querySelector('img') : null; ghost = el('div', 'rb-rg-ghost'); var r = dr.b.getBoundingClientRect();
+          ghost.style.width = (dr.m ? 46 : Math.max(18, r.width)) + 'px'; ghost.style.height = (dr.m ? 46 : r.height) + 'px';
+          if (img) ghost.style.backgroundImage = 'url("' + img.src + '")'; else { var rr = (rgState().g[rgUi.piece] || [])[dr.i]; if (rr) ghost.style.backgroundImage = 'url("' + rgChip(rr.m) + '")'; }
+          document.body.appendChild(ghost); }
+        e.preventDefault(); ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + 'px'; ghost.style.top = (e.clientY - ghost.offsetHeight / 2) + 'px'; mark(ringAt(e.clientX, e.clientY)); }, { passive: false });
+      var end = function (e) { if (!dr || e.pointerId !== dr.id) return; var d = dr; dr = null; if (ghost) { ghost.remove(); ghost = null; } mark(null); if (!d.on) return;
+        noClick = true; setTimeout(function () { noClick = false; }, 60); var tb = e.type === 'pointerup' ? ringAt(e.clientX, e.clientY) : null; if (!tb) return;
+        var G = rgState(); if (!G) return; var to = +tb.dataset.i, r = (G.g[rgUi.piece] || []).map(function (x) { return { m: x.m, t: x.t }; });
+        if (d.m) { rgUi.m = d.m; rgUi.sel = null; var old = r[to]; if (!old) return; r[to] = { m: d.m, t: old.t }; }   // a cork/foam dropped on a ring: that ring takes it
+        else { if (d.i === to || !r[d.i]) return; var mv = r.splice(d.i, 1)[0]; r.splice(to, 0, mv); rgUi.sel = to; }   // a ring dropped somewhere else on the strip: it moves there
+        rgOnList().forEach(function (k) { G.g[k] = JSON.parse(JSON.stringify(r)); }); rgRender(); call('renderGripPreview'); updateAll(); };
+      window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      rgEl.addEventListener('dragstart', function (e) { e.preventDefault(); });   // no browser image drag: ours instead
+      rgEl.addEventListener('click', function (e) { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
     rgEl.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
@@ -2673,7 +2697,7 @@
     var name = onL.length === 3 ? 'All 3 pieces' : onL.map(nm).join(' + ');
     rgEl.querySelector('.rb-rg-pl').innerHTML = rgKeys().length === 3 ? 'Grips to design <span style="text-transform:none;letter-spacing:0;font-weight:400">· lit pieces share the design</span>' : 'Grip to design';
     rgEl.querySelector('.rb-rg-now').textContent = name + ' · ' + rgLen(rings).toFixed(2) + ' in';
-    rgEl.querySelector('.rb-rg-hint').textContent = rgUi.sel == null ? (RG_KIND[S.gripId] === 'cork' ? 'pick a cork or foam below, then tap rings to place it' : 'pick a color below, then tap rings to place it') : 'ring ' + (rgUi.sel + 1) + ' picked · tap a color for it · tap the ring again for the whole grip';
+    rgEl.querySelector('.rb-rg-hint').textContent = rgUi.sel == null ? (RG_KIND[S.gripId] === 'cork' ? 'pick a cork or foam below, then tap a ring (or drag it onto one) · drag rings to move them' : 'pick a color below, then tap a ring (or drag it onto one) · drag rings to move them') : 'ring ' + (rgUi.sel + 1) + ' picked · tap a color for it · tap the ring again for the whole grip';
     rgEl.querySelector('.rb-rg-len').innerHTML = rgUi.piece === 'full' ? 'The rear grip fills the handle on this rod' : 'Tap <b>+</b> to make it longer (one ' + rgUi.t + ' in ring each' + (RG_KIND[S.gripId] === 'cork' ? '' : ', no charge') + ') · <b>−</b> to shorten';
     rgEl.querySelector('.rb-grow').style.display = rgUi.piece === 'full' ? 'none' : '';
     var x = rgExtra(), xs = rgEl.querySelector('.rb-rg-extra'); if (!xs) { xs = el('div', 'rb-rg-lbl rb-rg-extra'); rgEl.appendChild(xs); }
