@@ -678,9 +678,9 @@
     return '<div class="rb-tbs-pal">' + PAL_BTNS + G.map(function (g) { return '<div><span>' + String(g[0]).replace(/\s*·.*$/, '') + (/twist|ultra-uv/i.test(g[0]) ? ' <b class="rb-tbs-fee">+$10 each</b>' : '') + '</span><p>' + g[1].map(function (x) { return '<button type="button" data-h="' + x[1] + '" title="' + String(x[0]).replace(/^\d+[A-Z]?\s+/, '') + '" style="background:' + x[1] + '"></button>'; }).join('') + '</p></div>'; }).join('') + '</div>'; }
   function tbsMakeBox() { var B = el('div', 'rb-tbs');   // the Trim Band designer (the Trim Band wrap's, and the Trim Bands step's): its own listeners, acting on whichever box is showing
  B.addEventListener('toggle', function (e) { var t = e.target; if (t.classList && t.classList.contains('rb-edit') && !t.classList.contains('rb-edit-plain')) S[t.dataset.ek || 'editOpenT'] = t.open; }, true);
-      B.addEventListener('change', function (e) { tbsBox = B; var n = e.target.closest('input[data-n]'); if (!n) return; S.tbsMine = true; var k = n.dataset.n, v = Math.round(+n.value);
+      B.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.rb-tbs') !== B) return; tbsBox = B;   /* a box inside this one handles its own taps */ var n = e.target.closest('input[data-n]'); if (!n) return; S.tbsMine = true; var k = n.dataset.n, v = Math.round(+n.value);
         tbsPut(function (T) { var it = (k[0] === 'e' ? T.ends : T.bands)[parseInt(k.slice(1), 10)]; if (it && v > 0) it.t = Math.max(k === 'e0' && !tbsStep() && !it.fade && !it.saw ? 5 : 1, Math.min(it.fade ? 8 : 30, v)); }); });
-      B.addEventListener('pointerdown', function (e) { tbsBox = B;   // drag a row by its grip to move it up or down the list
+      B.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.rb-tbs') !== B) return; tbsBox = B;   /* a box inside this one handles its own taps */   // drag a row by its grip to move it up or down the list
         var g = e.target.closest('.rb-tbs-grip'); if (!g) return; e.preventDefault(); var row = g.closest('.rb-tbs-row'), k = row.dataset.r, kind = k[0], from = parseInt(k.slice(1), 10);
         var rows = [].filter.call(tbsBox.querySelectorAll('.rb-tbs-row[data-r]'), function (r) { return r.dataset.r[0] === kind; }), y0 = e.clientY, to = from;
         var mids = rows.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; });
@@ -690,7 +690,7 @@
         var up = function () { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); row.style.transform = ''; row.classList.remove('drag');
           rows.forEach(function (r) { r.classList.remove('drop-a', 'drop-b'); }); if (to !== from) { S.tbsMine = true; tbsPal = null; tbsPut(function (T) { var Ls = kind === 'e' ? T.ends : T.bands, it = Ls.splice(from, 1)[0]; Ls.splice(to, 0, it); }); } };
         g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); });
-      B.addEventListener('click', function (e) { tbsBox = B; var b = e.target.closest('button'); if (!b) return; S.tbsMine = true; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
+      B.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rb-tbs') !== B) return; tbsBox = B;   /* a box inside this one handles its own taps */ var b = e.target.closest('button'); if (!b) return; S.tbsMine = true; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
         if (d.p != null && b.classList.contains('on')) { var e2 = b.parentNode.querySelector(':scope > .rb-edit-in.rb-edit:not(.rb-edit-plain)'); if (e2) { S[tbsEK()] = !S[tbsEK()]; return tbsStep() ? tbsAll() : tbsRender(); } }   // tap the picked preset again: open / close its Edit This Wrap
         if (d.p != null) S[tbsEK()] = false;
         var at = function (T, k) { return k[0] === 'e' ? T.ends : T.bands; }, ix = function (k) { return parseInt(k.slice(1), 10); };
@@ -729,7 +729,7 @@
   function tbsEK() { return tbsSplit() ? 'editOpenP' : tbsStep() ? 'editOpenS' : 'editOpenT'; }
   function tbsStep() { return !!tbsBox && (tbsBox === tbsStepBox || tbsBox === tbsSplitBox); }
   function tbsSplit() { return !!tbsBox && tbsBox === tbsSplitBox; }   // the split's own trim bands (Custom)
-  function spState() { var df = slotDiff(), k = S.wrapId + '|' + wrapLoc() + (df ? '|d' : ''); if (!S.spTrim || typeof S.spTrim !== 'object' || S.spTrim.w !== k) S.spTrim = { mode: otherBare() ? 'none' : wrapLoc() === 'both' && !df ? 'same' : 'solid', w: k };   /* nothing wrapped there: no trim bands to start */ return S.spTrim; }   // a new wrap or wrap location: Both starts with the main trim bands on the split too, otherwise solid   // a new wrap: the split's trim bands start solid again
+  function spState() { var df = slotDiff(), k = S.wrapId + '|' + wrapLoc() + (df ? '|d' : ''); if (!S.spTrim || typeof S.spTrim !== 'object' || S.spTrim.w !== k) S.spTrim = { mode: 'same', w: k };   /* starts matching the main trim bands (included); None or a change is up to them */ return S.spTrim; }   // a new wrap or wrap location: Both starts with the main trim bands on the split too, otherwise solid   // a new wrap: the split's trim bands start solid again
   function trimUnits(T) { if (!T) return 0; var base = String(T.c || '').toLowerCase(), n = 0, plain = function (b) { return !b.fade && !b.saw && String(b.c || '').toLowerCase() === base; };   // each stripe, saw blade or fade you can see on one band (center stripe once; the rest show on both sides)
     (T.bands || []).forEach(function (b, i) { if (!plain(b)) n += i ? 2 : 1; }); (T.ends || []).forEach(function (b) { if (!plain(b)) n += b.out ? 1 : 2; }); return n; }
   function trimCost(T) { if (!T) return 0; var base = String(T.c || '').toLowerCase(), n = 0;   // one trim band: $2.50 a stripe you can see (the center one once, the rest on both sides), $5 a saw blade set, $5 a fade
@@ -751,7 +751,8 @@
     if (o.mode === 'same') return Object.assign(JSON.parse(JSON.stringify(M)), { on: true });
     if (o.mode === 'custom' && o.d) return Object.assign({ on: true, noFill: false }, JSON.parse(JSON.stringify(o.d)), { mm: mm });
     return { on: true, mm: mm, c: o.c || trimBlack(), bands: [], ends: [], noFill: false }; }   // a different wrap on the split: solid in that wrap's own trim color
-  function splitTrimFee() { if (!otherKind() || otherNone()) return 0; var o = spState(); return o.mode === 'same' ? otherN() / 2 * mainTrimFee() : o.mode === 'custom' ? otherN() * trimBandFee(spTrim(), o.base) : 0; }
+  function splitTrimFee() { if (!otherKind() || otherNone()) return 0; var o = spState(); if (o.mode !== 'custom') return 0;   // the same trim bands again: included
+    return Math.max(0, 2 * trimBandFee(spTrim(), o.base) - mainTrimFee()); }   // extras are paid once: only what the split's own design adds over the main trim bands
   function tbSelName(sel) { return sel === 'wrap' ? 'As in the wrap design' : sel === 'solid' ? 'Preset 1 (Solid)' : sel === 'scratch' ? 'Build Your Own' : 'Preset ' + ((+sel || 0) + 2); }
   function tbsAll() { var k = tbsBox;   // the Trim Bands step: the main trim bands, the split's own (Custom), and the cost list
     if (tbsStepBox && tbsStepBox.isConnected && S.wrapId !== 'abalone') { tbsBox = tbsStepBox; tbsRender(); }
