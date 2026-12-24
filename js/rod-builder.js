@@ -157,6 +157,7 @@
     '.rb-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:236px;overflow:auto;padding-right:2px}',
     '.rb-chips button{display:grid;gap:4px;justify-items:center;padding:6px 4px;background:var(--c-dark2);border:1px solid var(--c-border);border-radius:8px;color:var(--c-text);font-size:11px;line-height:1.2;cursor:pointer}',
     '.rb-chips button img{width:100%;height:34px;object-fit:cover;border-radius:4px;display:block}',
+    '.rb-chips>.rb-rg-fillrow{grid-column:1/-1;margin:2px 0 4px}.rb-chips>.rb-rg-fillrow button{display:inline-flex;width:auto;font-size:14px;padding:9px 16px;line-height:1.2}',
     '.rb-chips button[aria-pressed="true"]{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}',
     '.rb-rg .rb-seg[data-k=piece]{flex-direction:column;align-self:stretch;min-width:170px}.rb-rg .rb-seg[data-k=piece] button{border-right:0;border-bottom:1px solid var(--c-border);text-align:left;padding:10px 14px}.rb-rg .rb-seg[data-k=piece] button:last-child{border-bottom:0}.rb-rg-top{flex-wrap:nowrap!important;align-items:flex-start!important}@media(max-width:700px){.rb-rg-top{flex-wrap:wrap!important}.rb-rg .rb-seg[data-k=piece]{flex-direction:row;min-width:0}}.rb-strip{overflow-x:auto;padding:2px 0;min-width:0;flex:0 1 auto}.rb-stripline{display:flex;align-items:center;gap:10px}.rb-grow{display:flex;gap:6px;flex:none}.rb-pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--c-gold);background:rgba(201,148,40,.12);color:var(--c-gold);font-size:24px;font-weight:700;line-height:1;cursor:pointer}.rb-pm[data-a=del]{border-color:var(--c-border);background:none;color:var(--c-muted)}.rb-rg-len b{color:var(--c-gold)}',
     '.rb-rings{position:relative;display:flex;height:52px;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.45)}',
@@ -1206,7 +1207,7 @@
 
   // ───────────────────────── the 3D rod ─────────────────────────
   var frame = el('iframe'); frame.title = '3D preview of the rod you are building'; frame.src = CFG.engine; stage.insertBefore(frame, stage.firstChild);
-  var rod = null, lastView = null, lastSent = '', dzBusy = false, lastMain = null, busyT = null;
+  var gapT = null, rod = null, lastView = null, lastSent = '', dzBusy = false, lastMain = null, busyT = null;
   var stepAt = 0;
   // "Loading" over the page until the 3D rod, its first wrap and the wrap designer are all ready (at most 25 s, and never on a device without 3D)
   var loadEl = document.getElementById('rb-load0') || el('div', 'rb-load', '<div class="rb-load-in"><div class="rb-load-sp"></div><b>Loading the Rod Builder…</b><span>Setting up your 3D rod</span></div>');
@@ -1351,6 +1352,10 @@
       p.splitOn = !!(B && B.main); if (B && B.main) p.split = JSON.parse(JSON.stringify(B.main)); }
     if (splitSect() && !slotDiff() && loc === 'main' && !otherNone()) { var TS = JSON.parse(JSON.stringify(LOOK['Trim Band'])), tr0 = spTrim(); TS.trims = tr0; TS.len = ((+tr0.mm || 20) / 25.4).toFixed(2); p.splitOn = true; p.split = { full: TS, kind: 'taper' }; }   // nothing wrapped on the split: its 2 trim bands, one at each end
     else if (splitSect() && p.splitOn && p.split && p.split.full && p.split.full.trims) { if (slotDiff() && p.split.full.trims.c) S.spWrapC = p.split.full.trims.c; p.split.full.trims = spTrim(); }   // a wrap on the split: the split's trim bands on it
+    if (p.splitOn && p.split && p.split.full && (loc === 'split' || loc === 'both') && !splitTB()) {   // a wrap on the split: grip to grip, and no trim bands on it until the Trim Bands step
+      try { var LY = rod && rod.layout && rod.layout(); if (LY && LY.split) { var gp = LY.split[1] - LY.split[0] + 0.01; if (gp > 0.3) p.split.full.len = gp.toFixed(2); } } catch (e) {}
+      clearTimeout(gapT); gapT = setTimeout(function () { try { var L2 = rod && rod.layout && rod.layout(); var g2 = L2 && L2.split ? (L2.split[1] - L2.split[0] + 0.01).toFixed(2) : null; if (g2 && g2 !== S.gapLast) { S.gapLast = g2; updateAll(); } } catch (e) {} }, 900);   // grips changed: fit the split wrap to the new gap once the rod has it
+      if (!S.trimSeen && p.split.full.trims) p.split.full.trims = Object.assign({}, p.split.full.trims, { on: false }); }
     p.splitPair = !!(p.splitOn && ((splitTB() && S.splitPair) || splitOnly()));
     (function () { var bc = call('blankColorName'), L = call('blankColors', call('getBlank')); if (bc && L) { var f = L.find(function (c) { return c[0] === bc; }); if (f && bc !== 'Black') { p.blank = f[1]; p.blankMet = f[3] === 'met'; } } if (!p.blank) p.blank = '#16181c'; })();   // St. Croix colored blanks
     p.twill = S.blankId === 'bushido' ? '3k' : S.blankId === 'rs-judge' ? 'judge' : null;   // the blank's carbon finish: Bushido 3K twill, Rainshadow Judge pattern
@@ -2190,6 +2195,7 @@
     if (!tbEl) return; var body = tbEl.querySelector('.rb-tb-body'), c = tbCap(), w = dw();
     if (S.wrapMode === 'random' && S.wrapId !== 'abalone') { body.innerHTML = '<p class="rb-tb-note">Random wraps get trim bands in your main color. Pick an example or Customize on the Wrap step to choose them here.</p>'; return; }
     if (!c || !c.trims) { body.innerHTML = '<p class="rb-tb-note">Loading…</p>'; setTimeout(renderTB, 600); return; }
+    if (!S.trimSeen) { S.trimSeen = true; try { updateAll(); } catch (e) {} }   // the split wrap's trim bands show from here on
     if (!tbsSplitBox) { tbsSplitBox = tbsMakeBox(); tbsSplitBox.classList.add('rb-tbs-sp'); } if (!tbCostEl) tbCostEl = el('div', 'rb-tb-cost');
     if (S.wrapId !== 'abalone') { if (slotDiff() && S.wrapSlot === 'split') try { slotSwap('main'); } catch (e) {}   // the main wrap's trims (the split's are below)
       if (!tbsStepBox) tbsStepBox = tbsMakeBox(); if (tbsStepBox.parentNode !== body || tbCostEl.parentNode !== body) { body.innerHTML = ''; body.appendChild(tbsStepBox); body.appendChild(tbsSplitBox); body.appendChild(tbCostEl); } tbsBox = tbsStepBox; return tbsAll(); }
@@ -2692,7 +2698,10 @@
     rgEl.querySelector('.rb-rg-kind').textContent = rgIsEva(rgUi.m) ? 'Foam' : 'Cork';
     rgEl.querySelector('.rb-rg-name').textContent = rgIsEva(rgUi.m) ? rgName(rgUi.m).slice(5) : rgName(rgUi.m);
     var list = rgUi.tab === 'eva' ? rgList.eva.map(function (x) { return 'eva:' + x[0]; }) : rgList.cork.map(function (x) { return x[0]; });
+    if (!rgEl._fill) rgEl._fill = rgEl.querySelector('.rb-rg-fillrow');   // keep the Fill button: it moves under the picked color's row
     rgEl.querySelector('.rb-chips').innerHTML = list.map(function (id) { return '<button type="button" data-m="' + id + '" aria-pressed="' + (id === rgUi.m) + '"><img src="' + rgChip(id) + '" alt="" loading="lazy"><span>' + (rgIsEva(id) ? rgName(id).slice(5) : rgName(id)) + '</span></button>'; }).join('');
+    (function () { var F = rgEl._fill, C = rgEl.querySelector('.rb-chips'); if (!F || !C) return; var bs = [].slice.call(C.querySelectorAll('button[data-m]')), on = bs.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
+      if (!on || !C.offsetParent) { C.parentNode.insertBefore(F, C.nextSibling); return; } var t = on.offsetTop, last = on; bs.forEach(function (b) { if (b.offsetTop === t) last = b; }); C.insertBefore(F, last.nextSibling); })();
     var rings = G.g[rgUi.piece] || [], strip = rgEl.querySelector('.rb-strip'); strip.innerHTML = '';
     rgPaint(strip, rings, Math.max(200, (rgEl.querySelector('.rb-stripline').clientWidth || 710) - (innerWidth <= 700 ? 4 : 110)));   // phones: the strip runs the full width
     var onL = rgOnList(), nm = function (k) { return (rgKeys().find(function (x) { return x[0] === k; }) || ['', 'Grip'])[1]; };
