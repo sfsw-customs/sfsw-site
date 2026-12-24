@@ -303,7 +303,8 @@
   layout.classList.add('rb-on'); document.documentElement.classList.add('rb-page');
 
   // ── Wrap location: Main (above the fore grip), Split (between the rear grips) or Both (the same wrap again, or a different one) ──
-  function splitTB() { var lc = wrapLoc(); return S.wrapId === 'trim-band' && !!call('isSplitGrip') && S.wrapMode !== 'random' && !(lc === 'both' && S.splitSame === false); }   // the Trim Band on the split (with split grips it always goes there too, unless the split has a different wrap)
+  var tbPairShown = null;
+  function splitTB() { var lc = wrapLoc(); return S.wrapId === 'trim-band' && !!call('isSplitGrip') && S.wrapMode !== 'random' && (lc === 'split' || (lc === 'both' && S.splitSame !== false)); }   // the Trim Band on the split: only when the split is wrapped (Split, or Both with the same wrap)   // the Trim Band on the split (with split grips it always goes there too, unless the split has a different wrap)
   function pairFee() { return splitTB() && S.splitPair ? 25 : 0; }   // one against each grip: +$25
   function wrapLoc() { return call('isSplitGrip') ? (S.wrapLoc || 'main') : 'main'; }
   var locBar = (function () {
@@ -328,7 +329,8 @@
     [].forEach.call(locBar.querySelectorAll('[data-g="loc"] button'), function (x) { x.classList.toggle('on', x.dataset.v === lc); });
     [].forEach.call(locBar.querySelectorAll('[data-g="same"] button'), function (x) { x.classList.toggle('on', (x.dataset.v === 'same') === same); });
     locBar.querySelector('.rb-loc-both').style.display = lc === 'both' ? '' : 'none';
-    locBar.querySelector('.rb-loc-pair').style.display = splitTB() ? '' : 'none';
+    locBar.querySelector('.rb-loc-pair').style.display = 'none';   // the split's band choice lives in the Trim Band designer now
+    if (tbsWrapBox && tbPairShown !== splitTB()) { tbPairShown = splitTB(); try { var kb = tbsBox; tbsBox = tbsWrapBox; tbsRender(); tbsBox = kb; } catch (e) {} }
     [].forEach.call(locBar.querySelectorAll('[data-g="pair"] button'), function (x) { x.classList.toggle('on', (x.dataset.v === 'sides') === !!S.splitPair); });
     locBar.querySelector('.rb-loc-n').textContent = lc === 'split' ? 'between the rear grips · sized to fit the split' : lc === 'both' ? 'above the fore grip and on the split' : 'above the fore grip';
     if (lc === 'both' && same && S.wrapId) S.splitWrapId = S.wrapId;   // the same wrap again: priced as that wrap's split wrap
@@ -633,13 +635,13 @@
       '<div class="rb-tbs-h">Design your Wrap</div><div class="rb-tbs-looks"><button type="button" data-p="scratch"' + (S.tbsSel === 'scratch' ? ' class="on"' : '') + '>' + tbsStrip({ c: t.c, bands: [], ends: [] }) + '<span>Build your own</span></button>' + P.map(function (T, i) { return T ? '<button type="button" data-p="' + i + '"' + (String(S.tbsSel == null ? 0 : S.tbsSel) === String(i) ? ' class="on"' : '') + '>' + tbsStrip(T) + '<span>Preset ' + (i + 1) + (tbsPF(T) ? ' <b class="rb-tbs-fee">+$' + tbsPF(T) + '</b>' : ' <small class="rb-tbs-free">Included</small>') + '</span></button>' : ''; }).join('') +
         '</div>' +
       '<div class="rb-tbs-uc"><span>Your colors <em class="rb-tbs-inc">3 colors included</em><small>tap one to swap it everywhere</small></span><div>' + colorDots(tbsColors(t), N, 3, tbsPal, 'Main', nm) + '</div>' +
-        costBoard([].concat(q > 8 ? [['Length ' + (q / 4) + ' in', (q - 8) * 5]] : [], cnt.saw > TB_SAW ? [['Extra saw blades \u00d7' + (cnt.saw - TB_SAW), (cnt.saw - TB_SAW) * TB_EACH]] : [], cnt.fade > TB_FADE ? [['Extra fades \u00d7' + (cnt.fade - TB_FADE), (cnt.fade - TB_FADE) * TB_FADE_EACH]] : [], colorCostItems(tbsColors(t), N, 3, nm))) + '</div>' + (/^u/.test(tbsPal || '') ? tbsPalette() : '')) +
+        costBoard([].concat(splitTB() && S.splitPair ? [['Trim band on each side of the split', 25]] : [], q > 8 ? [['Length ' + (q / 4) + ' in', (q - 8) * 5]] : [], cnt.saw > TB_SAW ? [['Extra saw blades \u00d7' + (cnt.saw - TB_SAW), (cnt.saw - TB_SAW) * TB_EACH]] : [], cnt.fade > TB_FADE ? [['Extra fades \u00d7' + (cnt.fade - TB_FADE), (cnt.fade - TB_FADE) * TB_FADE_EACH]] : [], colorCostItems(tbsColors(t), N, 3, nm))) + '</div>' + (/^u/.test(tbsPal || '') ? tbsPalette() : '')) +
 
       (st ? editOpen(sel === 'scratch').replace('Edit This Wrap', 'Edit Trim Bands') : editOpen(sel === 'scratch')) + (st ? '<div class="rb-tbs-sub">Each trim band: $2.50 a stripe, $5 a saw blade set or fade <small>a center stripe shows once, the others on both sides</small></div>' : '') + '<div class="rb-tbs-seg">' + (st ? '<button type="button" data-t="e" aria-pressed="' + (tab === 'e') + '">End stripes</button><button type="button" data-t="b" aria-pressed="' + (tab === 'b') + '">Center stripes</button>' : '<button type="button" data-t="b" aria-pressed="' + (tab === 'b') + '">Center stripes</button><button type="button" data-t="e" aria-pressed="' + (tab === 'e') + '">End stripes</button>') + '</div>' +
       '<div class="rb-tbs-sub">' + (tab === 'b' ? 'From the center out <small>the middle of the band, repeated on both sides</small>' : 'From the outside end in <small>at both ends of the band, next to the wrap\u2019s edge</small>') + '</div>' +
       (L.length ? L.map(function (b, i) { return row(b, i, tab); }).join('') : '<p class="rb-tbs-empty">No ' + (tab === 'b' ? 'center' : 'end') + ' stripes yet. Add one below.</p>') +
       '<div class="rb-tbs-add"><button type="button" data-a="stripe">+ Stripe</button><button type="button" data-a="saw">+ Saw blade' + (!st && cnt.saw >= TB_SAW ? ' <small>+$' + TB_EACH + '</small>' : '') + '</button><button type="button" data-a="fade">+ Fade' + (!st && cnt.fade >= TB_FADE ? ' <small>+$' + TB_FADE_EACH + '</small>' : '') + '</button></div></details>' +
-      (st && !sp ? tbsSplitRow() : ''); tbsDrop(); palMark(tbsBox, tbsPal); }
+      (st && !sp ? tbsSplitRow() : !st && splitTB() ? '<div class="rb-tbs-h">Trim Band on the Split</div><div class="rb-tbs-seg rb-tbs-pair"><button type="button" data-sp2="center" aria-pressed="' + !S.splitPair + '">1 in the center</button><button type="button" data-sp2="sides" aria-pressed="' + !!S.splitPair + '">1 on each side <small>+$25</small></button></div>' : ''); tbsDrop(); palMark(tbsBox, tbsPal); }
   function bwHex(h) {   // a plain black or white thread by its color (some designers carry their own black and white)
     var m = /^#?([0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return false; var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     return mx - mn < 14 && (mx < 40 || mn > 228); }
@@ -693,6 +695,7 @@
         var at = function (T, k) { return k[0] === 'e' ? T.ends : T.bands; }, ix = function (k) { return parseInt(k.slice(1), 10); };
         if (d.p != null) { if (tbsSplit()) spState().sel = d.p; else if (tbsStep()) S.tbsSelS = d.p; else S.tbsSel = d.p; }
         if (tbSplitClick(d)) return;
+        if (d.sp2) { S.splitPair = d.sp2 === 'sides'; updateAll(); return tbsRender(); }   // the Trim Band on the split: one in the center or one at each end
         if (d.p != null && tbsStep()) { var PS = tbsStepPresets(tbsCap()), px = PS[+d.p], bs = px ? { fee: px.fee, cost: trimCost(px.T) } : null; if (tbsSplit()) spState().base = bs; else { S.tbsBaseS = bs; tbsTilePick = true; } }   // what the picked preset costs, so edits add or take off from there
         if (d.p != null && tbsStep() && !tbsSplit()) tbsTilePick = true;
         if (d.p === 'solid') return tbsPut(function (T) { T.bands = []; T.ends = []; T.noFill = false; });
@@ -1346,8 +1349,7 @@
     if (loc === 'split' && otherKind() === 'fore' && !otherNone()) { var TM = JSON.parse(JSON.stringify(LOOK['Trim Band'])), trM = spTrim(); TM.trims = trM; TM.len = ((+trM.mm || 20) / 25.4).toFixed(2); p.main = { full: TM, kind: 'taper' }; p.mainOn = true; }   // the wrap only on the split: a trim band above the foregrip too
     if (slotDiff()) { var B = S.wrapSlot === 'split' ? slotSpec(true) : S.splitDesign ? withSlot(S.splitDesign, 'split', function () { return slotSpec(false); }) : null;   // the split's own wrap
       p.splitOn = !!(B && B.main); if (B && B.main) p.split = JSON.parse(JSON.stringify(B.main)); }
-    if (splitTrims() && S.wrapId === 'trim-band' && loc === 'main') { if (p.main) { p.splitOn = true; p.split = JSON.parse(JSON.stringify(p.main)); } }   // the Trim Band wrap goes on the split too
-    else if (splitSect() && !slotDiff() && loc === 'main' && !otherNone()) { var TS = JSON.parse(JSON.stringify(LOOK['Trim Band'])), tr0 = spTrim(); TS.trims = tr0; TS.len = ((+tr0.mm || 20) / 25.4).toFixed(2); p.splitOn = true; p.split = { full: TS, kind: 'taper' }; }   // nothing wrapped on the split: its 2 trim bands, one at each end
+    if (splitSect() && !slotDiff() && loc === 'main' && !otherNone()) { var TS = JSON.parse(JSON.stringify(LOOK['Trim Band'])), tr0 = spTrim(); TS.trims = tr0; TS.len = ((+tr0.mm || 20) / 25.4).toFixed(2); p.splitOn = true; p.split = { full: TS, kind: 'taper' }; }   // nothing wrapped on the split: its 2 trim bands, one at each end
     else if (splitSect() && p.splitOn && p.split && p.split.full && p.split.full.trims) { if (slotDiff() && p.split.full.trims.c) S.spWrapC = p.split.full.trims.c; p.split.full.trims = spTrim(); }   // a wrap on the split: the split's trim bands on it
     p.splitPair = !!(p.splitOn && ((splitTB() && S.splitPair) || splitOnly()));
     (function () { var bc = call('blankColorName'), L = call('blankColors', call('getBlank')); if (bc && L) { var f = L.find(function (c) { return c[0] === bc; }); if (f && bc !== 'Black') { p.blank = f[1]; p.blankMet = f[3] === 'met'; } } if (!p.blank) p.blank = '#16181c'; })();   // St. Croix colored blanks
