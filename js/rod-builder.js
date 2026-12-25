@@ -79,7 +79,7 @@
     '.rb-dz{margin-top:16px;border-top:1px solid var(--c-border);padding-top:14px}',
     '.rb-dz-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}',
     '.rb-dz-head b{font-family:var(--font-display);font-size:20px;font-weight:400}.rb-dz-head b em{color:var(--c-gold)}',
-    '.rb-dz-now{font-size:13px;color:var(--c-gold-light)}',
+    '.rb-dz-now{font-size:20px;color:var(--c-gold-light)}.rb-dz-head{justify-content:center!important;text-align:center}.rb-dz-head:has(.rb-dz-now:empty){display:none}.rb-dz .rb-cost,.rb-dz .rb-tbs-h:has(+ .rb-cost){display:none!important}',   /* the designer: just its total, centered on top (no list of extras under it) */
     '.rb-dz-note{font-size:12.5px;color:var(--c-muted);margin:4px 0 10px;line-height:1.45}',
     '.rb-dz iframe{display:block;width:100%;min-height:0;border:0;background:transparent}',
     '.rb-on #wrap-preview{display:none!important}',
@@ -1536,7 +1536,7 @@
     wphoto = el('div', 'rb-wphoto'); wphoto.title = 'See it bigger'; wphoto.hidden = true; optList.insertAdjacentElement('beforebegin', wphoto);
     optList.insertAdjacentHTML('beforebegin', '<div class="rb-presets-lbl">Our wraps · pick one to start</div>');
     [].forEach.call(wrapSec.querySelectorAll('p'), function (x) { if (/Design Your Own/.test(x.textContent)) x.style.display = 'none'; });   // the old pop-up designer's note
-    dzBox = el('div', 'rb-dz', '<div class="rb-dz-head"><b>Wrap <em>Designer</em></b><span class="rb-dz-now"></span></div>' +
+    dzBox = el('div', 'rb-dz', '<div class="rb-dz-head"><span class="rb-dz-now"></span></div>' +
       '<div class="rb-dz-note">Pick a preset or tap a color to change it and set the thread counts. Every change shows on the 3D rod. 3 different colors included (the same color in more thread lines is free) · +$10 each extra color · metallics included · Ultra-UV metallics and Metallic Twists +$10 each.</div><div class="rb-dz-load">Loading the designer…</div>');
     dz = el('iframe'); dz.id = 'sfsw-designer'; dz.title = 'Wrap Designer'; dz.setAttribute('scrolling', 'no');
     dzBox.appendChild(dz);
@@ -2497,7 +2497,7 @@
     if (colorSec) colorSec.style.display = (!ab && !dz) ? '' : 'none';
     if (S.wrapMode === 'random') updTop();
     if (modeEl) modeEl.style.display = !ab ? '' : 'none';
-    if (dzNow) { var w = wrapById(S.wrapId), add = w ? (w.adder || 0) + feeHere() + overAxFee() + (call('supportExtraFee') || 0) : 0; dzNow.innerHTML = w ? '<b>+$' + Math.round(add * 100) / 100 + '</b>' : ''; }
+    if (dzNow) { var w = wrapById(S.wrapId), add = w ? (w.adder || 0) + feeHere() + overAxFee() + (call('supportExtraFee') || 0) : 0; dzNow.innerHTML = w ? '<b>' + (add > 0 ? '+$' + Math.round(add * 100) / 100 : 'Included') + '</b>' : ''; }
     var d = designOn();
     if (d) {   // the summary's colors line: the real threads from the design
       var names = d.colors.map(function (c) { return c.name; }), fee = (call('supportExtraFee') || 0) + metFee();
