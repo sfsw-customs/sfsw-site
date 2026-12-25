@@ -2705,7 +2705,8 @@
     if (!rgEl._fill) rgEl._fill = rgEl.querySelector('.rb-rg-fillrow');   // keep the Fill button: it moves under the picked color's row
     rgEl.querySelector('.rb-chips').innerHTML = list.map(function (id) { return '<button type="button" data-m="' + id + '" aria-pressed="' + (id === rgUi.m) + '"><img src="' + rgChip(id) + '" alt="" loading="lazy"><span>' + (rgIsEva(id) ? rgName(id).slice(5) : rgName(id)) + '</span></button>'; }).join('');
     (function () { var F = rgEl._fill, C = rgEl.querySelector('.rb-chips'); if (!F || !C) return; var bs = [].slice.call(C.querySelectorAll('button[data-m]')), on = bs.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
-      if (!on || !C.offsetParent) { C.parentNode.insertBefore(F, C.nextSibling); return; } var t = on.offsetTop, last = on; bs.forEach(function (b) { if (b.offsetTop === t) last = b; }); C.insertBefore(F, last.nextSibling); })();
+      if (!on || !C.offsetParent) { C.parentNode.insertBefore(F, C.nextSibling); return; } var t = on.offsetTop, last = on; bs.forEach(function (b) { if (b.offsetTop === t) last = b; }); C.insertBefore(F, last.nextSibling);
+      var fb = F.querySelector('button'); if (fb) { fb.style.marginLeft = '0px'; var fr = F.getBoundingClientRect(), ob = on.getBoundingClientRect(), w = fb.offsetWidth; fb.style.marginLeft = Math.max(0, Math.min(fr.width - w, ob.left + ob.width / 2 - fr.left - w / 2)) + 'px'; } })();   // centered under the picked color
     var rings = G.g[rgUi.piece] || [], strip = rgEl.querySelector('.rb-strip'); strip.innerHTML = '';
     rgPaint(strip, rings, Math.max(200, (rgEl.querySelector('.rb-stripline').clientWidth || 710) - (innerWidth <= 700 ? 4 : 110)));   // phones: the strip runs the full width
     var onL = rgOnList(), nm = function (k) { return (rgKeys().find(function (x) { return x[0] === k; }) || ['', 'Grip'])[1]; };
