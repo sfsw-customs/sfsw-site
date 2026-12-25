@@ -2389,11 +2389,14 @@ window.WL_unrolled=function(W,H){ const r=window.__wlRod; if(!r) return null;
   const TWS=(px,py,c,fr,k,t,u,vv,stp)=>{ if(!window.WL_TWIST) return r.shade(c,fr,k); const zz=(px+0.5)/W*r.Lt, Cc=Math.PI*(r.D?r.D(zz):10);
     const a=t&&t[2]?0.5*(u+t[2]*vv)*Math.hypot(stp,Cc/r.n):(py+0.5)/H*Cc; return r.shade(WL_TWIST.rgb(c,a,fr,t&&t[3]||0),fr,k); };
   const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), im=x.createImageData(W,H), d=im.data;
-  for(let px=0;px<W;px++){ const z=(px+0.5)/W*r.Lt, [u,st]=r.zToU(z), ex=Math.max(0.5,(r.Lp/2)/st), inside=u>=-ex&&u<=r.steps+ex;
+  const Wt=WLTrim.has(state.trims)?WLTrim.width(state.trims,state.tsize):0, Ltot=r.Lt+2*Wt, th={}, thx=c=>th[c]||(th[c]=hex(c)), bl=$('blankC').value;   // SFSW: the trim bands at both ends go on the rod too
+  for(let px=0;px<W;px++){ const zt=(px+0.5)/W*Ltot, trimD=Wt?(zt<Wt?Wt-zt:zt>Wt+r.Lt?zt-Wt-r.Lt:-1):-1;
+    if(trimD>=0){ const Dz=r.D?r.D(Math.min(r.Lt,Math.max(0,zt-Wt))):10; for(let py=0;py<H;py++){ const o=(py*W+px)*4, tt=WLTrim.at(state.trims,trimD,state.tsize,(py+0.5)/H,zt<Wt?-1:1,bl,Dz); if(!tt){ d[o+3]=0; continue; } const col=r.shade(thx(tt[0]),tt[1],1); d[o]=col[0]; d[o+1]=col[1]; d[o+2]=col[2]; d[o+3]=255; } continue; }
+    const z=zt-Wt, [u,st]=r.zToU(z), ex=Math.max(0.5,(r.Lp/2)/st), inside=u>=-ex&&u<=r.steps+ex;
     for(let py=0;py<H;py++){ const o=(py*W+px)*4, vv=(py+0.5)/H*r.n, t=inside?r.surf(u,vv,st):null;
       if(!t){ d[o+3]=0; continue; } const col=TWS(px,py,t[0]<0?r.fillRGB:r.cols[t[0]],t[1],1,t,u,vv,st);
       d[o]=col[0]; d[o+1]=col[1]; d[o+2]=col[2]; d[o+3]=255; } }
-  x.putImageData(im,0,0); return {canvas:c,lengthMM:r.Lt,from:r.from,label:r.label}; };
+  x.putImageData(im,0,0); return {canvas:c,lengthMM:Ltot,trimMM:Wt,from:r.from,label:r.label}; };
 function paint(cv,cssW,cssH,dpr,fn){
   const W=Math.round(cssW*dpr), H=Math.round(cssH*dpr);
   cv.width=W; cv.height=H; cv.style.width= cv.parentElement.classList.contains('scroll') ? cssW+'px' : '100%';

@@ -937,7 +937,7 @@
     var ow = wrapById('2axis-dragon'), od = ow ? (ow.adder || 0) - ((wrapById('dragon') || {}).adder || 0) : 0;
     var G = []; try { G = w.WL_THREADS.groups([]).filter(function (g) { return /^Metallic ·|^Ultra-UV/.test(g[0]); }); } catch (e) {}
     var cm = String(D.metal || '').toLowerCase(), OV = D.over && D.over.on && S.wrapId === '2axis-dragon' ? D.over : { on: false };
-    if (!CX && S.wrapId === 'dragon') { costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]) || /specialty/i.test(x[0]) && String(x[0]).indexOf(nm(D.metal)) === 0; }); if (c.trims && String(c.trims.c || '').toLowerCase() !== cm && cm) setTimeout(function () { dsPut(function (c2) { if (c2.trims) c2.trims.c = D.metal; }); }, 0); }   // scales only: no color charges (an Ultra-UV metallic still shows), trims match the scales
+    if (!CX && S.wrapId === 'dragon') { costs = costs.filter(function (x) { return !/^Extra color|specialty/i.test(x[0]) || /specialty/i.test(x[0]) && String(x[0]).indexOf(nm(D.metal)) === 0; }); }   // scales only: no color charges (an Ultra-UV metallic still shows)
     if (OV.on) costs = costs.filter(function (x) { return !/axis scales/.test(x[0]); });   /* the scales' axis is part of the wrap over price */
     if (OV.on) costs.unshift(['Wrap over the scales', od]);
     if (+OV.axes === 4 && OV.on) costs.splice(1, 0, ['4 axis wrap over', ov4Fee()]);
@@ -1081,7 +1081,7 @@
         var ov = e.target.closest('input[data-dgover]'); if (ov) { var k0 = null; try { var c0 = dw().wlCapture(); k0 = { ax: c0.axes, m: c0.dragon && c0.dragon.metal, a: c0.angle, len: wrapLen() }; } catch (x) {}
           pickHere(ov.checked ? '2axis-dragon' : 'dragon', ov.closest('.rb-ds-exs') || dsBox);
           if (k0 && ov.checked) { S.dgTouched = false; var n0 = 0, done = 0, tk = setInterval(function () { n0++; if (n0 > 40 || S.dgTouched || S.wrapId !== '2axis-dragon' || crossOv()) return clearInterval(tk); var cc = null; try { cc = dw().wlCapture(); } catch (x) {} if (!cc || cc.pattern !== 'dragon' || !cc.dragon) return;
-            if (+cc.axes !== +k0.ax || String(cc.dragon.metal).toLowerCase() !== String(k0.m).toLowerCase()) { done = 0; dsPut(function (c) { c.axes = k0.ax; c.angle = k0.a; if (k0.m) { c.dragon.metal = k0.m; if (c.trims) c.trims.c = k0.m; } }); } else if (++done > 4) clearInterval(tk); }, 500); }   // keep the scales as they were set once the wrap over has loaded
+            if (+cc.axes !== +k0.ax || String(cc.dragon.metal).toLowerCase() !== String(k0.m).toLowerCase()) { done = 0; dsPut(function (c) { c.axes = k0.ax; c.angle = k0.a; if (k0.m) { c.dragon.metal = k0.m; } }); } else if (++done > 4) clearInterval(tk); }, 500); }   // keep the scales as they were set once the wrap over has loaded
           return; }   // dragon scales: the wrap over
         var cb = e.target.closest('input[data-e]'); if (!cb) return; S.dsMine = true; var w = dw(), hx = w ? threadHex(w) : null, on2 = cb.checked;
         // Color filler and Underwrap can't go together: turning one on turns the other off
@@ -1125,8 +1125,8 @@
         if (d.cxp) { try { var ps = dw().document.getElementById('pat'); ps.value = d.cxp; ps.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} clearTimeout(readT); readT = setTimeout(readDesign, 200); return setTimeout(dsRender, 500); }   // cross wrap over: its pattern
         if (d.dovg) return dsPut(function (c) { c.dragon.over = Object.assign({ on: true }, c.dragon.over); c.dragon.over.angle = +d.dovg; });   // the wrap over's own settings
         if (d.dgm && crossOv()) { ovPick('met', d.dgm); return setTimeout(dsRender, 100); }
-        if (d.dgm) return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: d.dgm }); if (c.trims) c.trims.c = d.dgm; });   // one metallic: the scales (trims match)
-        if (d.dgp != null) { var P0 = DG_PRESETS[+d.dgp]; S.dgSel = +d.dgp; return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: hx(P0[0]), line: hx(P0[1]) }); c.stripes = [{ c: hx(P0[1]), t: 1 }]; if (c.trims) c.trims.c = hx(P0[2]); c.angle = +c.axes === 32 ? 45 : +(P0[3] || 45); }); }
+        if (d.dgm) return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: d.dgm }); });   // one metallic: the scales (the trims stay as they are: black to start)
+        if (d.dgp != null) { var P0 = DG_PRESETS[+d.dgp]; S.dgSel = +d.dgp; return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: hx(P0[0]), line: hx(P0[1]) }); c.stripes = [{ c: hx(P0[1]), t: 1 }]; if (c.trims) c.trims.c = trimBlack(); c.angle = +c.axes === 32 ? 45 : +(P0[3] || 45); }); }
         if (d.l) { setWrapLen(wrapLen() + +d.l); return setTimeout(dsRender, 350); }
         if (d.ip) S.dsInSel = null;
         if (d.iax) return dsPut(function (c) { c.inner.axes = +d.iax >= +c.axes ? null : +d.iax; });   // the pattern between's own axis
@@ -2145,7 +2145,9 @@
     updateAll();
   }
   // abalone: 5 in and under +$30, 6-9 in +$60
-  function abFee() { var L = Math.min(9, Math.max(MIN_LEN, +S.abLen || 4)); return L <= 5 ? 30 : 60; }
+  function abBase() { var L = Math.min(9, Math.max(MIN_LEN, +S.abLen || 4)); return L <= 5 ? 30 : 60; }
+  function abFee() { var lc = wrapLoc(); if (lc === 'split' || (lc === 'both' && !slotDiff())) return 60;   // abalone on the split is +$60 for the whole split, and main + split together are +$60, whatever the length
+    if (slotDiff() && S.wrapSlot === 'split') return 60; return abBase(); }
   function abOvFee() { var L = Math.min(9, Math.max(MIN_LEN, +S.abLen || 4)); return L <= 5 ? 25 : 50; }   // the wrap over the shell: +$25 up to 5 in, +$50 for 6-9 in
   function abPrice() { var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }); if (w) w.adder = abFee(); var wo = (val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone-over'; }); if (wo) wo.adder = abFee() + abOvFee(); }   // the wrap over: +$50 up to 5 in, +$80 for 6-9 in
   function renderLen() { var b = lenBox; if (!b) return; var f = lenFee(), ab = isAb(); try { var l0 = b.querySelector('.rb-len-l'); if (l0 && l0.firstChild && l0.firstChild.nodeType === 3) l0.firstChild.textContent = ab ? 'Pattern length ' : 'Wrap length '; } catch (e) {}
@@ -2512,7 +2514,9 @@
   function slotFee() {   // Both + Different wrap: +$50, plus the wrap that isn't on screen (its price, extra colors and add-ons)
     if (!slotDiff()) return 0; var o = otherSlot(); if (!o) return 50;
     var w = (val('ROD_WRAPS') || []).find(function (x) { return x.id === o.wrapId; }) || {};
-    return 50 + withSlot(o, S.wrapSlot === 'split' ? 'main' : 'split', function () { return (w.adder || 0) + (call('supportExtraFee') || 0) + feeHere() - pairFee() - gsFee() - mainTrimFee() - splitTrimFee(); }); }
+    var oSplit = S.wrapSlot !== 'split', curAb = S.wrapId === 'abalone' || S.wrapId === 'abalone-over', oAb = o.wrapId === 'abalone' || o.wrapId === 'abalone-over';
+    return 50 + withSlot(o, S.wrapSlot === 'split' ? 'main' : 'split', function () { var wa = w.adder || 0; if (oAb) { var ab0 = curAb ? (oSplit ? Math.max(0, 60 - abBase()) : 0) : (oSplit ? 60 : abBase()); wa = wa - (w.adder || 0) + ab0 + (o.wrapId === 'abalone-over' ? abOvFee() : 0); }   // abalone on both: +$60 in all
+      return wa + (call('supportExtraFee') || 0) + feeHere() - pairFee() - gsFee() - mainTrimFee() - splitTrimFee(); }); }
   function exView() { return S.wrapMode === 'example' && S.wrapId !== 'abalone' && !!presetOf(S.wrapId); }   // an example is for ideas: only the wrap's own price shows
   window.calcUVMetallicFee = function () { return gwFee() + slotFee() + feeHere() + (call('blankColorFee') || 0) + (exView() ? 0 : overAxFee()); };   // + a colored Judge blank
   function feeHere() { if (exView()) return pairFee() + gsFee() + mainTrimFee() + splitTrimFee(); return pairFee() + gsFee() + mainTrimFee() + splitTrimFee() + metFee() + lenFee() + (underOn() ? UNDER_FEE : 0) + (fillerOn() ? fillFee() : closedIn() ? CLOSED_FEE : 0) + (innerOn() ? innerFee() : 0) + dragonFee() + tbLenFee() + tbPartFee() + crossSizeFee() + crossTrimFee() + bcScaleFee(); };   // (the wrap length rides along here)
