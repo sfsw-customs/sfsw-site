@@ -316,7 +316,7 @@
       '<div class="rb-loc-row rb-loc-pair"><span class="rb-loc-l">Trim band on split</span><div class="rb-seg" data-g="pair"><button type="button" data-v="center">1 in the center</button><button type="button" data-v="sides">1 on each side <small>+$25</small></button></div></div>');
     var sub = ws.panel.querySelector('.rb-step-sub'); sub.parentNode.insertBefore(b, sub.nextSibling);
     b.addEventListener('click', function (e) { var x = e.target.closest('button[data-v]'); if (!x) return; var g = x.parentNode.dataset.g;
-      if (g === 'slot') { slotSwap(x.dataset.v); return; }
+      if (g === 'slot') { slotSwap(x.dataset.v); lastView = null; view('wrap'); return; }
       if (g === 'loc') S.wrapLoc = x.dataset.v;
       else if (g === 'pair') S.splitPair = x.dataset.v === 'sides';
       else S.splitSame = x.dataset.v === 'same';
@@ -485,6 +485,10 @@
   function gwKind(id) { return id === 'gw-abalone' ? 'abalone' : id === 'dragon-scale' ? 'dragon' : id === 'under-wrapped' ? 'std' : 'under'; }
   function gwCust() { return S.gwMode === 'build' && S.gwCustoms && S.gwCustoms[S.guideWrapId]; }
   function gwBands(o) { return ((o && o.st && o.st.bands) || []).filter(function (b) { return b && +b.t > 0 && String(b.c).toLowerCase() !== GW_SENT; }).length; }
+  function gwHexes() { var o = gwCust(); if (!o) return []; var H = [], add = function (h) { h = String(h || '').toLowerCase(); if (/^#[0-9a-f]{6}$/.test(h) && h !== GW_SENT && H.indexOf(h) < 0) H.push(h); };   // the custom guide wraps' thread colors
+    var k = gwKind(S.guideWrapId), v = o.vals || {}; if (o.uOn && k !== 'abalone' && k !== 'dragon') add(v.uC); add(v.fC);
+    var walk = function (x) { if (!x) return; if (Array.isArray(x)) return x.forEach(walk); if (typeof x === 'object') { if (x.c) add(x.c); if (x.c2) add(x.c2); Object.keys(x).forEach(function (q) { if (q !== 'c' && q !== 'c2' && x[q] && typeof x[q] === 'object') walk(x[q]); }); } };
+    walk(o.st); return H; }
   function gwFee() { var o = gwCust(); return o && gwKind(S.guideWrapId) === 'dragon' && gwBands(o) ? GW_DG_BAND : 0; }
   function gwUnderSpec() { var k = gwKind(S.guideWrapId);
     if (k === 'abalone') { var C = ((val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: ['Classic'] }).colors; return { kind: 'img', src: BASE + 'rod-parts/abalone/' + String(C[S.gwShell || 0] || 'Classic').toLowerCase() + '.jpg' }; }
@@ -694,7 +698,7 @@
         var up = function () { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); row.style.transform = ''; row.classList.remove('drag');
           rows.forEach(function (r) { r.classList.remove('drop-a', 'drop-b'); }); if (to !== from) { S.tbsMine = true; tbsPal = null; tbsPut(function (T) { var Ls = kind === 'e' ? T.ends : T.bands, it = Ls.splice(from, 1)[0]; Ls.splice(to, 0, it); }); } };
         g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); });
-      B.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rb-tbs') !== B) return; tbsBox = B;   /* a box inside this one handles its own taps */ var b = e.target.closest('button'); if (!b) return; S.tbsMine = true; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
+      B.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.rb-tbs') !== B) return; tbsBox = B;   /* a box inside this one handles its own taps */ if (B === tbsStepBox || B === tbsSplitBox) { var ed = B === tbsSplitBox || (e.target.closest && e.target.closest('.rb-oa')) ? 'other' : 'main'; if (S.tbEdit !== ed) { S.tbEdit = ed; lastView = null; view('trim'); } }   /* the 3D view goes to the trim bands being edited */ var b = e.target.closest('button'); if (!b) return; S.tbsMine = true; var d = b.dataset, w = dw(), hx = w ? threadHex(w) : null;
         if (d.p != null && b.classList.contains('on')) { var e2 = b.parentNode.querySelector(':scope > .rb-edit-in.rb-edit:not(.rb-edit-plain)'); if (e2) { S[tbsEK()] = !S[tbsEK()]; return tbsStep() ? tbsAll() : tbsRender(); } }   // tap the picked preset again: open / close its Edit This Wrap
         if (d.p != null) S[tbsEK()] = false;
         var at = function (T, k) { return k[0] === 'e' ? T.ends : T.bands; }, ix = function (k) { return parseInt(k.slice(1), 10); };
@@ -743,7 +747,7 @@
   function dgSlot(o) { return !!o && /dragon/.test(o.wrapId || ''); }   // dragon scales (with or without a wrap over them): their trim bands are the scale metal
   function trimTabSkip() {   // no Trim Bands step when every wrapped spot is dragon scales; only the split wrapped (the band above the foregrip) still gets it
     if (S.wrapMode === 'random' || S.noWrap) return false;
-    var loc = wrapLoc(); if (loc === 'split') return false;
+    var loc = wrapLoc(); if (loc === 'split' || otherBare()) return false;   // a bare split / foregrip still gets its trim band picked
     if (slotDiff()) { var here = { wrapId: S.wrapId }, m = S.wrapSlot === 'split' ? S.mainDesign : here, sp = S.wrapSlot === 'split' ? here : S.splitDesign; return dgSlot(m) && (!sp || dgSlot(sp)); }
     return dgSlot({ wrapId: S.wrapId }); }
   function trimStepOn() { return S.wrapMode !== 'random' && !S.noWrap && S.wrapId !== 'trim-band' && S.wrapId !== 'abalone' && !trimTabSkip(); }
@@ -1228,9 +1232,10 @@
     var ready = !frame.isConnected || (rod && fw && fw.__sfswDone >= 1 && !fw.__sfswHoldMain && S.customDesign && S.customDesign.sfsw && dw() && dw().wlCapture);
     if (ready || Date.now() - loadAt > 25000) { clearInterval(loadT); loadEl.classList.add('rb-load-out'); document.documentElement.classList.remove('rb-loading', 'rb-loading0'); setTimeout(function () { loadEl.remove(); }, 450); }
   }, 150);
-  function view(v, step) { if (v === 'trim' && wrapLoc() === 'split' && STEPS[cur] && STEPS[cur].view === 'trim') v = S.oaOpen ? 'trim' : 'splitwrap';   // the main trim bands are on the split wrap
-    else if (S.oaOpen && v === 'trim' && STEPS[cur] && STEPS[cur].view === 'trim' && otherKind() === 'split') v = 'splitwrap';
-    if (v === 'wrap' && STEPS[cur] && STEPS[cur].view === 'wrap') { var lc = wrapLoc(); v = lc === 'split' ? 'splitwrap' : lc === 'both' ? 'both' : 'wrap'; }   // the wrap on the split, or both wraps in view
+  function tbOther() { var K = otherKind(); return !!K && (dgSlot({ wrapId: S.wrapId }) || (S.wrapId === 'abalone' ? !!S.oaOpen : S.tbEdit === 'other')); }   // editing the other trim bands (split / above the foregrip), not the wrap's own
+  function view(v, step) { if (v === 'trim' && wrapLoc() === 'split' && STEPS[cur] && STEPS[cur].view === 'trim') v = tbOther() ? 'trim' : 'splitwrap';   // the main trim bands are on the split wrap
+    else if (tbOther() && v === 'trim' && STEPS[cur] && STEPS[cur].view === 'trim' && otherKind() === 'split') v = 'splitwrap';
+    if (v === 'wrap' && STEPS[cur] && STEPS[cur].view === 'wrap') { var lc = wrapLoc(); v = lc === 'split' ? 'splitwrap' : lc === 'both' ? (slotDiff() ? (S.wrapSlot === 'split' ? 'splitwrap' : 'wrap') : 'both') : 'wrap'; }   // Both + Different: the one being designed   // the wrap on the split, or both wraps in view
     if (!v || (v === lastView && !step)) return; lastView = v; if (step) stepAt = Date.now(); if (rod) rod.view(v, !!step); }
   var poll = setInterval(function () {
     try { var w = frame.contentWindow; if (w && w.SFSW_rod) { rod = w.SFSW_rod; clearInterval(poll); clearTimeout(giveUp); lastSent = ''; sync(); var v = lastView; lastView = null; rod.ready.then(function () { setTimeout(function () { view(v || STEPS[cur].view); }, 300); }); } } catch (e) {}
@@ -2258,6 +2263,7 @@
   window.SFSW_colorExtraFee = function () { var d = designOn(); if (exView() || S.wrapId === 'dragon' || S.wrapId === 'abalone') return 0;   /* scales only: one metallic, no color charges */
         if (d) { var keep = scalesFree(S.wrapId === '2axis-dragon' && !crossOv() ? d.setup : null); var FRx = trimFreeHex(), NM = d.colors.filter(function (c) { return keep(c.hex) && !FRx[String(c.hex).toLowerCase()]; }).map(function (c) { return bwHex(c.hex) ? 'Black' : c.name; }), HX = d.colors.map(function (c) { return String(c.hex).toLowerCase(); });
           if (otherKind() && !otherNone()) { var TN = tbsNames(); tbsColors(spTrim()).forEach(function (h) { if (HX.indexOf(h) < 0 && !FRx[h]) { HX.push(h); NM.push(bwHex(h) ? 'Black' : (TN[h] || h)); } }); }   // the split's trim bands: a new color there is an extra color too
+          var GN = tbsNames(); gwHexes().forEach(function (h) { var blk = bwHex(h) && Math.max(parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)) < 0x60; if (HX.indexOf(h) < 0 && !blk) { HX.push(h); NM.push(GN[h] || h); } });   // custom guide wraps: one color pool with the wrap and trims (a color paid once is included everywhere; black is always free there)
           return extraColorFee(NM, incN() + innerFree()); }
     var W = val('WRAP_COLORS') || [], L = [S.mainIdx]; (S.supportIdxs || []).forEach(function (i) { if (L.indexOf(i) < 0) L.push(i); });
     return extraColorFee(L.map(function (i) { return (W[i] || {}).name; }), 3); };
