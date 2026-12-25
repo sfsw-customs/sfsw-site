@@ -2110,6 +2110,7 @@ const sfswBoot = (async () => {
     if (!firstFit[k]) firstFit[k] = w.wlCapture();   // the size this wrap was fitted to on this blank
     const o = clone(firstFit[k]);
     if (spec.len) { o.unit = 'in'; o.len = (+spec.len).toFixed(2); }   // SFSW: the customer's wrap length
+    if (k === 'split' && L.split) { o.unit = 'in'; o.len = Math.max(0.5, Math.round((L.split[1] - L.split[0] + 0.16) * 100) / 100).toFixed(2); }   // SFSW: on the split it runs grip to grip
     const from = spec.setup && Array.isArray(spec.setup.stripes) && spec.setup.stripes.length ? spec.setup : null;
     if (from) ['pattern', 'dragon', 'axes', 'angle', 'tsize', 'arms', 'fillC', 'stripes', 'center', 'chevTo', 'trims', 'inner', 'nOverride'].forEach(f => { if (from[f] !== undefined) o[f] = clone(from[f]); });
     else {

@@ -236,7 +236,7 @@
       parts: [secOf('sec-seat')] },
     { title: 'Wrap', sub: 'Pick any wrap style you want, customize your own, choose from our presets, or let us come up with the design.', view: 'wrap',
       parts: [secOf('sec-wrap-color'), secOf('sec-rod-wraps'), secOf('sec-split-wrap')] },
-    { skip: function () { return S.wrapId === 'trim-band' || S.wrapMode === 'random'; }, title: 'Trim Bands', sub: 'The bands at both ends of the wrap that hold the thread down.', view: 'trim', parts: [tbBox()] },
+    { skip: function () { return S.wrapId === 'trim-band' || S.wrapMode === 'random' || trimTabSkip(); }, title: 'Trim Bands', sub: 'The bands at both ends of the wrap that hold the thread down.', view: 'trim', parts: [tbBox()] },
     { title: 'Guides', sub: 'Frame, ring material and frame color.', view: 'guides',
       parts: [secOf('sec-guides')] },
     { title: 'Guide <em>Wraps</em>', tab: 'Guide Wraps', sub: 'How each guide is wrapped onto the blank.', view: 'guides',
@@ -627,6 +627,7 @@
         '<button type="button" class="rb-tbs-x" data-x="' + k + '" aria-label="Remove">×</button></div>' + (tbsPal === k || tbsPal === k + 's' ? tbsPalette(false, top) : ''); };
     if (st && !trimUnits(t)) { if (sp) so.base = null; else S.tbsBaseS = null; }   // solid: nothing to price from
     var sel = st ? (!(t.bands || []).length && !(t.ends || []).length ? 'solid' : !sp && S.tbsLastT !== trimKey(t) ? 'wrap' : String((sp ? so.sel : S.tbsSelS) == null ? 'scratch' : (sp ? so.sel : S.tbsSelS))) : S.tbsSel, wq = Math.round((+t.mm || 20) / 3.175);   // the Trim Bands step: Solid when there are no stripes; its width in eighths of an inch
+    if (st && !sp && dgSlot({ wrapId: S.wrapId })) { tbsBox.innerHTML = tbsSplitRow() || '<div class="rb-tbs-sub">Dragon scale trim bands match the scale metal</div>'; tbsDrop(); palMark(tbsBox, tbsPal); return; }   // dragon scales: their own trims are the scale metal; only the other band is picked
     tbsBox.innerHTML = (st ?
       (sp ? '<div class="rb-tbs-h">Design your Split Trim Bands</div>' : '<div class="rb-tbbc" style="margin-top:0"><span>Width at each end</span><button type="button" data-tw="-1"' + (wq <= 2 ? ' disabled' : '') + ' aria-label="Narrower">−</button><b>' + (wq / 8) + ' in</b><button type="button" data-tw="1"' + (wq >= 12 ? ' disabled' : '') + ' aria-label="Wider">+</button></div><div class="rb-tbs-h">Design your Trim Bands</div>') +
       '<div class="rb-tbs-looks">' +
@@ -732,14 +733,20 @@
   function tbsEK() { return tbsSplit() ? 'editOpenP' : tbsStep() ? 'editOpenS' : 'editOpenT'; }
   function tbsStep() { return !!tbsBox && (tbsBox === tbsStepBox || tbsBox === tbsSplitBox); }
   function tbsSplit() { return !!tbsBox && tbsBox === tbsSplitBox; }   // the split's own trim bands (Custom)
-  function spState() { var df = slotDiff(), k = S.wrapId + '|' + wrapLoc() + (df ? '|d' : ''); if (!S.spTrim || typeof S.spTrim !== 'object' || S.spTrim.w !== k) S.spTrim = { mode: 'same', w: k };   /* starts matching the main trim bands (included); None or a change is up to them */ return S.spTrim; }   // a new wrap or wrap location: Both starts with the main trim bands on the split too, otherwise solid   // a new wrap: the split's trim bands start solid again
+  function spState() { var df = slotDiff(), k = S.wrapId + '|' + wrapLoc() + (df ? '|d' : ''); if (trimTabSkip()) return { mode: 'same', w: k }; if (!S.spTrim || typeof S.spTrim !== 'object' || S.spTrim.w !== k) S.spTrim = { mode: 'same', w: k };   /* starts matching the main trim bands (included); None or a change is up to them */ return S.spTrim; }   // a new wrap or wrap location: Both starts with the main trim bands on the split too, otherwise solid   // a new wrap: the split's trim bands start solid again
   function trimUnits(T) { if (!T) return 0; var base = String(T.c || '').toLowerCase(), n = 0, plain = function (b) { return !b.fade && !b.saw && String(b.c || '').toLowerCase() === base; };   // each stripe, saw blade or fade you can see on one band (center stripe once; the rest show on both sides)
     (T.bands || []).forEach(function (b, i) { if (!plain(b)) n += i ? 2 : 1; }); (T.ends || []).forEach(function (b) { if (!plain(b)) n += b.out ? 1 : 2; }); return n; }
   function trimCost(T) { if (!T) return 0; var base = String(T.c || '').toLowerCase(), n = 0;   // one trim band: $2.50 a stripe you can see (the center one once, the rest on both sides), $5 a saw blade set, $5 a fade
     var one = function (b, two) { if (b.fade || b.saw) return 5; if (String(b.c || '').toLowerCase() === base) return 0; return two ? 2 * TRIM_EACH : TRIM_EACH; };
     (T.bands || []).forEach(function (b, i) { n += one(b, i > 0); }); (T.ends || []).forEach(function (b) { n += one(b, true); }); return n; }
   function trimBandFee(T, base) { if (!trimUnits(T)) return 0; base = base || { fee: 0, cost: 0 }; var bc = base.cost != null ? +base.cost : 0; return Math.max(0, (+base.fee || 0) + trimCost(T) - bc); }   // a preset's price, then what's added (or taken off)
-  function trimStepOn() { return S.wrapMode !== 'random' && !S.noWrap && S.wrapId !== 'trim-band' && S.wrapId !== 'abalone'; }
+  function dgSlot(o) { return !!o && /dragon/.test(o.wrapId || ''); }   // dragon scales (with or without a wrap over them): their trim bands are the scale metal
+  function trimTabSkip() {   // no Trim Bands step when every wrapped spot is dragon scales; only the split wrapped (the band above the foregrip) still gets it
+    if (S.wrapMode === 'random' || S.noWrap) return false;
+    var loc = wrapLoc(); if (loc === 'split') return false;
+    if (slotDiff()) { var here = { wrapId: S.wrapId }, m = S.wrapSlot === 'split' ? S.mainDesign : here, sp = S.wrapSlot === 'split' ? here : S.splitDesign; return dgSlot(m) && (!sp || dgSlot(sp)); }
+    return dgSlot({ wrapId: S.wrapId }); }
+  function trimStepOn() { return S.wrapMode !== 'random' && !S.noWrap && S.wrapId !== 'trim-band' && S.wrapId !== 'abalone' && !trimTabSkip(); }
   function trimKey(T) { if (!T) return ''; var k = function (b) { return [String(b.c || '').toLowerCase(), Math.round(+b.t || 0), b.saw || '', b.fade ? 1 : 0, b.saw ? String(b.c2 || '').toLowerCase() : ''].join(':'); }; return [String(T.c || '').toLowerCase()].concat((T.bands || []).map(k), ['|'], (T.ends || []).map(k)).join(','); }
   function trimFromStep() { var T = trimsNow(); return !!T && S.tbsLastT === trimKey(T); }   // trim stripes that came with a wrap preset are part of that wrap (no charge here)
   var tbsTilePick = false;
@@ -759,6 +766,7 @@
   function tbSelName(sel) { return sel === 'wrap' ? 'As in the wrap design' : sel === 'solid' ? 'Preset 1 (Solid)' : sel === 'scratch' ? 'Build Your Own' : 'Preset ' + ((+sel || 0) + 2); }
   function tbsAll() { var k = tbsBox;   // the Trim Bands step: the main trim bands, the split's own (Custom), and the cost list
     if (tbsStepBox && tbsStepBox.isConnected && S.wrapId !== 'abalone') { tbsBox = tbsStepBox; tbsRender(); }
+    if (dgSlot({ wrapId: S.wrapId }) && otherKind()) S.oaOpen = true;   // dragon scales: their own trims are the scale metal; only the other band (above the foregrip) is picked here
     if (tbsSplitBox) { var oaEl = document.querySelector('.rb-tb .rb-oa'); if (oaEl && tbsSplitBox.parentNode !== oaEl) oaEl.appendChild(tbsSplitBox); else if (!oaEl && tbCostEl && tbCostEl.parentNode && tbsSplitBox.parentNode !== tbCostEl.parentNode) tbCostEl.parentNode.insertBefore(tbsSplitBox, tbCostEl);   // its own design opens inside the split section
       var on = !!otherKind() && !!S.oaOpen && spState().mode === 'custom' && tbsSplitBox.isConnected; tbsSplitBox.style.display = on ? '' : 'none'; if (on) { tbsBox = tbsSplitBox; tbsRender(); } }
     tbsBox = k && k.isConnected ? k : tbsStepBox; tbCostPaint(); }
@@ -1081,7 +1089,7 @@
         var ov = e.target.closest('input[data-dgover]'); if (ov) { var k0 = null; try { var c0 = dw().wlCapture(); k0 = { ax: c0.axes, m: c0.dragon && c0.dragon.metal, a: c0.angle, len: wrapLen() }; } catch (x) {}
           pickHere(ov.checked ? '2axis-dragon' : 'dragon', ov.closest('.rb-ds-exs') || dsBox);
           if (k0 && ov.checked) { S.dgTouched = false; var n0 = 0, done = 0, tk = setInterval(function () { n0++; if (n0 > 40 || S.dgTouched || S.wrapId !== '2axis-dragon' || crossOv()) return clearInterval(tk); var cc = null; try { cc = dw().wlCapture(); } catch (x) {} if (!cc || cc.pattern !== 'dragon' || !cc.dragon) return;
-            if (+cc.axes !== +k0.ax || String(cc.dragon.metal).toLowerCase() !== String(k0.m).toLowerCase()) { done = 0; dsPut(function (c) { c.axes = k0.ax; c.angle = k0.a; if (k0.m) { c.dragon.metal = k0.m; } }); } else if (++done > 4) clearInterval(tk); }, 500); }   // keep the scales as they were set once the wrap over has loaded
+            if (+cc.axes !== +k0.ax || String(cc.dragon.metal).toLowerCase() !== String(k0.m).toLowerCase()) { done = 0; dsPut(function (c) { c.axes = k0.ax; c.angle = k0.a; if (k0.m) { c.dragon.metal = k0.m; if (c.trims) c.trims.c = k0.m; } }); } else if (++done > 4) clearInterval(tk); }, 500); }   // keep the scales as they were set once the wrap over has loaded
           return; }   // dragon scales: the wrap over
         var cb = e.target.closest('input[data-e]'); if (!cb) return; S.dsMine = true; var w = dw(), hx = w ? threadHex(w) : null, on2 = cb.checked;
         // Color filler and Underwrap can't go together: turning one on turns the other off
@@ -1125,8 +1133,8 @@
         if (d.cxp) { try { var ps = dw().document.getElementById('pat'); ps.value = d.cxp; ps.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} clearTimeout(readT); readT = setTimeout(readDesign, 200); return setTimeout(dsRender, 500); }   // cross wrap over: its pattern
         if (d.dovg) return dsPut(function (c) { c.dragon.over = Object.assign({ on: true }, c.dragon.over); c.dragon.over.angle = +d.dovg; });   // the wrap over's own settings
         if (d.dgm && crossOv()) { ovPick('met', d.dgm); return setTimeout(dsRender, 100); }
-        if (d.dgm) return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: d.dgm }); });   // one metallic: the scales (the trims stay as they are: black to start)
-        if (d.dgp != null) { var P0 = DG_PRESETS[+d.dgp]; S.dgSel = +d.dgp; return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: hx(P0[0]), line: hx(P0[1]) }); c.stripes = [{ c: hx(P0[1]), t: 1 }]; if (c.trims) c.trims.c = trimBlack(); c.angle = +c.axes === 32 ? 45 : +(P0[3] || 45); }); }
+        if (d.dgm) return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: d.dgm }); if (c.trims) { c.trims.c = d.dgm; c.trims.bands = []; c.trims.ends = []; } });   // one metallic: the scales (trims match)
+        if (d.dgp != null) { var P0 = DG_PRESETS[+d.dgp]; S.dgSel = +d.dgp; return dsPut(function (c) { c.dragon = Object.assign({}, c.dragon, { metal: hx(P0[0]), line: hx(P0[1]) }); c.stripes = [{ c: hx(P0[1]), t: 1 }]; if (c.trims) { c.trims.c = hx(P0[0]); c.trims.bands = []; c.trims.ends = []; } c.angle = +c.axes === 32 ? 45 : +(P0[3] || 45); }); }
         if (d.l) { setWrapLen(wrapLen() + +d.l); return setTimeout(dsRender, 350); }
         if (d.ip) S.dsInSel = null;
         if (d.iax) return dsPut(function (c) { c.inner.axes = +d.iax >= +c.axes ? null : +d.iax; });   // the pattern between's own axis
@@ -1322,6 +1330,8 @@
     p.ckR = TL.seat && seatSpot() ? ck(TL.seat) : null;   // between the reel seat and the grip below it
     var k0 = p.ckF || p.ckS; if (k0) { p.checkType = k0.t; p.check = k0.c; }
     // wraps
+    var ABW0 = (val('ROD_WRAPS') || []).find(function (w) { return w.id === 'abalone'; }) || { colors: ['Classic'] };   // the split's own abalone (outside slotSpec)
+    var AT0 = abTrim(), abSpecTop = function (idx) { var c = ABW0.colors[idx || 0] || 'Classic'; return { abalone: { img: BASE + 'rod-parts/abalone/' + c.toLowerCase() + '.jpg' }, pattern: 'diamond', axes: 2, stripes: [{ c: '#141414', t: 6 }], trims: { on: AT0.on, mm: AT0.mm, c: AT0.c, bands: [], ends: [] }, len: CFG.wrap ? wrapLen() : undefined }; };   // abalone under clear coat, thin gold trim
     function slotSpec(live) {
     var main = hexOf(S.mainIdx), sup = (S.supportIdxs || []).map(hexOf);
     var rnd = S.wrapMode === 'random', dc = !rnd && S.customDesign && S.customDesign.colors && S.customDesign.colors.length ? S.customDesign.colors.map(function (c) { return c.hex; }) : null;
@@ -1344,12 +1354,13 @@
     p.main = A.main; var main = A.c, sup = A.sup;
 
     var sw = call('isSplitGrip') ? call('getSplitWrap') : null;
-    p.splitOn = !!sw; if (sw) p.split = sw.id === 'abalone' ? abSpec(S.splitAbaloneColorIdx) : wrapSpec(sw.id, main, sup, null, notes, 'split wrap');
+    p.splitOn = !!sw; if (sw) p.split = sw.id === 'abalone' ? abSpecTop(S.splitAbaloneColorIdx) : wrapSpec(sw.id, main, sup, null, notes, 'split wrap');
     var loc = wrapLoc();   // Main / Split / Both: the same wrap on the split copies the main design
     if (loc === 'split' || (loc === 'both' && S.splitSame !== false)) { p.splitOn = true; p.split = JSON.parse(JSON.stringify(p.main)); }
     if (S.wrapMode !== 'random' && OVER_IDS[S.wrapId] && p.main && p.main.full) {   // what goes under the wrap: the abalone shell, or (under a cross wrap) the dragon scales
       if (S.wrapId === 'abalone-over') p.main = Object.assign({}, p.main, { under: { img: BASE + 'rod-parts/abalone/' + String((((val('ROD_WRAPS') || []).find(function (x) { return x.id === 'abalone'; }) || { colors: [] }).colors[S.abaloneColorIdx || 0]) || 'Classic').toLowerCase() + '.jpg' } });
       else if (S.overKind === 'cross') p.main = Object.assign({}, p.main, { under: { dragon: S.dgUnder || { metal: '#8c8f94', line: '#141414', sax: 8, angle: '45' } } }); }
+    if (p.main && p.main.under && p.split && p.split.full && (loc === 'split' || (loc === 'both' && S.splitSame !== false))) p.split.under = JSON.parse(JSON.stringify(p.main.under));   // the same wrap on the split: the shell / scales under it there too
     if (loc === 'split') p.mainOn = false;
     if (loc === 'split' && otherKind() === 'fore' && !otherNone()) { var TM = JSON.parse(JSON.stringify(LOOK['Trim Band'])), trM = spTrim(); TM.trims = trM; TM.len = ((+trM.mm || 20) / 25.4).toFixed(2); p.main = { full: TM, kind: 'taper' }; p.mainOn = true; }   // the wrap only on the split: a trim band above the foregrip too
     if (slotDiff()) { var B = S.wrapSlot === 'split' ? slotSpec(true) : S.splitDesign ? withSlot(S.splitDesign, 'split', function () { return slotSpec(false); }) : null;   // the split's own wrap
@@ -1359,7 +1370,7 @@
     if (p.splitOn && p.split && p.split.full && (loc === 'split' || loc === 'both') && !splitTB()) {   // a wrap on the split: grip to grip, and no trim bands on it until the Trim Bands step
       try { var LY = rod && rod.layout && rod.layout(); if (LY && LY.split) { var gp = LY.split[1] - LY.split[0] + 0.01; if (gp > 0.3) p.split.full.len = gp.toFixed(2); } } catch (e) {}
       clearTimeout(gapT); gapT = setTimeout(function () { try { var L2 = rod && rod.layout && rod.layout(); var g2 = L2 && L2.split ? (L2.split[1] - L2.split[0] + 0.01).toFixed(2) : null; if (g2 && g2 !== S.gapLast) { S.gapLast = g2; updateAll(); } } catch (e) {} }, 900);   // grips changed: fit the split wrap to the new gap once the rod has it
-      if (!S.trimSeen && p.split.full.trims) p.split.full.trims = Object.assign({}, p.split.full.trims, { on: false }); }
+      if (!S.trimSeen && !trimTabSkip() && p.split.full.trims) p.split.full.trims = Object.assign({}, p.split.full.trims, { on: false }); }
     p.splitPair = !!(p.splitOn && (splitTB() || splitOnly()));
     (function () { var bc = call('blankColorName'), L = call('blankColors', call('getBlank')); if (bc && L) { var f = L.find(function (c) { return c[0] === bc; }); if (f && bc !== 'Black') { p.blank = f[1]; p.blankMet = f[3] === 'met'; } } if (!p.blank) p.blank = '#16181c'; })();   // St. Croix colored blanks
     p.twill = S.blankId === 'bushido' ? '3k' : S.blankId === 'rs-judge' ? 'judge' : null;   // the blank's carbon finish: Bushido 3K twill, Rainshadow Judge pattern
@@ -1388,6 +1399,7 @@
   // every pick on the page ends in updateAll(): follow it
   var _update = window.updateAll;
   window.updateAll = function () {
+    if (!window.__rbSk) { window.__rbSk = 1; try { syncSkips(); } catch (e) {} window.__rbSk = 0; }   // steps that come and go with the wrap / location (Trim Bands with dragon scales)
     try {   // heat shrink only goes on the foam split and full grips: hidden, and taken off the build, for every other grip
       var gg = call('getGrip') || {}, foam = gg.mat === 'eva' && (gg.id === 'eva-split' || gg.id === 'eva-full'), /* foam split or full only (not custom) */ hs = document.querySelector('.rb-acc[data-rb="heatshrink"]');
       if (hs) hs.style.display = foam ? '' : 'none';
@@ -1873,7 +1885,7 @@
             return '<button type="button" data-h="' + x[1] + '" title="' + x[0] + '" aria-label="' + x[0] + '" style="width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.15);background:radial-gradient(circle at 32% 30%,#fff 0,' + x[1] + ' 38%,' + x[1] + ' 62%,rgba(0,0,0,.55) 100%)"></button>'; }).join('') + '</div></div>'; }).join('');
         sw.parentNode.insertBefore(mine, sw.nextSibling);
         mine.__dg = 1;
-        mine.addEventListener('click', function (e) { var b = e.target.closest('button[data-h]'); if (!b) return; try { var c2 = w.wlCapture(); c2.dragon = c2.dragon || {}; c2.dragon.metal = b.dataset.h; w.wlApply(c2); } catch (x) {}
+        mine.addEventListener('click', function (e) { var b = e.target.closest('button[data-h]'); if (!b) return; try { var c2 = w.wlCapture(); c2.dragon = c2.dragon || {}; c2.dragon.metal = b.dataset.h; if (c2.trims) { c2.trims.c = b.dataset.h; c2.trims.bands = []; c2.trims.ends = []; } w.wlApply(c2); } catch (x) {}
           clearTimeout(readT); readT = setTimeout(readDesign, 30); }); }
       mine.style.display = S.wrapId === 'dragon' ? 'none' : 'flex';
       var cur = String((c.dragon && c.dragon.metal) || mi.value || '').toLowerCase();
@@ -1960,12 +1972,18 @@
   }
   function underOn() { return !!(S.under.on && S.wrapMode === 'build' && designOn() && underOk() && S.under.c); }
   window.SFSW_underwrap = underOn;
-  var thumbT = null;
+  var thumbT = null, dgFixT = null;
+  function dgTrimFix() {   // once the dragon wrap has settled: trims solid in the scale metal (only the trims are touched)
+    clearTimeout(dgFixT); dgFixT = setTimeout(function () { var w = dw(); if (!w || !w.wlCapture || dzKind !== 'taper') return; var c; try { c = w.wlCapture(); } catch (e) { return; }
+      if (c.pattern !== 'dragon' || !c.dragon || !c.dragon.metal || !c.trims) return; var tm = String(c.dragon.metal).toLowerCase(), T = c.trims;
+      if (String(T.c || '').toLowerCase() === tm && !(T.bands || []).length && !(T.ends || []).length && T.on !== false) return;
+      dsPut(function (d) { d.trims = Object.assign({}, d.trims, { on: true, c: tm, bands: [], ends: [], noFill: false }); }); }, 1500); }
   function readDesign() {
     dzBusy = false; underSync(); axisSync(); dragonSync();
     var w = dw(); if (!w || !w.wlCapture || !presetOf(S.wrapId) || S.wrapMode === 'random') return;
     var cap; try { cap = clean(w.wlCapture()); } catch (e) { return; }
     if (CFG.wrap && S.wrapId !== 'trim-band' && dzKind !== 'cross' && cap.unit === 'in' && Math.abs(+cap.len - +fullLen(cap)) > 0.02 && S.wrapSlot !== 'split') { try { var c3 = w.wlCapture(); c3.len = fullLen(c3); w.wlApply(c3); } catch (e) {} clearTimeout(readT); readT = setTimeout(readDesign, 150); return; }   // trims changed width: keep the wrap itself at its length
+    if (dzKind === 'taper' && cap.pattern === 'dragon' && cap.dragon && cap.dragon.metal && cap.trims) dgTrimFix();   // dragon scales: solid trim bands in the scale metal
     var kind = dzKind, cols = colorsOf(cap, kind), name = function (h) { try { return (w.WL_THREADS && (w.WL_THREADS.fullName || w.WL_THREADS.name)(h)) || h; } catch (e) { return h; } };
     var MET = {}, UV = {}; try { w.WL_THREADS.BRANDS.sfsw.metallic.forEach(function (h) { MET[h.toLowerCase()] = 1; }); w.WL_THREADS.BRANDS.fuji.metallic.forEach(function (h) { UV[h.toLowerCase()] = 1; }); } catch (e) {}
     var thumb = (S.customDesign && S.customDesign.thumb) || '';   // the thumbnail (cart / summary) is redrawn just after, out of the way of the 3D rod
@@ -2247,7 +2265,7 @@
   window.SFSW_designColors = function () { if (exView()) return 1; var d = designOn(); return d && d.colors ? d.colors.length - innerFree() : null; };
   function setMode(m, quiet) { if (m === 'random' && S.wrapMode !== 'random') S.bcOpen = false;   // Builder's Choice opens with its color list closed
     var was = S.wrapMode; S.wrapMode = m; try { syncSkips(); } catch (e) {}   // Builder's Choice hides the Trim Bands step
-    if (m === 'build' && was === 'example' && OVER_IDS[S.wrapId]) setTimeout(function () { dgPreset(0); }, 300);   // the wrap over dragon scales: Customize opens on Preset 1
+    if (m === 'build' && was === 'example' && OVER_IDS[S.wrapId] && !dgBusy) setTimeout(function () { if (dgBusy || S.wrapMode !== 'build' || Date.now() - (S.dgAutoT || 0) < 6000) return; S.dgAutoT = Date.now(); dgPreset(0); }, 300);   /* once, not again while a preset is loading (that flips the mode back and forth) */   // the wrap over dragon scales: Customize opens on Preset 1
     if (m === 'build' && was !== 'build') { lastPreset = null; presetFill(); genericDesign(); if (S.wrapId === 'trim-band') try { var tps = dz.contentDocument.getElementById('sfswTrimPreset'); if (tps) { tps.value = '0'; tps.dispatchEvent(new Event('change')); } } catch (e) {}   /* every customizer starts on Preset 1 */ if (typeof setMore === 'function') { setMore(); setTimeout(fitDz, 60); } }
     if (m === 'random' && was !== 'random') {   // Builder's Choice starts with 3 random colors: a main and 2 supporting (3 included)
       var W = (val('WRAP_COLORS') || []).map(function (c, i) { return [c, i]; }).filter(function (x) { return !x[0].metallic && !/uv/i.test(x[0].group || ''); }).map(function (x) { return x[1]; });
