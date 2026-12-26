@@ -79,7 +79,7 @@
     '.rb-dz{margin-top:16px;border-top:1px solid var(--c-border);padding-top:14px}',
     '.rb-dz-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}',
     '.rb-dz-head b{font-family:var(--font-display);font-size:20px;font-weight:400}.rb-dz-head b em{color:var(--c-gold)}',
-    '.rb-dz-now{font-size:20px;color:var(--c-gold-light)}.rb-dz-head{justify-content:center!important;text-align:center}.rb-dz-head:has(.rb-dz-now:empty){display:none}.rb-dz .rb-cost,.rb-dz .rb-tbs-h:has(+ .rb-cost){display:none!important}',   /* the designer: just its total, centered on top (no list of extras under it) */
+    '.rb-dz-now{font-size:20px;color:var(--c-gold-light)}.rb-dz-head{justify-content:center!important;text-align:center}.rb-dz-head:has(.rb-dz-now:empty){display:none}.rb-dz:not(.rb-dz-cost) .rb-cost,.rb-dz:not(.rb-dz-cost) .rb-tbs-h:has(+ .rb-cost){display:none!important}.rb-dz.rb-dz-cost .rb-tbs-h:has(+ .rb-cost){color:var(--c-gold-light)}',   /* the designer: just its total, centered on top (no list of extras under it) */
     '.rb-dz-note{font-size:12.5px;color:var(--c-muted);margin:4px 0 10px;line-height:1.45}',
     '.rb-dz iframe{display:block;width:100%;min-height:0;border:0;background:transparent}',
     '.rb-on #wrap-preview{display:none!important}',
@@ -1536,6 +1536,9 @@
     var it = optList.querySelector('.option-item'); if (!it || it.__rbd) return;   // only a freshly drawn list (our own moves inside it don't count)
     clearTimeout(dwT); dwT = setTimeout(function () { var f = optList.querySelector('.option-item'); if (!f || f.__rbd) return; [].forEach.call(optList.querySelectorAll('.option-item'), function (o) { o.__rbd = true; }); try { dressWraps(); } catch (e) {} }, 0); }).observe(optList, { childList: true }); }
   setTimeout(function () { if (optList && optList.querySelector('.option-item')) try { dressWraps(); } catch (e) {} }, 0);   // the list the page drew before this script ran
+  function dzCostVis() { if (!dzBox) return; var ds = [].filter.call(dzBox.querySelectorAll('details.rb-edit'), function (d) { return d.offsetParent; });   // the list of extras shows while editing: an open Edit This Wrap / Build Your Own, or a designer with no presets (dragon, abalone, cross)
+    dzBox.classList.toggle('rb-dz-cost', !ds.length || ds.some(function (d) { return d.open; })); }
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches('details.rb-edit')) dzCostVis(); }, true);
   var dzBox = null, dz = null, dzKind = null, dzReady = null, readT = null, lastKind = null, modeEl = null, wphoto = null;
   if (!S.under) S.under = { on: false, c: null };
   if (!S.wrapMode) S.wrapMode = S.customDesign && S.customDesign.sfsw ? 'build' : 'example';
@@ -2505,6 +2508,7 @@
     if (colorSec) colorSec.style.display = (!ab && !dz) ? '' : 'none';
     if (S.wrapMode === 'random') updTop();
     if (modeEl) modeEl.style.display = !ab ? '' : 'none';
+    dzCostVis();
     if (dzNow) { var w = wrapById(S.wrapId), add = w ? (w.adder || 0) + feeHere() + overAxFee() + (call('supportExtraFee') || 0) : 0; dzNow.innerHTML = w ? '<b>' + (add > 0 ? '+$' + Math.round(add * 100) / 100 : 'Included') + '</b>' : ''; }
     var d = designOn();
     if (d) {   // the summary's colors line: the real threads from the design
