@@ -2678,7 +2678,12 @@
           if (rgKeys().length > 1) { var on = (rgUi.on || []).slice(), at = on.indexOf(v);   // light a piece up, or turn it off (one always stays lit)
             if (at >= 0) { if (on.length > 1) on.splice(at, 1); } else on.push(v);
             rgUi.on = rgKeys().map(function (x) { return x[0]; }).filter(function (x) { return on.indexOf(x) >= 0; }); rgUi.piece = at >= 0 ? rgUi.on[0] : v; }
-          else rgUi.piece = v; } else if (k === 'tab') rgUi.tab = v; else if (k === 'size') rgUi.t = +v;
+          else rgUi.piece = v; } else if (k === 'tab') rgUi.tab = v; else if (k === 'size') { rgUi.t = +v;   // 0.25: every ring in every piece splits into 0.25 in rings; 0.5: same-color 0.25 pairs join back up
+          Object.keys(G.g).forEach(function (q) { var rs = G.g[q] || [], o = [];
+            if (+v === 0.25) rs.forEach(function (r) { for (var n = Math.round(r.t / 0.25); n > 0; n--) o.push({ m: r.m, t: 0.25 }); });
+            else for (var i = 0; i < rs.length; i++) { if (rs[i].t === 0.25 && rs[i + 1] && rs[i + 1].t === 0.25 && rs[i + 1].m === rs[i].m) { o.push({ m: rs[i].m, t: 0.5 }); i++; } else o.push(rs[i]); }
+            G.g[q] = o; });
+          var cp = G.g[rgUi.piece] || []; rgUi.sel = cp.length ? Math.floor((cp.length - 1) / 2) : null; return changed(); }
         return rgRender(); }
       var paint = function (i) { var r = cur(); i = Math.min(i, r.length - 1); var old = r[i], t = rgUi.t;   // the picked cork/foam goes in ring i (at the ring size picked), the grip keeps its length
         if (t < old.t) r.splice(i, 1, { m: rgUi.m, t: t }, { m: old.m, t: old.t - t });
