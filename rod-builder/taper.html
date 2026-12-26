@@ -948,7 +948,7 @@ function drawHow({at,tw,mod,dir,chev,n,st0,C0,cols,blank,cum,inner}){
   $('howTitle').textContent='How to wrap this Pattern';
   $('howSub').textContent='Each step uses the colors and counts from the thread recipe below, so the pictures change when you change the recipe.';
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  const around=C0/n, ratio=Math.min(2,Math.max(0.5,around/st0));   // height ÷ width at true scale
+  const around=C0/n, ratio=Math.min(2,Math.max(0.5,(isFinite(around/st0)?around/st0:1)||1));   /* SFSW: guard (0 / NaN sizes while a wrap loads) */   // height ÷ width at true scale
   const Wp=Math.round(200*dpr), Hp=Math.round(200*dpr*ratio), RU=1.12, U0=0;   // centered on one crossing, the center of the pattern
   const bg=[233,236,241];
   panels.forEach((p,i)=>{
