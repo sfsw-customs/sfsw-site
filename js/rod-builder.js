@@ -157,7 +157,7 @@
     '.rb-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:236px;overflow:auto;padding-right:2px}',
     '.rb-chips button{display:grid;gap:4px;justify-items:center;padding:6px 4px;background:var(--c-dark2);border:1px solid var(--c-border);border-radius:8px;color:var(--c-text);font-size:11px;line-height:1.2;cursor:pointer}',
     '.rb-chips button img{width:100%;height:34px;object-fit:cover;border-radius:4px;display:block}',
-    '.rb-rg-pl{text-align:center!important}.rb-rg-top{flex-direction:column!important;align-items:center!important;flex-wrap:nowrap!important}.rb-rg .rb-seg[data-k=piece]{flex-direction:row!important;align-self:center!important;min-width:0!important;max-width:100%!important;margin:0 auto!important}.rb-rg .rb-seg[data-k=piece] button{flex:1 1 0!important;text-align:center!important;border-bottom:0!important;border-right:1px solid var(--c-border)!important;padding:10px 16px!important}.rb-rg .rb-seg[data-k=piece] button:last-child{border-right:0!important}.rb-rg-stripbox{width:100%!important;align-self:stretch!important}.rb-rg-stripbox>.rb-rg-lbl{text-align:center}'+'.rb-rg-used{margin-top:10px;text-align:center}.rb-rg-ul{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-muted);margin-bottom:6px}.rb-rg-uw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.rb-rg-uc{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--c-border);border-radius:999px;padding:5px 12px;font-size:14px}.rb-rg-uc i{font-style:normal}.rb-rg-uc b{color:var(--c-gold);font-weight:600;font-size:12px}.rb-rg-ut{margin-top:6px;font-size:14px}.rb-rg-ut b{color:var(--c-gold)}'+
+    '.rb-rg-pl{text-align:center!important}.rb-stripline{justify-content:center!important}.rb-rg-sz3{justify-content:center!important;margin:10px auto 0!important}.rb-rg-stripbox .rb-rg-row{justify-content:center!important;text-align:center!important}.rb-rg-lbl{text-align:center!important}.rb-rg-tabs{justify-content:center!important}.rb-rg-price{width:100%;text-align:center}@media(min-width:700px){.rb-rg .rb-chips{grid-template-columns:repeat(auto-fill,minmax(96px,150px))!important;justify-content:center!important}}.rb-rg-top{flex-direction:column!important;align-items:center!important;flex-wrap:nowrap!important}.rb-rg .rb-seg[data-k=piece]{flex-direction:row!important;align-self:center!important;min-width:0!important;max-width:100%!important;margin:0 auto!important}.rb-rg .rb-seg[data-k=piece] button{flex:1 1 0!important;text-align:center!important;border-bottom:0!important;border-right:1px solid var(--c-border)!important;padding:10px 16px!important}.rb-rg .rb-seg[data-k=piece] button:last-child{border-right:0!important}.rb-rg-stripbox{width:100%!important;align-self:stretch!important;flex:0 0 auto!important}.rb-rg-stripbox>.rb-rg-lbl{text-align:center}'+'.rb-rg-used{margin-top:10px;text-align:center}.rb-rg-ul{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-muted);margin-bottom:6px}.rb-rg-uw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.rb-rg-uc{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--c-border);border-radius:999px;padding:5px 12px;font-size:14px}.rb-rg-uc i{font-style:normal}.rb-rg-uc b{color:var(--c-gold);font-weight:600;font-size:12px}.rb-rg-ut{margin-top:6px;font-size:14px}.rb-rg-ut b{color:var(--c-gold)}'+
     '.rb-chips>.rb-rg-fillrow{grid-column:1/-1;margin:2px 0 4px}.rb-chips>.rb-rg-fillrow button{display:inline-flex;width:auto;font-size:14px;padding:9px 16px;line-height:1.2}',
     '.rb-chips button[aria-pressed="true"]{border-color:var(--c-gold);box-shadow:0 0 0 1px var(--c-gold)}',
     '.rb-rg .rb-seg[data-k=piece]{flex-direction:column;align-self:stretch;min-width:170px}.rb-rg .rb-seg[data-k=piece] button{border-right:0;border-bottom:1px solid var(--c-border);text-align:left;padding:10px 14px}.rb-rg .rb-seg[data-k=piece] button:last-child{border-bottom:0}.rb-rg-top{flex-wrap:nowrap!important;align-items:flex-start!important}@media(max-width:700px){.rb-rg-top{flex-wrap:wrap!important}.rb-rg .rb-seg[data-k=piece]{flex-direction:row;min-width:0}}.rb-strip{overflow-x:auto;padding:2px 0;min-width:0;flex:0 1 auto}.rb-stripline{display:flex;align-items:center;gap:10px}.rb-grow{display:flex;gap:6px;flex:none}.rb-pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--c-gold);background:rgba(201,148,40,.12);color:var(--c-gold);font-size:24px;font-weight:700;line-height:1;cursor:pointer}.rb-pm[data-a=del]{border-color:var(--c-border);background:none;color:var(--c-muted)}.rb-rg-len b{color:var(--c-gold)}',
@@ -358,16 +358,16 @@
     if (S.customDesign && S.customDesign.setup && S.customDesign.sfsw && S.wrapMode === 'build') toDesigner(S.wrapId, S.customDesign); else toDesigner(S.wrapId);
     updateAll(); }
   // ── grip lengths on the Split cork and Split foam grips: split pieces 2 or 2.5 in (included); fore grip 2 or 2.5 in (included), 3.5 in +$5 or 5 in +$10 ──
-  var GS_FORE = [[2, 0], [2.5, 0], [3.5, 5], [5, 10]];
+  var GS_FORE = [[1.5, 0], [2, 0], [2.5, 0], [3.5, 5], [5, 10]];   // 1.5 in: foam grips only
   function gsOn() { var g = call('getGrip') || {}; return /^(cork|eva)-(split|full)$/.test(g.id || ''); }   // full grips get the fore grip sizes too
   function gsFull() { return /-full$/.test(((call('getGrip') || {}).id) || ''); }
-  function gsSplit() { return S.gSplit === 2.5 ? 2.5 : 2; }
-  function gsFore() { return S.gFore === 2.5 || S.gFore === 3.5 || S.gFore === 5 ? S.gFore : 2; }   // starts at 2 in
+  function gsSplit() { return S.gSplit === 2.5 ? 2.5 : S.gSplit === 1.5 && gsEva() ? 1.5 : 2; }
+  function gsFore() { return S.gFore === 2.5 || S.gFore === 3.5 || S.gFore === 5 || (S.gFore === 1.5 && gsEva()) ? S.gFore : 2; }   // starts at 2 in
   function gsEva() { return /^eva-/.test(((call('getGrip') || {}).id) || ''); }   // foam: every fore grip length included
   function gsFee() { if (!gsOn() || gsEva()) return 0; var f = GS_FORE.find(function (x) { return x[0] === gsFore(); }); return f ? f[1] : 0; }
   var gsBox = (function () { var sec = $('sec-grip'); if (!sec) return null;
     var b = el('div', 'rb-loc rb-gs', '<div class="rb-loc-row rb-gs-fore"><span class="rb-loc-l">Fore grip</span><div class="rb-seg" data-g="fore">' + GS_FORE.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[0] + ' in' + (x[1] ? ' <small>+$' + x[1] + '</small>' : '') + '</button>'; }).join('') + '</div><small class="rb-loc-n">2 and 2.5 in included</small></div>' +
-      '<div class="rb-loc-row rb-gs-split"><span class="rb-loc-l">Split pieces</span><div class="rb-seg" data-g="split"><button type="button" data-v="2">2 in</button><button type="button" data-v="2.5">2.5 in</button></div><small class="rb-loc-n">butt and rear pieces · included</small></div>');   // fore grip first, then the split pieces
+      '<div class="rb-loc-row rb-gs-split"><span class="rb-loc-l">Split pieces</span><div class="rb-seg" data-g="split"><button type="button" data-v="1.5">1.5 in</button><button type="button" data-v="2">2 in</button><button type="button" data-v="2.5">2.5 in</button></div><small class="rb-loc-n">butt and rear pieces · included</small></div>');   // fore grip first, then the split pieces
     sec.appendChild(b); S.gsOpen = false;
     var pg0 = window.pickGrip; if (typeof pg0 === 'function') window.pickGrip = function (id) { var cur = (call('getGrip') || {}).id;
       if (id === cur) { S.gsOpen = !S.gsOpen; gsSync(); return; }   // the picked grip again: open / close its lengths
@@ -377,6 +377,7 @@
   function gsSync() { if (!gsBox) return; gsBox.style.display = gsOn() && S.gsOpen ? '' : 'none';   /* the grip lengths box starts closed; tapping the picked grip opens / closes it */
     try { var sg = $('sec-grip') && $('sec-grip').querySelector('.option-item.selected'); if (sg) sg.classList.toggle('rb-gs-open', gsOn() && !!S.gsOpen); } catch (e) {} gsBox.querySelector('.rb-gs-split').style.display = gsFull() ? 'none' : '';
     var selG = $('sec-grip') && $('sec-grip').querySelector('.option-item.selected'); if (gsOn() && selG && gsBox.parentNode !== selG.parentNode) selG.parentNode.insertBefore(gsBox, selG.nextSibling); try { rowPlace(); } catch (e) {}   // opens right under the picked grip
+    [].forEach.call(gsBox.querySelectorAll('button[data-v="1.5"]'), function (x) { x.style.display = gsEva() ? '' : 'none'; });   // 1.5 in: foam grips only
     [].forEach.call(gsBox.querySelectorAll('[data-g="split"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsSplit()); });
     [].forEach.call(gsBox.querySelectorAll('[data-g="fore"] button'), function (x) { x.classList.toggle('on', +x.dataset.v === gsFore()); var sm = x.querySelector('small'); if (sm) sm.style.display = gsEva() ? 'none' : ''; });
     var fn = gsBox.querySelector('.rb-gs-fore .rb-loc-n'); if (fn) fn.textContent = gsEva() ? 'all lengths included' : '2 and 2.5 in included'; }
@@ -2611,7 +2612,10 @@
     return out;
   }
   // the pieces a change goes to: on split grips, every lit piece (tap a piece to light it or turn it off); otherwise the one picked
-  var rgOnList = function () { return rgKeys().length === 3 && rgUi.on && rgUi.on.length ? rgUi.on : [rgUi.piece]; };
+  var rgOnList = function () { return rgKeys().length > 1 && rgUi.on && rgUi.on.length ? rgUi.on : [rgUi.piece]; };
+  function rgShare(G, r) { var L0 = rgLen(r); rgOnList().forEach(function (k) { var o = G.g[k] || [];   // the lit pieces take the design; one of another length keeps its own rings and takes the colors by position (center to center)
+    if (k === rgUi.piece || !o.length || Math.abs(rgLen(o) - L0) < 1e-6) { G.g[k] = JSON.parse(JSON.stringify(r)); return; }
+    var n1 = r.length, n2 = o.length; G.g[k] = o.map(function (x, j) { var i = Math.min(n1 - 1, Math.max(0, Math.round((j + 0.5) / n2 * n1 - 0.5))); return { m: r[i].m, t: x.t }; }); }); }
   var rgLen = function (r) { return (r || []).reduce(function (a, x) { return a + x.t; }, 0); };
   function rgFill(len, m) { var out = [], n = len; while (n > 1e-6) { var t = n >= 0.5 ? 0.5 : 0.25; out.push({ m: m, t: t }); n -= t; } return out; }
   // the rings live in S, so they go into the cart and come back with Edit
@@ -2622,7 +2626,7 @@
       var m0 = kind === 'eva' ? 'eva:black' : 'burl', len = { butt: H.gButt || 2.5, rear: H.gRear || 2.5, fore: H.gFore || 2.5, full: H.gripSpan || 10.5 };
       S.gripRings = { grip: S.gripId, g: {} };
       rgKeys().forEach(function (k) { S.gripRings.g[k[0]] = rgFill(len[k[0]], m0); });
-      rgUi = { piece: null, m: m0, t: 0.5, tab: kind, on: rgKeys().length === 3 ? rgKeys().map(function (k) { return k[0]; }) : null };   // split grips: all 3 pieces lit, so they match
+      rgUi = { piece: null, m: m0, t: 0.5, tab: kind, on: rgKeys().map(function (k) { return k[0]; }) };   // every piece lit to start, so they match (tap one to design it on its own)
       rgUi.sel = Math.max(0, Math.floor(((S.gripRings.g[rgKeys()[0][0]] || []).length - 1) / 2));   // starts on the center ring, lit up and ready for a new cork or foam
     }
     if (!rgUi.m) { rgUi.m = kind === 'eva' ? 'eva:black' : 'burl'; rgUi.tab = kind; }
@@ -2638,7 +2642,7 @@
 '<div class="rb-rg-lbl"><span class="rb-rg-kind"></span>: <b class="rb-rg-name"></b></div><div class="rb-rg-tabs"><div class="rb-seg" data-k="tab"><button type="button" data-v="cork">Cork</button><button type="button" data-v="eva">Foam <span class="rb-tp">+$10</span></button></div><span class="rb-rg-price"></span></div>' +
       '<div class="rb-chips"></div>' +
       '<div class="rb-rg-row rb-rg-fillrow"><button type="button" class="rb-mini" data-a="fill">Fill the whole grip with it</button></div>';   // under the colors
-        var rgSz = rgEl.querySelector('.rb-rg-sz'), rgTabs = rgEl.querySelector('.rb-rg-tabs'); var rgGrow = rgEl.querySelector('.rb-grow'); if (rgSz && rgGrow) { rgSz.classList.add('rb-rg-sz3'); rgGrow.appendChild(rgSz); }   // ring size sits right next to + / −, where it's seen   // Ring size sits to the right of the Cork/EVA row
+        var rgSz = rgEl.querySelector('.rb-rg-sz'), rgTabs = rgEl.querySelector('.rb-rg-tabs'); var rgGrow = rgEl.querySelector('.rb-grow'); var rgSL = rgEl.querySelector('.rb-stripline'); if (rgSz && rgSL) { rgSz.classList.add('rb-rg-sz3'); rgSL.parentNode.insertBefore(rgSz, rgSL.nextSibling); }   /* ring size: centered under the strip */   // ring size sits right next to + / −, where it's seen   // Ring size sits to the right of the Cork/EVA row
     (function () {   // drag and drop: drag a ring along the strip to move it, or drag a cork/foam onto a ring to put it there
       var dr = null, ghost = null, noClick = false;
       var ringAt = function (x, y) { var t = document.elementFromPoint(x, y), b = t && t.closest && t.closest('.rb-rings button'); return b && rgEl.contains(b) && !b.closest('.rb-rg-prev') ? b : null; };
@@ -2658,7 +2662,7 @@
         var G = rgState(); if (!G) return; var to = +tb.dataset.i, r = (G.g[rgUi.piece] || []).map(function (x) { return { m: x.m, t: x.t }; });
         if (d.m) { rgUi.m = d.m; rgUi.sel = null; var old = r[to]; if (!old) return; r[to] = { m: d.m, t: old.t }; }   // a cork/foam dropped on a ring: that ring takes it
         else { if (d.i === to || !r[d.i]) return; var mv = r.splice(d.i, 1)[0]; r.splice(to, 0, mv); rgUi.sel = to; }   // a ring dropped somewhere else on the strip: it moves there
-        rgOnList().forEach(function (k) { G.g[k] = JSON.parse(JSON.stringify(r)); }); rgRender(); call('renderGripPreview'); updateAll(); };
+        rgShare(G, r); rgRender(); call('renderGripPreview'); updateAll(); };
       window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
       rgEl.addEventListener('dragstart', function (e) { e.preventDefault(); });   // no browser image drag: ours instead
       rgEl.addEventListener('click', function (e) { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2668,10 +2672,10 @@
       var b = e.target.closest('button'); if (!b) return;
       var seg = b.closest('.rb-seg'), G = rgState(); if (!G) return;
       var cur = function () { return (G.g[rgUi.piece] || []).map(function (r) { return { m: r.m, t: r.t }; }); };
-      var set = function (r) { rgOnList().forEach(function (k) { G.g[k] = JSON.parse(JSON.stringify(r)); }); changed(); };
+      var set = function (r) { rgShare(G, r); changed(); };
       if (seg) { var k = seg.dataset.k, v = b.dataset.v;
         if (k === 'piece') { rgUi.sel = null;
-          if (rgKeys().length === 3) { var on = (rgUi.on || []).slice(), at = on.indexOf(v);   // light a piece up, or turn it off (one always stays lit)
+          if (rgKeys().length > 1) { var on = (rgUi.on || []).slice(), at = on.indexOf(v);   // light a piece up, or turn it off (one always stays lit)
             if (at >= 0) { if (on.length > 1) on.splice(at, 1); } else on.push(v);
             rgUi.on = rgKeys().map(function (x) { return x[0]; }).filter(function (x) { return on.indexOf(x) >= 0; }); rgUi.piece = at >= 0 ? rgUi.on[0] : v; }
           else rgUi.piece = v; } else if (k === 'tab') rgUi.tab = v; else if (k === 'size') rgUi.t = +v;
@@ -2717,7 +2721,7 @@
   function rgRender() {
     if (!rgEl || !rgOn()) return; var G = rgState(); if (!G) return;
     var seg = function (k) { return rgEl.querySelector('.rb-seg[data-k="' + k + '"]'); };
-    if (rgKeys().length === 3 && !rgUi.on) rgUi.on = rgKeys().map(function (k) { return k[0]; });
+    if (rgKeys().length > 1 && !rgUi.on) rgUi.on = rgKeys().map(function (k) { return k[0]; });
     if (rgKeys().length === 3 && rgUi.on.indexOf(rgUi.piece) < 0) rgUi.piece = rgUi.on[0];
     var pfee = function (k) { if (RG_KIND[S.gripId] !== 'cork' || (G.g.full && k !== 'fore')) return 0; return Math.ceil(Math.max(0, rgLen(G.g[k] || []) - 2.5) / 0.5 - 1e-9) * 2.5; };   // each piece's extra-length cost, shown under its name
     seg('piece').innerHTML = rgKeys().map(function (k) { var f = pfee(k[0]); return '<button type="button" data-v="' + k[0] + '" aria-pressed="' + (rgOnList().indexOf(k[0]) >= 0) + '">' + k[1] + '<small class="rb-rg-pf">' + (f ? '+$' + f.toFixed(2) : 'included') + '</small></button>'; }).join('');
