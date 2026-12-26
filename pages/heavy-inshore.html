@@ -930,8 +930,7 @@ const GIMBAL_OPTIONS = [
 ];
 
 const BUTT_OPTIONS = [
-  // Cork-matched butt cap. `corkOnly` keeps it hidden unless the chosen grip is
-  // cork (plain cork or custom cork) — see the filter in the butt renderer.
+  // Cork-matched butt cap. Offered with every grip; `corkOnly` now only keeps it from being the default.
   // Listed first, but deliberately never the default: see defaultButt().
   {id:"eva-butt", name:"Foam Butt", adder:0, photo:"../preview/butts/eva-butt.png"},
   {id:"rubberized-cork-butt", name:"Rubberized Cork Butt", adder:0, photo:"../preview/butts/rubberized-cork-butt.png", corkOnly:true},
@@ -1306,11 +1305,7 @@ function pickLockingRingColor(idx) {
 function pickGrip(id)  {
   requestAnimationFrame(() => {
     S.gripId = id;
-    // A cork-only butt can't stay selected once the grip is no longer cork.
-    if (!isCorkGrip()) {
-      const cur = BUTT_OPTIONS.find(b => b.id === S.buttId);
-      if (cur && cur.corkOnly) S.buttId = defaultButt().id;
-    }
+    // The cork butt is offered with every grip (foam too), so it stays picked.
     renderGrips(); renderGripPreview(); renderButt(); updateAll();
   });
 }
@@ -1412,7 +1407,7 @@ function toggleRubberCover(e) {
 function renderButt() {
   const el = document.getElementById('butt-options');
   if (!el) return;
-  el.innerHTML = BUTT_OPTIONS.filter(b => !b.corkOnly || isCorkGrip()).map(b => {
+  el.innerHTML = BUTT_OPTIONS.map(b => {
     const sel = S.buttId === b.id;
     const isGimbal = !!b.photo;
     const colorSwatches = isGimbal ? (b.colors || []).map(cName => {
