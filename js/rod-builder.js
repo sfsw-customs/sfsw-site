@@ -2683,7 +2683,8 @@
       if (b.dataset.i != null) { var ti = +b.dataset.i, rr = cur()[ti];   // tap a ring: it takes the picked cork/foam (tap a ring that already has it to pick it)
         if (rr && rr.m !== rgUi.m) { rgUi.sel = null; return paint(ti); }
         rgUi.sel = rgUi.sel === ti ? null : ti; return rgRender(); }
-      if (b.dataset.a === 'fill') { b = { dataset: { m: rgUi.m } }; rgUi.sel = null; }
+      if (b.dataset.a === 'fill') { var fm = rgUi.m, c0 = cur(), fr = RG_KIND[S.gripId] === 'cork' ? (rgIsEva(fm) ? rgCenter(c0, fm, rgUi.t) : c0.map(function (x) { return { m: rgIsEva(x.m) ? x.m : fm, t: x.t }; })) : c0.map(function (x) { return { m: fm, t: x.t }; });
+        rgUi.sel = Math.max(0, Math.floor((fr.length - 1) / 2)); return set(fr); }   // filled: back on the center ring, so the next color tapped changes the center
       else if (b.dataset.m && rgUi.sel == null) { rgUi.m = b.dataset.m; return rgRender(); }   // tapping a cork/foam picks it; then tap rings to place it
       if (b.dataset.m) { rgUi.m = b.dataset.m;
         if (rgUi.sel == null && RG_KIND[S.gripId] === 'cork') {   // custom cork grip, no ring picked: an EVA color goes in the center ring; a cork color fills the cork rings (EVA rings stay)
